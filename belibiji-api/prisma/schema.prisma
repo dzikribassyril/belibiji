@@ -111,6 +111,7 @@ model Product {
   category    ProductCategory
   price       Decimal         @db.Decimal(10, 2)
   quantity    Int
+  imageUrl    String?         @map("image_url")
   description String?
   createdAt   DateTime        @default(now()) @map("created_at")
   updatedAt   DateTime        @updatedAt @map("updated_at")
