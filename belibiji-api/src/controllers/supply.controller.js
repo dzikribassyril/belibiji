@@ -1,5 +1,22 @@
 import prisma from '../config/db.js';
 
+const supplierProductInclude = {
+	variety: {
+		select: {
+			varietyId: true,
+			name: true,
+			plantType: true,
+		},
+	},
+	warehouse: {
+		select: {
+			warehouseId: true,
+			name: true,
+			location: true,
+		},
+	},
+};
+
 export const applySupplier = async (req, res, next) => {
 	try {
 		const { farmName, farmLocation } = req.body;
@@ -44,15 +61,226 @@ export const getSupplierDetail = async (req, res, next) => {
 	}
 };
 
-export const getPendingSuppliers = async (req, res, next) => {
+export const getSuppliers = async (req, res, next) => {
 	try {
 		const suppliers = await prisma.supplier.findMany({
-			where: { verificationStatus: 'pending' },
 			orderBy: { createdAt: 'desc' },
 		});
 
 		return res.status(200).json({ data: suppliers });
 	} catch (error) {
+		next(error);
+	}
+};
+
+export const getSeedVarieties = async (req, res, next) => {
+	try {
+		const varieties = await prisma.seedVariety.findMany({
+			select: {
+				varietyId: true,
+				name: true,
+				plantType: true,
+			},
+			orderBy: { name: 'asc' },
+		});
+
+		return res.status(200).json({ data: varieties });
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const createSeedVariety = async (req, res, next) => {
+	try {
+		const { name, plantType, originRegion, conservationStatus, description } = req.body;
+
+		if (!name || !plantType) {
+			return res.status(400).json({ message: 'name and plantType are required' });
+		}
+
+		const variety = await prisma.seedVariety.create({
+			data: {
+				name,
+				plantType,
+				originRegion,
+				conservationStatus,
+				description,
+			},
+		});
+
+		return res.status(201).json({
+			message: 'seed variety created',
+			data: variety,
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const getSeedVarietyById = async (req, res, next) => {
+	try {
+		const { varietyId } = req.params;
+
+		const variety = await prisma.seedVariety.findUnique({ where: { varietyId } });
+		if (!variety) {
+			return res.status(404).json({ message: 'seed variety not found' });
+		}
+
+		return res.status(200).json({ data: variety });
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const updateSeedVariety = async (req, res, next) => {
+	try {
+		const { varietyId } = req.params;
+		const { name, plantType, originRegion, conservationStatus, description } = req.body;
+
+		const existingVariety = await prisma.seedVariety.findUnique({ where: { varietyId } });
+		if (!existingVariety) {
+			return res.status(404).json({ message: 'seed variety not found' });
+		}
+
+		const variety = await prisma.seedVariety.update({
+			where: { varietyId },
+			data: {
+				...(name !== undefined && { name }),
+				...(plantType !== undefined && { plantType }),
+				...(originRegion !== undefined && { originRegion }),
+				...(conservationStatus !== undefined && { conservationStatus }),
+				...(description !== undefined && { description }),
+			},
+		});
+
+		return res.status(200).json({
+			message: 'seed variety updated',
+			data: variety,
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const deleteSeedVariety = async (req, res, next) => {
+	try {
+		const { varietyId } = req.params;
+
+		const existingVariety = await prisma.seedVariety.findUnique({ where: { varietyId } });
+		if (!existingVariety) {
+			return res.status(404).json({ message: 'seed variety not found' });
+		}
+
+		await prisma.seedVariety.delete({ where: { varietyId } });
+
+		return res.status(200).json({ message: 'seed variety deleted' });
+	} catch (error) {
+		if (error.code === 'P2003') {
+			return res.status(400).json({ message: 'seed variety is still used by products' });
+		}
+		next(error);
+	}
+};
+
+export const getWarehouses = async (req, res, next) => {
+	try {
+		const warehouses = await prisma.warehouse.findMany({
+			select: {
+				warehouseId: true,
+				name: true,
+				location: true,
+			},
+			orderBy: { name: 'asc' },
+		});
+
+		return res.status(200).json({ data: warehouses });
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const createWarehouse = async (req, res, next) => {
+	try {
+		const { name, location } = req.body;
+
+		if (!name || !location) {
+			return res.status(400).json({ message: 'name and location are required' });
+		}
+
+		const warehouse = await prisma.warehouse.create({
+			data: {
+				name,
+				location,
+			},
+		});
+
+		return res.status(201).json({
+			message: 'warehouse created',
+			data: warehouse,
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const getWarehouseById = async (req, res, next) => {
+	try {
+		const { warehouseId } = req.params;
+
+		const warehouse = await prisma.warehouse.findUnique({ where: { warehouseId } });
+		if (!warehouse) {
+			return res.status(404).json({ message: 'warehouse not found' });
+		}
+
+		return res.status(200).json({ data: warehouse });
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const updateWarehouse = async (req, res, next) => {
+	try {
+		const { warehouseId } = req.params;
+		const { name, location } = req.body;
+
+		const existingWarehouse = await prisma.warehouse.findUnique({ where: { warehouseId } });
+		if (!existingWarehouse) {
+			return res.status(404).json({ message: 'warehouse not found' });
+		}
+
+		const warehouse = await prisma.warehouse.update({
+			where: { warehouseId },
+			data: {
+				...(name !== undefined && { name }),
+				...(location !== undefined && { location }),
+			},
+		});
+
+		return res.status(200).json({
+			message: 'warehouse updated',
+			data: warehouse,
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+export const deleteWarehouse = async (req, res, next) => {
+	try {
+		const { warehouseId } = req.params;
+
+		const existingWarehouse = await prisma.warehouse.findUnique({ where: { warehouseId } });
+		if (!existingWarehouse) {
+			return res.status(404).json({ message: 'warehouse not found' });
+		}
+
+		await prisma.warehouse.delete({ where: { warehouseId } });
+
+		return res.status(200).json({ message: 'warehouse deleted' });
+	} catch (error) {
+		if (error.code === 'P2003') {
+			return res.status(400).json({ message: 'warehouse is still used by products' });
+		}
 		next(error);
 	}
 };
@@ -112,6 +340,16 @@ export const createSupplyProduct = async (req, res, next) => {
 			});
 		}
 
+		const variety = await prisma.seedVariety.findUnique({ where: { varietyId } });
+		if (!variety) {
+			return res.status(400).json({ message: 'invalid varietyId: seed variety not found' });
+		}
+
+		const warehouse = await prisma.warehouse.findUnique({ where: { warehouseId } });
+		if (!warehouse) {
+			return res.status(400).json({ message: 'invalid warehouseId: warehouse not found' });
+		}
+
 		const product = await prisma.product.create({
 			data: {
 				supplierId,
@@ -124,6 +362,7 @@ export const createSupplyProduct = async (req, res, next) => {
 				imageUrl,
 				description,
 			},
+			include: supplierProductInclude,
 		});
 
 		return res.status(201).json({
@@ -149,6 +388,20 @@ export const updateSupplyProduct = async (req, res, next) => {
 			return res.status(403).json({ message: 'product does not belong to this supplier' });
 		}
 
+		if (varietyId !== undefined) {
+			const variety = await prisma.seedVariety.findUnique({ where: { varietyId } });
+			if (!variety) {
+				return res.status(400).json({ message: 'invalid varietyId: seed variety not found' });
+			}
+		}
+
+		if (warehouseId !== undefined) {
+			const warehouse = await prisma.warehouse.findUnique({ where: { warehouseId } });
+			if (!warehouse) {
+				return res.status(400).json({ message: 'invalid warehouseId: warehouse not found' });
+			}
+		}
+
 		const updatedProduct = await prisma.product.update({
 			where: { productId },
 			data: {
@@ -161,6 +414,7 @@ export const updateSupplyProduct = async (req, res, next) => {
 				...(imageUrl !== undefined && { imageUrl }),
 				...(description !== undefined && { description }),
 			},
+			include: supplierProductInclude,
 		});
 
 		return res.status(200).json({
@@ -193,6 +447,7 @@ export const updateSupplyProductImage = async (req, res, next) => {
 		const updatedProduct = await prisma.product.update({
 			where: { productId },
 			data: { imageUrl },
+			include: supplierProductInclude,
 		});
 
 		return res.status(200).json({
@@ -239,6 +494,7 @@ export const getSupplierProducts = async (req, res, next) => {
 		const products = await prisma.product.findMany({
 			where: { supplierId },
 			orderBy: { createdAt: 'desc' },
+			include: supplierProductInclude,
 		});
 
 		return res.status(200).json({ data: products });
