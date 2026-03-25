@@ -1,16 +1,48 @@
 import express from 'express';
 import authRouter from './routes/auth.routes.js';
 import supplyRoute from './routes/supply.routes.js';
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './config/swagger.js';
 
 const app = express();
+
+const swaggerUiOptions = {
+  explorer: true,
+  swaggerOptions: {
+    docExpansion: 'list',
+    defaultModelsExpandDepth: 2,
+    defaultModelExpandDepth: 3,
+    persistAuthorization: true,
+  },
+};
 
 app.use(express.json());
 
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/supply', supplyRoute);
 
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUiOptions));
+app.get('/api-docs.json', (req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.send(swaggerSpec);
+});
+
 app.get('/', (req, res) => {
   res.send('Hello World!');
+});
+
+app.use((req, res) => {
+  res.status(404).json({
+    message: 'Route not found',
+  });
+});
+
+app.use((err, req, res, next) => {
+  const statusCode = err.statusCode || 500;
+
+  res.status(statusCode).json({
+    message: err.message || 'Internal Server Error',
+  });
 });
 
 export default app;
