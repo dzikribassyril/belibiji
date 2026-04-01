@@ -34,6 +34,14 @@ const openapiOptions = {
         name: 'Products',
         description: 'Endpoints for product management',
       },
+      {
+        name:'Conservation Campaigns',
+        description:'Endpoinds for Conservation Campaigns'
+      },
+      {
+        name: 'Donations',
+        description:'Endpoins for Donations'
+      }
     ],
     components: {
       securitySchemes: {
@@ -67,6 +75,18 @@ const openapiOptions = {
           name: 'productId',
           required: true,
           schema: { type: 'string', format: 'uuid' },
+        },
+        ConservationCampaignIdParam: {
+          in:'path',
+          name: 'campaignId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        DonationIdParam: {
+          in:'path',
+          name: 'donationId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
         },
       },
       schemas: {
@@ -130,6 +150,89 @@ const openapiOptions = {
             description: { type: 'string', nullable: true },
             createdAt: { type: 'string', format: 'date-time' },
             updatedAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        ConservationCampaign: {
+          type: 'object',
+          properties: {
+            campaignId: { type: 'string', format: 'uuid' },
+            varietyId: { type: 'string', format: 'uuid' },
+            title: { type: 'string', example: 'Save the Ancient Rice' },
+            description: { type: 'string', nullable: true, example: 'Conservation campaign for rare rice varieties' },
+            targetAmount: { type: 'number', example: 5000000 },
+            collectedAmount: { type: 'number', example: 2500000 },
+            startDate: { type: 'string', format: 'date-time' },
+            endDate: { type: 'string', format: 'date-time' },
+            status: { type: 'string', enum: ['active', 'completed', 'cancelled'], example: 'active' },
+          },
+        },
+        Donation: {
+          type: 'object',
+          properties: {
+            donationId: { type: 'string', format: 'uuid' },
+            campaignId: { type: 'string', format: 'uuid' },
+            userId: { type: 'string', format: 'uuid' },
+            amount: { type: 'number', example: 500000 },
+            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed'], example: 'paid' },
+            paymentMethod: { type: 'string', example: 'credit_card' },
+            paymentDate: { type: 'string', format: 'date-time', nullable: true },
+            transactionReference: { type: 'string', nullable: true, example: 'TXN123456' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        CreateCampaignRequest: {
+          type: 'object',
+          required: ['varietyId', 'title', 'targetAmount', 'startDate', 'endDate'],
+          properties: {
+            varietyId: { type: 'string', format: 'uuid' },
+            title: { type: 'string', example: 'Save the Ancient Rice' },
+            description: { type: 'string', example: 'Conservation campaign' },
+            targetAmount: { type: 'number', example: 5000000 },
+            startDate: { type: 'string', format: 'date-time' },
+            endDate: { type: 'string', format: 'date-time' },
+            status: { type: 'string', example: 'active' },
+          },
+        },
+        UpdateCampaignRequest: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            description: { type: 'string' },
+            targetAmount: { type: 'number' },
+            startDate: { type: 'string', format: 'date-time' },
+            endDate: { type: 'string', format: 'date-time' },
+            status: { type: 'string' },
+            collectedAmount: { type: 'number' },
+          },
+        },
+        UpdateDonationRequest:{
+          type:'object',
+          properties: {
+            amount: { type: 'number' },
+            paymentStatus: {
+              type: 'string',
+              enum: ['pending', 'paid', 'failed','canceled'],
+            },
+            paymentMethod: {
+              type: 'string',
+              enum: ['credit_card', 'debit_card', 'bank_transfer', 'gopay', 'ovo', 'dana', 'qris', 'installment'],
+            },
+            paymentDate:{type:'string',format:'date-time'},
+            transactionReference:{type:'string'},
+          },
+        },
+        CreateDonationRequest: {
+          type: 'object',
+          required: ['campaignId', 'userId', 'amount', 'paymentMethod', 'paymentStatus'],
+          properties: {
+            campaignId: { type: 'string', format: 'uuid' },
+            userId: { type: 'string', format: 'uuid' },
+            amount: { type: 'number', example: 500000 },
+            paymentMethod: { type: 'string', example: 'credit_card' },
+            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed'] },
+            paymentDate: { type: 'string', format: 'date-time' },
+            transactionReference: { type: 'string' },
           },
         },
         SupplierApplyRequest: {
@@ -291,6 +394,36 @@ const openapiOptions = {
             },
           },
         },
+        CampaignResponse: {
+          type: 'object',
+          properties: {
+            data: { $ref: '#/components/schemas/ConservationCampaign' },
+          },
+        },
+        CampaignListResponse: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/ConservationCampaign' },
+            },
+          },
+        },
+        DonationResponse: {
+          type: 'object',
+          properties: {
+            data: { $ref: '#/components/schemas/Donation' },
+          },
+        },
+        DonationListResponse: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/Donation' },
+            },
+          },
+        },
         MessageSupplierResponse: {
           type: 'object',
           properties: {
@@ -317,6 +450,13 @@ const openapiOptions = {
           properties: {
             message: { type: 'string', example: 'supply product created' },
             data: { $ref: '#/components/schemas/Product' },
+          },
+        },
+        MessageCampaignResponse: {
+          type: 'object',
+          properties: {
+            message: { type: 'string', example: 'campaign created' },
+            data: { $ref: '#/components/schemas/ConservationCampaign' },
           },
         },
       },
