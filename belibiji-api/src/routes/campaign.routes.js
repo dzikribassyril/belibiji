@@ -12,6 +12,7 @@ import {
 	updateDonation,
 	deleteDonation,
 	midtransNotification,
+  getPaymentToken,
 } from "../controllers/donation.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -253,10 +254,92 @@ campaignRoute.get('/:campaignId/donations', authenticate, authorizeAdmin,getDona
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-campaignRoute.get('/donations/:donationId', getDonationById);
+campaignRoute.get('/donations/:donationId', authenticate,getDonationById);
 campaignRoute.patch('/donations/:donationId', authenticate, updateDonation);
-campaignRoute.delete('/donations/:donationId', authenticate, authorizeAdmin, deleteDonation);
+campaignRoute.delete('/donations/:donationId', authenticate, deleteDonation);
 
+/**
+ * @swagger
+ * /api/v1/campaign/donations/notification:
+ *  post:
+ *    summary: Midtrans Payment Notification Webhook
+ *    description: |
+ *      ⚠️ **Internal webhook endpoint — do not call from frontend.**
+ *       
+ *      This endpoint is automatically called by Midtrans server when payment status changes.
+ *      Frontend should use `GET /campaign/donations/:donationId` to check payment status instead.
+ *      KALO PAKE API INI, LU HARUS NGEFORWARD PORT DULU SERVERNYA PAKE NGROK, TERUS RUBAH LINK NOTIFICATIONNYA DI MIDTRANS
+ *    tags: [Donations]
+ *    requestBody:
+ *      content:
+ *        application/json:
+ *          example:
+ *            order_id: "52693e4a-1ac7-4668-9611-e5a7945e412c"
+ *            transaction_status: "settlement"
+ *            fraud_status: "accept"
+ *            payment_type: "bank_transfer"
+ *    responses:
+ *      200:
+ *        description: OK
+ */
 campaignRoute.post('/donations/notification',midtransNotification)
 
+
+/**
+ * @swagger
+ * /api/v1/campaign/donations/{donationId}/payment-token:
+ *  get:
+ *    tags: [Donations]
+ *    summary: Get payment token for pending donation
+ *    description: |
+ *      Digunakan ketika user sudah membuat donasi tapi belum bayar.
+ *      Misalnya user logout lalu login lagi, gunakan endpoint ini untuk mendapatkan token dan redirect_url kembali.
+ *      
+ *      **Catatan:**
+ *      - Hanya bisa diakses oleh user pemilik donasi atau admin
+ *      - Donasi harus berstatus `pending`
+ *      - Token expired setelah 24 jam sejak donasi dibuat, status otomatis berubah ke `expired`
+ *    security:
+ *      - bearerAuth: []
+ *    parameters:
+ *      - in: path
+ *        name: donationId
+ *        required: true
+ *        schema:
+ *          type: string
+ *        description: ID donasi yang ingin dibayar
+ *    responses:
+ *      200:
+ *        description: Berhasil mendapatkan token
+ *        content:
+ *          application/json:
+ *            example:
+ *              data:
+ *                token: "abc123xyz"
+ *                redirect_url: "https://app.sandbox.midtrans.com/snap/v2/vtweb/abc123xyz"
+ *      400:
+ *        description: Donasi sudah expired atau sudah dibayar
+ *        content:
+ *          application/json:
+ *            examples:
+ *              expired:
+ *                value:
+ *                  message: "Donation has expired, please create a new donation"
+ *              alreadyPaid:
+ *                value:
+ *                  message: "Donation is already paid"
+ *      403:
+ *        description: Forbidden
+ *        content:
+ *          application/json:
+ *            example:
+ *              message: "Forbidden: You can only access your own donation"
+ *      404:
+ *        description: Donation not found
+ *        content:
+ *          application/json:
+ *            example:
+ *              message: "Donation not found"
+ */
+campaignRoute.get('/donations/:donationId/payment-token', authenticate, getPaymentToken);
 export default campaignRoute;

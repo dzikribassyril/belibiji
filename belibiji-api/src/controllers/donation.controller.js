@@ -239,6 +239,7 @@ export const getDonations = async (req, res, next) => {
 export const getDonationById = async (req, res, next) => {
     try {
         const { donationId } = req.params;
+        const userId = req.user?.userId;
 
         const donation = await prisma.donation.findUnique({
             where: { donationId }
@@ -246,6 +247,10 @@ export const getDonationById = async (req, res, next) => {
 
         if (!donation) {
             return res.status(404).json({ message: 'Donation not found' });
+        }
+        // Hanya user yang donasi atau admin yang bisa akses
+        if (donation.userId !== userId && req.user?.role !== 'ADMIN') {
+        return res.status(403).json({ message: 'Forbidden: You can only access your own donation' });
         }
 
         return res.status(200).json({ data: donation });
@@ -320,13 +325,18 @@ export const updateDonation = async (req, res, next) => {
 export const deleteDonation = async (req, res, next) => {
     try {
         const { donationId } = req.params;
-
+        const userId = req.user?.userId;
         const donation = await prisma.donation.findUnique({
             where: { donationId }
         });
 
         if (!donation) {
             return res.status(404).json({ message: 'Donation not found' });
+        }
+
+        // Hanya user yang donasi atau admin yang bisa akses
+        if (donation.userId !== userId && req.user?.role !== 'ADMIN') {
+        return res.status(403).json({ message: 'Forbidden: You can only access your own donation' });
         }
 
         // If donation was paid, decrement campaign's collected amount
@@ -398,6 +408,58 @@ export const midtransNotification = async (req, res, next) => {
     }
 
     return res.status(200).json({ status: 'OK' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPaymentToken = async (req, res, next) => {
+  try {
+    const { donationId } = req.params;
+    const userId = req.user?.userId;
+
+    const donation = await prisma.donation.findUnique({
+      where: { donationId },
+    });
+
+    if (!donation) {
+      return res.status(404).json({ message: 'Donation not found' });
+    }
+
+    // Hanya user yang donasi atau admin yang bisa akses
+    if (donation.userId !== userId && req.user?.role !== 'ADMIN') {
+      return res.status(403).json({ message: 'Forbidden: You can only access your own donation' });
+    }
+
+    if (donation.paymentStatus !== 'pending') {
+      return res.status(400).json({ message: `Donation is already ${donation.paymentStatus}` });
+    }
+
+    const createdAt = new Date(donation.createdAt);
+    const now = new Date();
+    const diffHours = (now - createdAt) / (1000 * 60 * 60);
+
+    if (diffHours > 24) {
+      await prisma.donation.update({
+        where: { donationId },
+        data: { paymentStatus: 'expired' },
+      });
+      return res.status(400).json({ message: 'Donation has expired, please create a new donation' });
+    }
+
+    const midtransTransaction = await snap.createTransaction({
+      transaction_details: {
+        order_id: donation.transactionReference,
+        gross_amount: donation.amount,
+      },
+    });
+
+    return res.json({
+      data: {
+        token: midtransTransaction.token,
+        redirect_url: midtransTransaction.redirect_url,
+      }
+    });
   } catch (error) {
     next(error);
   }
