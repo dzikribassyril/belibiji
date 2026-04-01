@@ -1,4 +1,6 @@
 import prisma from '../config/db.js';
+import midtransClient from 'midtrans-client';
+import snap from '../config/snap.js';
 
 // const campaignDonationInclude = {
 //     donations:{
@@ -139,11 +141,11 @@ export const getDonationsAll = async(req,res,next)=>{
 
 export const createDonation = async (req, res, next) => {
     try {
-        const { campaignId, userId, amount, paymentMethod, paymentStatus, paymentDate, transactionReference } = req.body;
+        const { campaignId, userId, amount} = req.body;
 
-        if (!campaignId || !userId || !amount || !paymentMethod || !paymentStatus) {
+        if (!campaignId || !userId || !amount) {
             return res.status(400).json({
-                message: 'campaignId, userId, amount, paymentMethod, and paymentStatus are required'
+                message: 'campaignId, userId, amount'
             });
         }
 
@@ -155,33 +157,57 @@ export const createDonation = async (req, res, next) => {
             return res.status(404).json({ message: 'Campaign not found' });
         }
 
+        const user = await prisma.user.findUnique({
+            where:{userId},
+        });
+
         const donation = await prisma.donation.create({
             data: {
                 campaignId,
                 userId,
                 amount: parseFloat(amount),
-                paymentMethod,
-                paymentStatus,
-                ...(paymentDate && { paymentDate: new Date(paymentDate) }),
-                ...(transactionReference && { transactionReference })
+                paymentMethod:'snap',
+                paymentStatus:'pending',
             }
         });
 
-        // Update campaign collected amount if payment is successful
-        if (paymentStatus === 'paid') {
-            await prisma.conservationCampaign.update({
-                where: { campaignId },
-                data: {
-                    collectedAmount: {
-                        increment: parseFloat(amount)
-                    }
+        const orderId = donation.donationId;
+
+        const midtransParameter = {
+            transaction_details: {
+                order_id : orderId,
+                gross_amount :parseFloat(amount),
+            },
+            customer_details:{
+                first_name: user?.name || 'Donatur',
+                email: user?.email || '',
+                phone: user?.phone || '',
+            },
+            item_details:[
+                {
+                    id: campaignId,
+                    price: parseFloat(amount),
+                    quantity: 1,
+                    name: `Donasi - ${campaign.title}`,
                 }
-            });
+            ],
         }
+        const midtransTransaction = await snap.createTransaction(midtransParameter);
+
+        await prisma.donation.update({
+            where: { donationId: donation.donationId },
+            data: { transactionReference: String(orderId) },
+        }); 
 
         return res.status(201).json({
             message: 'Donation created successfully',
-            data: donation
+            data: {
+                donation,
+                payment: {
+                token: midtransTransaction.token,
+                redirect_url: midtransTransaction.redirect_url,
+                },
+            },
         });
     } catch (error) {
         next(error)
@@ -327,3 +353,52 @@ export const deleteDonation = async (req, res, next) => {
     }
 }
 
+export const midtransNotification = async (req, res, next) => {
+  try {
+    const notification = await snap.transaction.notification(req.body);
+
+    const { order_id, transaction_status, fraud_status, payment_type } = notification;
+
+    let paymentStatus = 'pending';
+
+    if (transaction_status === 'capture' && fraud_status === 'accept') {
+      paymentStatus = 'paid';
+    } else if (transaction_status === 'settlement') {
+      paymentStatus = 'paid';
+    } else if (['cancel', 'deny', 'expire'].includes(transaction_status)) {
+      paymentStatus = 'failed';
+    }
+
+    const donation = await prisma.donation.findUnique({
+      where: { donationId: order_id },
+    });
+
+    if (!donation) {
+      return res.status(404).json({ message: 'Donation not found' });
+    }
+
+    const oldPaymentStatus = donation.paymentStatus;
+
+    await prisma.donation.update({
+      where: { donationId: order_id },
+      data: {
+        paymentStatus,
+        paymentMethod: payment_type,
+        ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
+      },
+    });
+
+    if (paymentStatus === 'paid' && oldPaymentStatus !== 'paid') {
+      await prisma.conservationCampaign.update({
+        where: { campaignId: donation.campaignId },
+        data: {
+          collectedAmount: { increment: donation.amount },
+        },
+      });
+    }
+
+    return res.status(200).json({ status: 'OK' });
+  } catch (error) {
+    next(error);
+  }
+};

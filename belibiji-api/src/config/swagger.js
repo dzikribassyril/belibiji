@@ -229,10 +229,6 @@ const openapiOptions = {
             campaignId: { type: 'string', format: 'uuid' },
             userId: { type: 'string', format: 'uuid' },
             amount: { type: 'number', example: 500000 },
-            paymentMethod: { type: 'string', example: 'credit_card' },
-            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed'] },
-            paymentDate: { type: 'string', format: 'date-time' },
-            transactionReference: { type: 'string' },
           },
         },
         SupplierApplyRequest: {

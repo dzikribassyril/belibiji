@@ -11,6 +11,7 @@ import {
 	getDonationsAll,
 	updateDonation,
 	deleteDonation,
+	midtransNotification,
 } from "../controllers/donation.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -135,32 +136,37 @@ campaignRoute.delete('/conservations/:campaignId', authenticate, authorizeAdmin,
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/DonationListResponse'
- *   post:
- *     tags: [Donations]
- *     summary: Create a new donation to a campaign
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/CreateDonationRequest'
- *     responses:
- *       201:
- *         description: Donation created successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DonationResponse'
- *       400:
- *         $ref: '#/components/responses/BadRequest'
- *       404:
- *         $ref: '#/components/responses/NotFound'
- *       401:
- *         $ref: '#/components/responses/Unauthorized'
  */
 campaignRoute.get('/admin/donations', authenticate, authorizeAdmin, getDonationsAll);
+
+/**
+ * @swagger
+ * /api/v1/campaign/donations:
+ *  post:
+ *    tags: [Donations]
+ *    summary: Create a new donation to a campaign
+ *    security:
+ *      - bearerAuth: []
+ *    requestBody:
+ *      required: true
+ *      content:
+ *        application/json:
+ *          schema:
+ *            $ref: '#/components/schemas/CreateDonationRequest'
+ *    responses:
+ *      201:
+ *        description: Donation created successfully
+ *        content:
+ *          application/json:
+ *            schema:
+ *              $ref: '#/components/schemas/DonationResponse'
+ *      400:
+ *        $ref: '#/components/responses/BadRequest'
+ *      404:
+ *        $ref: '#/components/responses/NotFound'
+ *      401:
+ *        $ref: '#/components/responses/Unauthorized'
+ */
 campaignRoute.post('/donations', authenticate, createDonation);
 
 /**
@@ -250,5 +256,7 @@ campaignRoute.get('/:campaignId/donations', authenticate, authorizeAdmin,getDona
 campaignRoute.get('/donations/:donationId', getDonationById);
 campaignRoute.patch('/donations/:donationId', authenticate, updateDonation);
 campaignRoute.delete('/donations/:donationId', authenticate, authorizeAdmin, deleteDonation);
+
+campaignRoute.post('/donations/notification',midtransNotification)
 
 export default campaignRoute;
