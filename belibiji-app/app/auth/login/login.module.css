@@ -75,6 +75,13 @@
     border-radius: 8px;
     font-size: 14px;
     box-sizing: border-box;
+    color: #31353b;
+    font-weight: 500;
+}
+
+.inputGroup input::placeholder {
+    color: #9fa6b0;
+    font-weight: 400;
 }
 
 .inputGroup small {

@@ -1,20 +1,80 @@
-import Image from "next/image";
-import Link from "next/link";
-import styles from "./register.module.css";
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent, type ChangeEvent } from 'react';
+import { signUp, saveSession } from '@/lib/api/auth';
+import styles from './register.module.css';
+
+// Tipe untuk semua field form
+interface FormData {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  phone: string;
+  address: string;
+  city: string;
+  province: string;
+}
 
 export default function RegisterPage() {
+  const router = useRouter();
+
+  const [form, setForm]       = useState<FormData>({
+    name: '', email: '', password: '', confirmPassword: '',
+    phone: '', address: '', city: '', province: '',
+  });
+  const [error, setError]     = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Satu handler untuk semua input — pakai atribut "name" sebagai kunci
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    // Validasi sederhana di frontend sebelum kirim ke backend
+    if (form.password !== form.confirmPassword) {
+      return setError('Konfirmasi kata sandi tidak cocok.');
+    }
+    if (form.password.length < 6) {
+      return setError('Kata sandi minimal 6 karakter.');
+    }
+
+    setLoading(true);
+    try {
+      // Kirim semua field ke backend — minus confirmPassword
+      const { token, user } = await signUp({
+        name:     form.name.trim(),
+        email:    form.email.trim(),
+        password: form.password,
+        phone:    form.phone.trim(),
+        address:  form.address.trim(),
+        city:     form.city.trim(),
+        province: form.province.trim(),
+      });
+
+      saveSession(token, user);
+      router.push('/');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Pendaftaran gagal.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className={styles.page}>
       <div className={styles.mainContainer}>
         <section className={styles.heroSection}>
-          <Image
-            src="/globe.svg"
-            alt="BeliBiji Illustration"
-            width={220}
-            height={220}
-            className={styles.heroImage}
-            priority
-          />
+          <Image src="/globe.svg" alt="BeliBiji" width={220} height={220}
+            className={styles.heroImage} priority />
           <h1>Mari bekerja sama dengan BeliBiji</h1>
           <p>Menyimpan, Menyebarkan, dan Melestarikan Benih Tumbuhan</p>
         </section>
@@ -22,42 +82,84 @@ export default function RegisterPage() {
         <section className={styles.formSection}>
           <div className={styles.registerCard}>
             <h2>Daftar Sekarang</h2>
-            <p className={styles.loginText}>
-              Sudah punya akun BeliBiji? <Link href="/auth/login">Masuk</Link>
+            <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: '1rem' }}>
+              Sudah punya akun?{' '}
+              <Link href="/auth/login" className={styles.greenLink || ''}>Masuk</Link>
             </p>
 
-            <button type="button" className={styles.googleBtn}>
-              <Image
-                src="/asset/google-icon.png"
-                alt="Google"
-                width={20}
-                height={20}
-                className={styles.googleIconImage}
-              />
-              Google
-            </button>
+            <form onSubmit={handleSubmit} noValidate>
+              {/* Setiap input pakai name= yang sama dengan key di FormData */}
 
-            <div className={styles.separator}>
-              <span>atau</span>
-            </div>
+              <div className={styles.inputGroup}>
+                <label htmlFor="name">Nama Lengkap</label>
+                <input id="name" name="name" type="text"
+                  placeholder="Rina Sari"
+                  value={form.name} onChange={handleChange} />
+              </div>
 
-            <div className={styles.inputGroup}>
-              <label htmlFor="emailOrPhone">Nomor HP atau E-mail</label>
-              <input
-                id="emailOrPhone"
-                type="text"
-                placeholder="Contoh: example@email.com"
-              />
-            </div>
+              <div className={styles.inputGroup}>
+                <label htmlFor="email">Email</label>
+                <input id="email" name="email" type="email"
+                  placeholder="contoh@email.com"
+                  value={form.email} onChange={handleChange} />
+              </div>
 
-            <button type="button" className={styles.submitBtn} disabled>
-              Daftar
-            </button>
+              <div className={styles.inputGroup}>
+                <label htmlFor="password">Kata Sandi</label>
+                <input id="password" name="password" type="password"
+                  placeholder="Minimal 6 karakter"
+                  value={form.password} onChange={handleChange} />
+              </div>
 
-            <p className={styles.terms}>
-              Dengan mendaftar, saya menyetujui <br />
-              <span>Syarat & Ketentuan</span> serta <span>Kebijakan Privasi BeliBiji</span>.
-            </p>
+              <div className={styles.inputGroup}>
+                <label htmlFor="confirmPassword">Konfirmasi Kata Sandi</label>
+                <input id="confirmPassword" name="confirmPassword" type="password"
+                  placeholder="Ulangi kata sandi"
+                  value={form.confirmPassword} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="phone">Nomor HP</label>
+                <input id="phone" name="phone" type="tel"
+                  placeholder="081234567890"
+                  value={form.phone} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="address">Alamat</label>
+                <input id="address" name="address" type="text"
+                  placeholder="Jl. Merdeka No. 10"
+                  value={form.address} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="city">Kota</label>
+                <input id="city" name="city" type="text"
+                  placeholder="Bandung"
+                  value={form.city} onChange={handleChange} />
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label htmlFor="province">Provinsi</label>
+                <input id="province" name="province" type="text"
+                  placeholder="Jawa Barat"
+                  value={form.province} onChange={handleChange} />
+              </div>
+
+              {error && (
+                <p style={{ color: '#dc2626', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className={styles.submitBtn}
+                disabled={loading}
+              >
+                {loading ? 'Mendaftarkan…' : 'Daftar'}
+              </button>
+            </form>
           </div>
         </section>
       </div>
