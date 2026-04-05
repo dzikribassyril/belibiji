@@ -8,11 +8,12 @@ import {
 	createDonation,
 	getDonations,
 	getDonationById,
-	getDonationsAll,
 	updateDonation,
 	deleteDonation,
 	midtransNotification,
   getPaymentToken,
+  getDonationSummary,
+  getDonationStats,
 } from "../controllers/donation.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 
@@ -127,18 +128,42 @@ campaignRoute.delete('/conservations/:campaignId', authenticate, authorizeAdmin,
  * /api/v1/admin/campaign/donations:
  *   get:
  *     tags: [Donations]
- *     summary: Get all donations, literally all
+ *     summary: Get all donations (Admin only)
+ *     description: |
+ *       Mendapatkan semua donasi. Bisa difilter menggunakan query parameter.
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: campaignId
+ *         schema:
+ *           type: string
+ *         description: Filter donasi berdasarkan campaign
+ *       - in: query
+ *         name: userId
+ *         schema:
+ *           type: string
+ *         description: Filter donasi berdasarkan user
  *     responses:
  *       200:
  *         description: List of donations
  *         content:
  *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DonationListResponse'
+ *             example:
+ *               data:
+ *                 - donationId: "52693e4a-1ac7-4668-9611-e5a7945e412c"
+ *                   campaignId: "xxx"
+ *                   userId: "xxx"
+ *                   amount: 150000
+ *                   paymentStatus: "paid"
+ *                   paymentMethod: "bank_transfer"
+ *                   paymentDate: "2026-04-01T10:00:00.000Z"
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Admin only
  */
-campaignRoute.get('/admin/donations', authenticate, authorizeAdmin, getDonationsAll);
+campaignRoute.get('/admin/donations', authenticate, authorizeAdmin, getDonations);
 
 /**
  * @swagger
@@ -169,28 +194,6 @@ campaignRoute.get('/admin/donations', authenticate, authorizeAdmin, getDonations
  *        $ref: '#/components/responses/Unauthorized'
  */
 campaignRoute.post('/donations', authenticate, createDonation);
-
-/**
- * @swagger
- * /api/v1/campaign/:campaignId/donations:
- *   get:
- *     tags: [Donations]
- *     summary: Get donations (filtered by campaign if query param provided)
- *     parameters:
- *       - in: query
- *         name: campaignId
- *         schema:
- *           type: string
- *         description: Filter donations by campaign ID
- *     responses:
- *       200:
- *         description: List of donations
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/DonationListResponse'
- */
-campaignRoute.get('/:campaignId/donations', authenticate, authorizeAdmin,getDonations);
 
 /**
  * @swagger
@@ -342,4 +345,68 @@ campaignRoute.post('/donations/notification',midtransNotification)
  *              message: "Donation not found"
  */
 campaignRoute.get('/donations/:donationId/payment-token', authenticate, getPaymentToken);
+
+/**
+ * @swagger
+ * /api/v1/campaign/admin/donations/stats:
+ *   get:
+ *     tags: [Donations]
+ *     summary: Get donation statistics (Admin only)
+ *     description: |
+ *       Mendapatkan statistik global donasi untuk overview dashboard admin.
+ *       Menampilkan total donasi, breakdown per status, dan total uang terkumpul.
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Donation statistics
+ *         content:
+ *           application/json:
+ *             example:
+ *               data:
+ *                 total: 150
+ *                 byStatus:
+ *                   paid: 120
+ *                   pending: 20
+ *                   failed: 7
+ *                   expired: 3
+ *                 totalAmountCollected: 45000000
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ */
+campaignRoute.get('/admin/donations/stats', authenticate, authorizeAdmin, getDonationStats);
+
+/**
+ * @swagger
+ * /api/v1/campaign/admin/donations/summary:
+ *   get:
+ *     tags: [Donations]
+ *     summary: Get donation summary per campaign (Admin only)
+ *     description: |
+ *       Mendapatkan ringkasan donasi per campaign.
+ *       Menampilkan progress campaign, jumlah donatur, target, dan jumlah terkumpul.
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Donation summary per campaign
+ *         content:
+ *           application/json:
+ *             example:
+ *               data:
+ *                 - campaignId: "xxx"
+ *                   title: "Save The Coral"
+ *                   targetAmount: 10000000
+ *                   collectedAmount: 7000000
+ *                   _count:
+ *                     donations: 23
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ */
+campaignRoute.get('/admin/donations/summary', authenticate, authorizeAdmin, getDonationSummary);
+
 export default campaignRoute;

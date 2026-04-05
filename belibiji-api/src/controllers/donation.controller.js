@@ -130,15 +130,6 @@ export const deleteConservationCampaign = async (req, res, next) => {
     }
 }
 
-export const getDonationsAll = async(req,res,next)=>{
-    try {
-        const donations = await prisma.donation.findMany({})
-        return res.status(200).json({data:donations})
-    } catch (error) {
-        next(error)
-    }
-}
-
 export const createDonation = async (req, res, next) => {
     try {
         const { campaignId, userId, amount} = req.body;
@@ -156,7 +147,9 @@ export const createDonation = async (req, res, next) => {
         if (!campaign) {
             return res.status(404).json({ message: 'Campaign not found' });
         }
-
+        if(campaign.status !='active'){
+            return res.status(404).json({message:'campagin sudah berakhir'})
+        }
         const user = await prisma.user.findUnique({
             where:{userId},
         });
@@ -216,19 +209,15 @@ export const createDonation = async (req, res, next) => {
 
 export const getDonations = async (req, res, next) => {
     try {
-        const { campaignId } = req.query;
+        const { campaignId, userId } = req.query;
 
-        let donations;
-        if (campaignId) {
-            donations = await prisma.donation.findMany({
-                where: { campaignId },
-                orderBy: { createdAt: 'desc' }
-            });
-        } else {
-            donations = await prisma.donation.findMany({
-                orderBy: { createdAt: 'desc' }
-            });
-        }
+        const donations = await prisma.donation.findMany({
+            where: {
+                ...(campaignId && { campaignId }),
+                ...(userId && { userId }),
+            },
+            orderBy: { createdAt: 'desc' }
+        });
 
         return res.status(200).json({ data: donations });
     } catch (error) {
@@ -464,3 +453,49 @@ export const getPaymentToken = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getDonationSummary = async (req, res, next) => {
+    try {
+        const summary = await prisma.conservationCampaign.findMany({
+            select: {
+                campaignId: true,
+                title: true,
+                targetAmount: true,
+                collectedAmount: true,
+                _count: {
+                    select: { donations: true }
+                },
+            }
+        });
+
+        return res.status(200).json({ data: summary });
+    } catch (error) {
+        next(error)
+    }
+}
+
+export const getDonationStats = async (req, res, next) => {
+    try {
+        const [total, paid, pending, failed, expired, totalAmount] = await Promise.all([
+            prisma.donation.count(),
+            prisma.donation.count({ where: { paymentStatus: 'paid' } }),
+            prisma.donation.count({ where: { paymentStatus: 'pending' } }),
+            prisma.donation.count({ where: { paymentStatus: 'failed' } }),
+            prisma.donation.count({ where: { paymentStatus: 'expired' } }),
+            prisma.donation.aggregate({
+                where: { paymentStatus: 'paid' },
+                _sum: { amount: true }
+            })
+        ]);
+
+        return res.status(200).json({
+            data: {
+                total,
+                byStatus: { paid, pending, failed, expired },
+                totalAmountCollected: totalAmount._sum.amount || 0,
+            }
+        });
+    } catch (error) {
+        next(error)
+    }
+}
