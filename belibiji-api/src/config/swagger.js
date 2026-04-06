@@ -38,10 +38,26 @@ const openapiOptions = {
         name:'Conservation Campaigns',
         description:'Endpoinds for Conservation Campaigns'
       },
-      {
+      { 
         name: 'Donations',
         description:'Endpoins for Donations'
-      }
+      },
+      {
+        name: 'Products',
+        description:'Endpoints for Producs',
+      },
+      {
+        name: 'Orders',
+        description:'Endpoints for Orders',
+      },
+      {
+        name: 'Order Items',
+        description:'Endpoints for Order Items',
+      },
+      {
+        name: 'Payment',
+        description:'Endpoints for Payments',
+      },
     ],
     components: {
       securitySchemes: {
@@ -85,6 +101,24 @@ const openapiOptions = {
         DonationIdParam: {
           in:'path',
           name: 'donationId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        OrderIdParam: {
+          in:'path',
+          name: 'orderId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        OrderItemIdParam: {
+          in:'path',
+          name: 'orderItemId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        PaymentIdParam: {
+          in:'path',
+          name: 'paymentId',
           required: true,
           schema: {type:'string',format:'uuid'},
         },
@@ -181,6 +215,50 @@ const openapiOptions = {
             updatedAt: { type: 'string', format: 'date-time' },
           },
         },
+        Order:{
+          type: 'object',
+          properties: {
+            orderId : {type: 'string', format:'uuid'},
+            customerId: {type:'string', format:'uuid'},
+            totalPrice: {type:'number',example: 0},
+            shippingAddress:{type:'string', example: 'Jl. AMD X No. 58'},
+            shippingCost: {type:'string', example: 10000},
+            orderStatus: {type: 'string', enum:['pending', 'paid', 'failed','cancelled'], example:'pending'},
+            createdAt: { type: 'string', format: 'date-time' },
+          }
+        },
+        OrderItem:{
+          type: 'object',
+          properties:{
+            orderItemId:{type: 'string', format:'uuid'},
+            orderId: {type: 'string', format:'uuid'},
+            productId: {type: 'string', format:'uuid'},
+            quantity: { type: 'integer', example: 1 },
+            price: { type: 'number', example: 15000 },
+          },
+        },
+        Payment:{
+          type: 'object',
+          properties:{
+            paymentId:{type: 'string', format:'uuid'},
+            orderId:{type: 'string', format:'uuid'},
+            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed'], example: 'paid' },
+            paymentMethod: { type: 'string', example: 'credit_card' },
+            transactionReference: { type: 'string', nullable: true, example: 'TXN123456' },
+            paymentDate: { type: 'string', format: 'date-time', nullable: true },
+          },
+        },
+        ProductReview:{
+          type: 'object',
+          properties:{
+            reviewId:{type: 'string', format:'uuid'},
+            productId:{type: 'string', format:'uuid'},
+            userId:{type: 'string', format:'uuid'},
+            quantity: { type: 'integer', example: 2 },
+            comment: { type: 'string', example: 'its really good icl' },
+            createdAt: { type: 'string', format: 'date-time' },
+          },
+        },
         CreateCampaignRequest: {
           type: 'object',
           required: ['varietyId', 'title', 'targetAmount', 'startDate', 'endDate'],
@@ -255,6 +333,24 @@ const openapiOptions = {
           required: ['varietyId', 'warehouseId', 'productName', 'category', 'price', 'quantity'],
           properties: {
             varietyId: { type: 'string', format: 'uuid' },
+            warehouseId: { type: 'string', format: 'uuid' },
+            productName: { type: 'string', example: 'Tomat Segar' },
+            category: {
+              type: 'string',
+              enum: ['vegetable', 'fruit', 'grain', 'herb', 'flower', 'other'],
+            },
+            price: { type: 'number', example: 15000 },
+            quantity: { type: 'integer', example: 10 },
+            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
+            description: { type: 'string', nullable: true },
+          },
+        },
+        AdminProductCreateRequest: {
+          type: 'object',
+          required: ['varietyId', 'warehouseId', 'productName', 'category', 'price', 'quantity'],
+          properties: {
+            varietyId: { type: 'string', format: 'uuid' },
+            supplierId : { type: 'string', format: 'uuid' },
             warehouseId: { type: 'string', format: 'uuid' },
             productName: { type: 'string', example: 'Tomat Segar' },
             category: {

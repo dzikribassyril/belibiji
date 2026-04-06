@@ -164,7 +164,7 @@ export const createDonation = async (req, res, next) => {
             }
         });
 
-        const orderId = donation.donationId;
+        const orderId = `DONATION-${donation.donationId}`;
 
         const midtransParameter = {
             transaction_details: {
@@ -352,57 +352,7 @@ export const deleteDonation = async (req, res, next) => {
     }
 }
 
-export const midtransNotification = async (req, res, next) => {
-  try {
-    const notification = await snap.transaction.notification(req.body);
-
-    const { order_id, transaction_status, fraud_status, payment_type } = notification;
-
-    let paymentStatus = 'pending';
-
-    if (transaction_status === 'capture' && fraud_status === 'accept') {
-      paymentStatus = 'paid';
-    } else if (transaction_status === 'settlement') {
-      paymentStatus = 'paid';
-    } else if (['cancel', 'deny', 'expire'].includes(transaction_status)) {
-      paymentStatus = 'failed';
-    }
-
-    const donation = await prisma.donation.findUnique({
-      where: { donationId: order_id },
-    });
-
-    if (!donation) {
-      return res.status(404).json({ message: 'Donation not found' });
-    }
-
-    const oldPaymentStatus = donation.paymentStatus;
-
-    await prisma.donation.update({
-      where: { donationId: order_id },
-      data: {
-        paymentStatus,
-        paymentMethod: payment_type,
-        ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
-      },
-    });
-
-    if (paymentStatus === 'paid' && oldPaymentStatus !== 'paid') {
-      await prisma.conservationCampaign.update({
-        where: { campaignId: donation.campaignId },
-        data: {
-          collectedAmount: { increment: donation.amount },
-        },
-      });
-    }
-
-    return res.status(200).json({ status: 'OK' });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getPaymentToken = async (req, res, next) => {
+export const getDonationPaymentToken = async (req, res, next) => {
   try {
     const { donationId } = req.params;
     const userId = req.user?.userId;

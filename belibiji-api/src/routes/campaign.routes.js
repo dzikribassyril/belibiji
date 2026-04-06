@@ -10,12 +10,12 @@ import {
 	getDonationById,
 	updateDonation,
 	deleteDonation,
-	midtransNotification,
-  getPaymentToken,
+  getDonationPaymentToken,
   getDonationSummary,
   getDonationStats,
 } from "../controllers/donation.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
+import { midtransNotification } from "../controllers/midtrans.controller.js";
 
 const campaignRoute = Router();
 
@@ -344,7 +344,7 @@ campaignRoute.post('/donations/notification',midtransNotification)
  *            example:
  *              message: "Donation not found"
  */
-campaignRoute.get('/donations/:donationId/payment-token', authenticate, getPaymentToken);
+campaignRoute.get('/donations/:donationId/payment-token', authenticate, getDonationPaymentToken);
 
 /**
  * @swagger
