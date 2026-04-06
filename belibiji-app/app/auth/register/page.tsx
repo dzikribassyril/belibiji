@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ChangeEvent } from 'react';
-import { signUp, saveSession } from '@/lib/api/auth';
+import { signUp, saveSession } from '@/lib/api';
 import styles from './register.module.css';
 
 // Tipe untuk semua field form

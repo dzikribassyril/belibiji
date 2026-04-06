@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { signIn, saveSession } from '@/lib/api/auth';
+import { signIn, saveSession } from '@/lib/api';
 import styles from './login.module.css';
 
 export default function LoginPage() {

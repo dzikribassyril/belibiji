@@ -1,0 +1,114 @@
+"use client";
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { clearSession, getUser } from '@/lib/api';
+
+interface AuthUser {
+  id: string;
+  email: string;
+  name?: string;
+}
+
+export default function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    setUser(getUser());
+  }, []);
+
+  function handleLogout() {
+    clearSession();
+    setUser(null);
+    setIsMenuOpen(false);
+  }
+
+  return (
+    <nav className="relative flex justify-between items-center px-5 py-4 bg-white border-b-2 border-gray-100">
+      {isMenuOpen && (
+        <div
+          className="fixed inset-0 backdrop-blur-sm z-40"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
+
+      <div className="text-2xl font-extrabold text-yellow-400">
+        Beli<span className="text-green-400">Biji</span>
+      </div>
+
+      <div className="flex gap-6 items-center">
+        <Link href="/" className="text-gray-800 font-semibold no-underline">Home</Link>
+        <Link href="/marketplace" className="text-gray-800 font-semibold no-underline">Marketplace</Link>
+        <Link href="/donate" className="text-gray-800 font-semibold no-underline">Donasi</Link>
+        <Link href="/about" className="text-gray-800 font-semibold no-underline">Tentang Kami</Link>
+        <span className="text-xl">🔔</span>
+
+        {user ? (
+          <div className="relative">
+            <button
+              type="button"
+              className="flex items-center gap-3 rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm hover:shadow-md"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              <div className="w-9 h-9 rounded-full bg-green-400 text-white font-bold flex items-center justify-center text-sm">
+                {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+              </div>
+              <span className="text-sm font-semibold text-gray-800">{user.name ?? user.email}</span>
+            </button>
+
+            {isMenuOpen && (
+              <div className="absolute top-14 right-0 w-72 bg-white rounded-2xl p-5 shadow-2xl z-50 border-2 border-green-400">
+                <div className="relative mb-5">
+                  <button
+                    type="button"
+                    className="absolute top-0 right-0 bg-transparent border-none font-bold cursor-pointer text-lg"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    X
+                  </button>
+                  <div className="flex items-center gap-4 mt-2.5">
+                    <div className="w-12 h-12 bg-green-400 rounded-full flex justify-center items-center text-xl text-white">
+                      {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <h3 className="font-bold">{user.name ?? user.email}</h3>
+                      <p className="text-sm text-gray-500">Akun Terverifikasi</p>
+                    </div>
+                  </div>
+                </div>
+
+                <ul className="list-none p-0 m-0 space-y-3 text-sm text-gray-700">
+                  <li className="py-3 font-semibold border-b border-gray-100">Profil</li>
+                  <li className="py-3 font-semibold border-b border-gray-100">
+                    Keranjang <span className="bg-red-700 text-white px-2 py-0.5 rounded-full text-xs">67</span>
+                  </li>
+                  <li className="py-3 font-semibold border-b border-gray-100">Riwayat Donasi</li>
+                  <li className="py-3 font-semibold border-b border-gray-100">Pengaturan</li>
+                </ul>
+
+                <button
+                  type="button"
+                  className="mt-6 w-full rounded-full bg-red-500 px-4 py-3 text-white font-bold hover:bg-red-600"
+                  onClick={handleLogout}
+                >
+                  Keluar
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex gap-3 items-center">
+            <Link href="/auth/login" className="text-gray-800 font-semibold no-underline">Masuk</Link>
+            <Link
+              href="/auth/register"
+              className="bg-gradient-to-r from-yellow-400 to-green-400 px-4 py-1.5 rounded-full text-white no-underline font-semibold"
+            >
+              Daftar
+            </Link>
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+}
