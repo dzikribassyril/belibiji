@@ -37,11 +37,31 @@ export default function Header() {
         Beli<span className="text-green-400">Biji</span>
       </div>
 
-      <div className="flex gap-6 items-center">
-        <Link href="/" className="text-gray-800 font-semibold no-underline">Home</Link>
-        <Link href="/marketplace" className="text-gray-800 font-semibold no-underline">Marketplace</Link>
-        <Link href="/donate" className="text-gray-800 font-semibold no-underline">Donasi</Link>
-        <Link href="/about" className="text-gray-800 font-semibold no-underline">Tentang Kami</Link>
+      <div className="flex gap-3 items-center">
+        <Link
+          href="/"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+        >
+          Home
+        </Link>
+        <Link
+          href="/marketplace"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+        >
+          Marketplace
+        </Link>
+        <Link
+          href="/donate"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+        >
+          Donasi
+        </Link>
+        <Link
+          href="/about"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+        >
+          Tentang Kami
+        </Link>
         <span className="text-xl">🔔</span>
 
         {user ? (
@@ -99,10 +119,15 @@ export default function Header() {
           </div>
         ) : (
           <div className="flex gap-3 items-center">
-            <Link href="/auth/login" className="text-gray-800 font-semibold no-underline">Masuk</Link>
+            <Link
+              href="/auth/login"
+              className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+            >
+              Masuk
+            </Link>
             <Link
               href="/auth/register"
-              className="bg-gradient-to-r from-yellow-400 to-green-400 px-4 py-1.5 rounded-full text-white no-underline font-semibold"
+              className="bg-gradient-to-r from-yellow-400 to-green-400 px-4 py-1.5 rounded-full text-white no-underline font-semibold transition duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300"
             >
               Daftar
             </Link>

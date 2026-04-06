@@ -11,7 +11,7 @@ export default function Marketplace() {
       {/* Hero Banner */}
       <section className="relative h-96 bg-gradient-to-r from-black/40 to-black/40 bg-cover bg-center flex flex-col justify-center px-5 text-white" style={{ backgroundImage: "url('/asset/seeds.jpg')" }}>
         <h1 className="text-4xl mb-5 max-w-2xl">Jual Beli Benih dan Hasil Panen</h1>
-        <button className="w-fit px-8 py-3 bg-gradient-to-r from-yellow-400 to-green-400 text-white text-lg font-bold rounded-lg cursor-pointer">Jual Produk</button>
+        <button className="w-fit px-8 py-3 bg-gradient-to-r from-yellow-400 to-green-400 text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-200 active:scale-95">Jual Produk</button>
       </section>
 
       {/* Main Content */}
