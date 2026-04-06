@@ -1,0 +1,46 @@
+name: CS - security scan for belibiji-api
+
+on:
+  push:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 9 * * 1" # Runs every Monday at 9:00 AM
+  
+jobs:
+  audit-backend:
+    name: Security Audit for belibiji-api
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      
+      - name: Install dependencies
+        working-directory: belibiji-api
+        run: npm ci
+      
+      - name: Run npm audit
+        working-directory: belibiji-api
+        run: npm audit --audit-level=high
+  
+  audit-frontend:
+    name: Security Audit for belibiji-app
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      
+      - name: Install dependencies
+        working-directory: belibiji-app
+        run: npm ci
+      
+      - name: Run npm audit
+        working-directory: belibiji-app
+        run: npm audit --audit-level=high
