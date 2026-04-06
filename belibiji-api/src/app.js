@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import authRouter from './routes/auth.routes.js';
 import supplyRoute from './routes/supply.routes.js';
 import campaignRoute from './routes/campaign.routes.js';
@@ -17,6 +18,7 @@ const swaggerUiOptions = {
   },
 };
 
+app.use(cors());
 app.use(express.json());
 
 app.use('/api/v1/auth', authRouter);
