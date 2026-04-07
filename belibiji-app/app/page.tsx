@@ -30,7 +30,7 @@ export default function MainPage() {
       {/* Popular Section with Background */}
       <section className="bg-cover bg-center py-10 px-5 rounded-t-3xl -mt-5" style={{ backgroundImage: "url('/asset/greenhouse-bg.jpg')" }}>
         <div className="bg-white rounded-2xl p-8 min-h-72 shadow-lg">
-          <h2 className="text-2xl font-bold mb-5">Benih Populer</h2>
+          <h2 className="text-3xl font-bold text-black mb-5">Benih Populer</h2>
 
           {/* Grid kartu benih template */}
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

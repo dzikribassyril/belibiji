@@ -165,7 +165,7 @@ supplyRoute.patch('/admin/suppliers/:supplierId/verify', authenticate, authorize
  *         $ref: '#/components/responses/Unauthorized'
  */
 supplyRoute.get('/seed-varieties', authenticate, getSeedVarieties);
-supplyRoute.post('/seed-varieties', authenticate, authorizeAdmin, createSeedVariety);
+supplyRoute.post('/seed-varieties', authenticate, createSeedVariety);
 
 /**
  * @swagger

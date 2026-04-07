@@ -1,5 +1,5 @@
 "use client";
-
+import Link from 'next/link';
 import { useState } from 'react';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
@@ -22,18 +22,22 @@ export default function Marketplace() {
 
       {/* Hero Banner */}
       <section className="relative h-96 bg-gradient-to-r from-black/40 to-black/40 bg-cover bg-center flex flex-col justify-center px-5 text-white" style={{ backgroundImage: "url('/asset/seeds.jpg')" }}>
-        <h1 className="text-4xl mb-5 max-w-2xl">Jual Beli Benih dan Hasil Panen</h1>
-        <button className="w-fit px-8 py-3 bg-gradient-to-r from-yellow-400 to-green-400 text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-200 active:scale-95">Jual Produk</button>
+        <h1 className="text-6xl mb-5 max-w-6xl font-black">Jual Beli Benih dan Hasil Panen</h1>
+       <Link href="/supplier/supplier-data" className="mt-10 w-fit">
+    <span className="inline-block w-fit px-8 py-3 bg-gradient-to-r from-yellow-400 to-green-400 text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-200 active:scale-95 cursor-pointer">
+      Jual Produk
+    </span>
+  </Link>
       </section>
 
       {/* Main Content */}
       <main className="px-5 py-10">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl">Populer</h2>
+          <h2 className="text-3xl font-bold text-black">Populer</h2>
           <input
             type="text"
             placeholder="Cari di sini..."
-            className="w-96 px-5 py-2 border-2 border-gray-300 rounded-full outline-none"
+            className="w-96 px-5 py-2 border-2 border-gray-300 rounded-full outline-none text-black placeholder:text-black"
           />
         </div>
 

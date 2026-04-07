@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 export default function SupplyDataPage() {
   const router = useRouter();
 
-  // Fungsi helper untuk mengambil token dari cookies
   const getCookie = (name: string) => {
     if (typeof document === "undefined") return null;
     const value = `; ${document.cookie}`;
@@ -18,8 +17,7 @@ export default function SupplyDataPage() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
 
-    // 1. Ambil Token dari Cookies dan Data Kebun dari LocalStorage
-    const token = getCookie("token"); // Pastikan nama cookie di browser adalah 'token'
+    const token = getCookie("belibiji_token"); 
     const savedSupplier = JSON.parse(localStorage.getItem("temp_supplier") || "{}");
 
     if (!token) {
@@ -44,7 +42,6 @@ export default function SupplyDataPage() {
       }
 
       // --- PROSES 2: Daftarkan Seed Variety (Data Benih) ---
-      // Hanya jalan jika PROSES 1 Berhasil
       const resVariety = await fetch('http://localhost:5000/api/v1/supply/seed-varieties', {
         method: 'POST',
         headers: { 
@@ -52,8 +49,8 @@ export default function SupplyDataPage() {
           'Authorization': `Bearer ${token}` 
         },
         body: JSON.stringify({
-          name: formData.get("name"), // Nama Tumbuhan
-          plantType: formData.get("plantType"), // Wajib diisi (misal: vegetable)
+          name: formData.get("name"),
+          plantType: formData.get("plantType"), 
           originRegion: formData.get("originRegion"),
           conservationStatus: formData.get("conservationStatus"),
           description: formData.get("description"),
@@ -67,7 +64,7 @@ export default function SupplyDataPage() {
 
       // --- FINISH: Jika kedua POST sukses ---
       alert("Pengajuan Supplier dan Benih Berhasil!");
-      localStorage.removeItem("temp_supplier"); // Hapus data sementara
+      localStorage.removeItem("temp_supplier"); 
       router.push('/marketplace');
 
     } catch (err: any) {
@@ -77,14 +74,11 @@ export default function SupplyDataPage() {
   };
 
   return (
-    // Latarnya sekarang putih bersih agar fokus ke form
+    
     <div className="min-h-screen bg-white flex flex-col items-center py-12 px-4">
-      
-      {/* Header atau Navigasi BeliBiji bisa ditaruh di sini [cite: 23] */}
       
       <div className="w-full max-w-4xl bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden border border-gray-100">
         
-        {/* Progress Bar Indikator 3 Langkah Utama [cite: 120, 302] */}
         <div className="h-2.5 bg-gray-100 w-full">
           <div className="h-full bg-gradient-to-r from-yellow-400 to-green-500 w-full transition-all duration-500"></div>
         </div>
@@ -95,7 +89,6 @@ export default function SupplyDataPage() {
           </h1>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
-            {/* Sesuai Ruang Lingkup: Penyuplai mengunggah foto standar kualitas [cite: 31, 34] */}
 
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">Nama Tumbuhan</label>

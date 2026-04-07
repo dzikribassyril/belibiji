@@ -78,12 +78,19 @@ export default function SupplierDataPage() {
             </div>
           </div>
 
-          <div className="mt-14 flex justify-end">
+          <div className="mt-14 flex flex-col md:flex-row items-center justify-between gap-4">
+            <button 
+              type="button" 
+              onClick={() => router.push('/marketplace')} 
+              className="w-full md:w-auto border-2 border-yellow-400 text-yellow-600 px-12 py-3.5 rounded-xl font-bold hover:bg-yellow-50 active:scale-95 transition-all text-center"
+            >
+              Kembali
+            </button>
             <button 
               type="submit" 
               className="w-full md:w-auto bg-gradient-to-r from-yellow-400 to-green-500 text-white px-16 py-4 rounded-xl font-black text-xl shadow-[0_10px_20px_rgba(34,197,94,0.3)] hover:brightness-110 active:scale-95 transition-all"
             >
-              Simpan
+              Selanjutnya
             </button>
           </div>
         </form>
