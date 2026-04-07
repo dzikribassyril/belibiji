@@ -1,9 +1,17 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { getToken } from "@/lib/api/auth";
 
 export default function SupplyDataPage() {
   const router = useRouter();
+
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      router.push("/auth/login");
+    }
+  }, [router]);
 
   const getCookie = (name: string) => {
     if (typeof document === "undefined") return null;
@@ -31,9 +39,9 @@ export default function SupplyDataPage() {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` // Kirim token untuk authenticate
+          'Authorization': `Bearer ${token}` // Kirim token =
         },
-        body: JSON.stringify(savedSupplier), // Mengirim farmName & farmLocation
+        body: JSON.stringify(savedSupplier), // Mengirim =
       });
 
       if (!resSupplier.ok) {

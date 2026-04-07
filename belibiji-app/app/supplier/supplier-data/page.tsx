@@ -1,9 +1,17 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { getToken } from "@/lib/api/auth";
 
 export default function SupplierDataPage() {
   const router = useRouter();
+
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      router.push("/auth/login");
+    }
+  }, [router]);
 
  const handleNext = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -61,8 +69,6 @@ export default function SupplierDataPage() {
                 required 
               />
             </div>*/}
-
-            {/* Input Lokasi - Parameter krusial untuk Machine Learning [cite: 90, 246] */}
 
             <div className="md:col-span-2 space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">
