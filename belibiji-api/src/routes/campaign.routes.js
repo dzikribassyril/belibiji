@@ -99,7 +99,6 @@ campaignRoute.post('/conservations', authenticate, authorizeAdmin, createConserv
  *         $ref: '#/components/responses/NotFound'
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
- *   /api/v1/campaign/conservations/{campaignId}:
  *   delete:
  *     tags: [Conservation Campaigns]
  *     summary: Delete conservation campaign (admin only)
@@ -125,7 +124,7 @@ campaignRoute.delete('/conservations/:campaignId', authenticate, authorizeAdmin,
 
 /**
  * @swagger
- * /api/v1/admin/campaign/donations:
+ * /api/v1/campaign/admin/donations:
  *   get:
  *     tags: [Donations]
  *     summary: Get all donations (Admin only)

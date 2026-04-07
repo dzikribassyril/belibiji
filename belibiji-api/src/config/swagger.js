@@ -43,10 +43,6 @@ const openapiOptions = {
         description:'Endpoins for Donations'
       },
       {
-        name: 'Products',
-        description:'Endpoints for Producs',
-      },
-      {
         name: 'Orders',
         description:'Endpoints for Orders',
       },
@@ -207,7 +203,7 @@ const openapiOptions = {
             campaignId: { type: 'string', format: 'uuid' },
             userId: { type: 'string', format: 'uuid' },
             amount: { type: 'number', example: 500000 },
-            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed'], example: 'paid' },
+            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed','refunded','cancelled'], example: 'paid' },
             paymentMethod: { type: 'string', example: 'credit_card' },
             paymentDate: { type: 'string', format: 'date-time', nullable: true },
             transactionReference: { type: 'string', nullable: true, example: 'TXN123456' },
@@ -290,7 +286,7 @@ const openapiOptions = {
             amount: { type: 'number' },
             paymentStatus: {
               type: 'string',
-              enum: ['pending', 'paid', 'failed','canceled'],
+              enum: ['pending', 'paid', 'failed','cancelled'],
             },
             paymentMethod: {
               type: 'string',
@@ -302,10 +298,9 @@ const openapiOptions = {
         },
         CreateDonationRequest: {
           type: 'object',
-          required: ['campaignId', 'userId', 'amount', 'paymentMethod', 'paymentStatus'],
+          required: ['campaignId', 'amount'],
           properties: {
             campaignId: { type: 'string', format: 'uuid' },
-            userId: { type: 'string', format: 'uuid' },
             amount: { type: 'number', example: 500000 },
           },
         },

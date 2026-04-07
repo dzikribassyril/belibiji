@@ -1,6 +1,5 @@
 import prisma from '../config/db.js';
-import midtransClient from 'midtrans-client';
-import snap from '../config/snap.js';
+    import snap from '../config/snap.js';
 
 // const campaignDonationInclude = {
 //     donations:{
@@ -132,11 +131,17 @@ export const deleteConservationCampaign = async (req, res, next) => {
 
 export const createDonation = async (req, res, next) => {
     try {
-        const { campaignId, userId, amount} = req.body;
-
-        if (!campaignId || !userId || !amount) {
+        const { campaignId, amount} = req.body;
+        const userId = req.user?.userId;
+        if (!campaignId || !amount) {
             return res.status(400).json({
-                message: 'campaignId, userId, amount'
+                message: 'campaignId, amount'
+            });
+        }
+
+        if (!userId) {
+            return res.status(401).json({
+                message: 'Unauthorized'
             });
         }
 
@@ -187,19 +192,17 @@ export const createDonation = async (req, res, next) => {
         }
         const midtransTransaction = await snap.createTransaction(midtransParameter);
 
-        await prisma.donation.update({
+        const updatedDonation = await prisma.donation.update({
             where: { donationId: donation.donationId },
             data: { transactionReference: String(orderId) },
         }); 
 
         return res.status(201).json({
             message: 'Donation created successfully',
-            data: {
-                donation,
-                payment: {
+            data: updatedDonation ,
+            payment: {
                 token: midtransTransaction.token,
                 redirect_url: midtransTransaction.redirect_url,
-                },
             },
         });
     } catch (error) {
@@ -251,7 +254,7 @@ export const getDonationById = async (req, res, next) => {
 export const updateDonation = async (req, res, next) => {
     try {
         const { donationId } = req.params;
-        const { paymentStatus, paymentMethod, paymentDate, transactionReference } = req.body;
+        const {amount, paymentStatus, paymentMethod, paymentDate, transactionReference } = req.body;
         const userId = req.user?.userId;
 
         const donation = await prisma.donation.findUnique({

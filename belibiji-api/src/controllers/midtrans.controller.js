@@ -9,12 +9,15 @@ export const midtransNotification = async (req, res, next) => {
 
     let paymentStatus = 'pending';
 
+    // 1. Updated Mapping: Separated 'expire' into its own distinct status
     if (transaction_status === 'capture' && fraud_status === 'accept') {
       paymentStatus = 'paid';
     } else if (transaction_status === 'settlement') {
       paymentStatus = 'paid';
-    } else if (['cancel', 'deny', 'expire'].includes(transaction_status)) {
+    } else if (['cancelled', 'deny'].includes(transaction_status)) {
       paymentStatus = 'failed';
+    } else if (transaction_status === 'expire') {
+      paymentStatus = 'expired';
     }
 
     // Bedakan berdasarkan prefix
@@ -74,7 +77,7 @@ export const midtransNotification = async (req, res, next) => {
           where: { orderId },
           data: { orderStatus: 'processing' },
         });
-      } else if (['failed', 'cancel', 'expire'].includes(paymentStatus)) {
+      } else if (['failed', 'cancelled', 'expire'].includes(paymentStatus)) {
         await prisma.order.update({
           where: { orderId },
           data: { orderStatus: 'cancelled' },
