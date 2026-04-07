@@ -5,45 +5,76 @@ import { useRouter } from "next/navigation";
 export default function SupplyDataPage() {
   const router = useRouter();
 
+  // Fungsi helper untuk mengambil token dari cookies
+  const getCookie = (name: string) => {
+    if (typeof document === "undefined") return null;
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(";").shift();
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-  const formData = new FormData(e.currentTarget);
-  
-  // Ambil data kebun dari localStorage (Page 1)
-  const savedSupplier = JSON.parse(localStorage.getItem("temp_supplier") || "{}");
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
 
-  try {
-    // 1. POST PERTAMA: Mendaftarkan Supplier (Kebun)
-    const resSupplier = await fetch('http://localhost:5000/api/v1/supply/suppliers/apply', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(savedSupplier), // Mengirim farmName & farmLocation
-    });
+    // 1. Ambil Token dari Cookies dan Data Kebun dari LocalStorage
+    const token = getCookie("token"); // Pastikan nama cookie di browser adalah 'token'
+    const savedSupplier = JSON.parse(localStorage.getItem("temp_supplier") || "{}");
 
-    if (!resSupplier.ok) throw new Error("Gagal mendaftarkan kebun");
-
-    // 2. POST KEDUA: Mendaftarkan Varietas Benih
-    const resVariety = await fetch('http://localhost:5000/api/v1/supply/seed-varieties', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: formData.get("name"), // Nama Tumbuhan
-        plantType: formData.get("plantType"), // Varietas (Wajib)
-        originRegion: formData.get("originRegion"), // Lokasi Asal
-        conservationStatus: formData.get("conservationStatus"),
-        description: formData.get("description"),
-      }),
-    });
-
-    if (resVariety.ok) {
-      alert("Seluruh data berhasil disimpan!");
-      localStorage.removeItem("temp_supplier"); // Bersihkan memori
-      router.push('/');
+    if (!token) {
+      alert("Sesi habis atau belum login. Silakan login kembali.");
+      return router.push("/login");
     }
-  } catch (err:any) {
-    alert("Terjadi kesalahan: " + err.message);
-  }
-};
+
+    try {
+      // --- PROSES 1: Daftarkan Supplier (Data Kebun) ---
+      const resSupplier = await fetch('http://localhost:5000/api/v1/supply/suppliers/apply', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}` // Kirim token untuk authenticate
+        },
+        body: JSON.stringify(savedSupplier), // Mengirim farmName & farmLocation
+      });
+
+      if (!resSupplier.ok) {
+        const errorData = await resSupplier.json();
+        throw new Error(errorData.message || "Gagal mendaftarkan data kebun.");
+      }
+
+      // --- PROSES 2: Daftarkan Seed Variety (Data Benih) ---
+      // Hanya jalan jika PROSES 1 Berhasil
+      const resVariety = await fetch('http://localhost:5000/api/v1/supply/seed-varieties', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}` 
+        },
+        body: JSON.stringify({
+          name: formData.get("name"), // Nama Tumbuhan
+          plantType: formData.get("plantType"), // Wajib diisi (misal: vegetable)
+          originRegion: formData.get("originRegion"),
+          conservationStatus: formData.get("conservationStatus"),
+          description: formData.get("description"),
+        }),
+      });
+
+      if (!resVariety.ok) {
+        const errorVar = await resVariety.json();
+        throw new Error(errorVar.message || "Gagal mendaftarkan varietas benih.");
+      }
+
+      // --- FINISH: Jika kedua POST sukses ---
+      alert("Pengajuan Supplier dan Benih Berhasil!");
+      localStorage.removeItem("temp_supplier"); // Hapus data sementara
+      router.push('/marketplace');
+
+    } catch (err: any) {
+      console.error("Integrasi Error:", err);
+      alert("Gagal: " + err.message);
+    }
+  };
 
   return (
     // Latarnya sekarang putih bersih agar fokus ke form
@@ -76,7 +107,7 @@ export default function SupplyDataPage() {
               <input type="text" name="plantType" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" placeholder="Misal: IR64, Tomat Gondol" required />
             </div>
 
-            {/* Status Konservasi: Data kunci untuk Modul Crowdfunding [cite: 37, 52] */}
+            
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">Status Konservasi</label>
               <select name="conservationStatus" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent cursor-pointer">
@@ -117,7 +148,7 @@ export default function SupplyDataPage() {
       </div>
       
       <p className="mt-8 text-gray-400 text-sm font-medium">
-        © 2026 BeliBiji - Program Studi Teknik Informatika Unpad [cite: 2]
+        © 2026 BeliBiji - Program Studi Teknik Informatika Unpad
       </p>
     </div>
   );

@@ -95,7 +95,7 @@ export default function SupplierDataPage() {
       
       {/* Footer identitas sesuai dokumen proyek [cite: 1, 4] */}
       <p className="mt-8 text-gray-400 text-sm font-medium">
-        © 2026 BeliBiji - Program Studi Teknik Informatika Unpad [cite: 1, 4]
+        © 2026 BeliBiji - Program Studi Teknik Informatika Unpad
       </p>
     </div>
   );
