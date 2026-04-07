@@ -5,11 +5,45 @@ import { useRouter } from "next/navigation";
 export default function SupplyDataPage() {
   const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Berdasarkan tujuan proyek, data ini akan masuk ke dashboard admin untuk divalidasi [cite: 44, 108]
-    alert("Data berhasil diajukan! Admin akan memverifikasi kelayakan stok Anda.");
-  };
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  const formData = new FormData(e.currentTarget);
+  
+  // Ambil data kebun dari localStorage (Page 1)
+  const savedSupplier = JSON.parse(localStorage.getItem("temp_supplier") || "{}");
+
+  try {
+    // 1. POST PERTAMA: Mendaftarkan Supplier (Kebun)
+    const resSupplier = await fetch('http://localhost:5000/api/v1/supply/suppliers/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(savedSupplier), // Mengirim farmName & farmLocation
+    });
+
+    if (!resSupplier.ok) throw new Error("Gagal mendaftarkan kebun");
+
+    // 2. POST KEDUA: Mendaftarkan Varietas Benih
+    const resVariety = await fetch('http://localhost:5000/api/v1/supply/seed-varieties', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: formData.get("name"), // Nama Tumbuhan
+        plantType: formData.get("plantType"), // Varietas (Wajib)
+        originRegion: formData.get("originRegion"), // Lokasi Asal
+        conservationStatus: formData.get("conservationStatus"),
+        description: formData.get("description"),
+      }),
+    });
+
+    if (resVariety.ok) {
+      alert("Seluruh data berhasil disimpan!");
+      localStorage.removeItem("temp_supplier"); // Bersihkan memori
+      router.push('/');
+    }
+  } catch (err:any) {
+    alert("Terjadi kesalahan: " + err.message);
+  }
+};
 
   return (
     // Latarnya sekarang putih bersih agar fokus ke form
@@ -34,18 +68,18 @@ export default function SupplyDataPage() {
 
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">Nama Tumbuhan</label>
-              <input type="text" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" placeholder="Misal: Padi, Tomat, Cabai" required />
+              <input type="text" name="name" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" placeholder="Misal: Padi, Tomat, Cabai" required />
             </div>
 
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">Varietas Tumbuhan</label>
-              <input type="text" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" placeholder="Misal: IR64, Tomat Gondol" required />
+              <input type="text" name="plantType" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" placeholder="Misal: IR64, Tomat Gondol" required />
             </div>
 
             {/* Status Konservasi: Data kunci untuk Modul Crowdfunding [cite: 37, 52] */}
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">Status Konservasi</label>
-              <select className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent cursor-pointer">
+              <select name="conservationStatus" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent cursor-pointer">
                 <option>Aman (Least Concern)</option>
                 <option>Rentan (Vulnerable)</option>
                 <option>Terancam Punah (Endangered)</option>
@@ -55,12 +89,12 @@ export default function SupplyDataPage() {
 
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">Lokasi Asal Tumbuhan</label>
-              <input type="text" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" placeholder="Contoh: Jawa Barat, Sumatera Utara" required />
+              <input type="text" name="originRegion" className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" placeholder="Contoh: Jawa Barat, Sumatera Utara" required />
             </div>
 
             <div className="md:col-span-2 space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">Deskripsi Tambahan</label>
-              <textarea rows={4} className="w-full border-2 border-gray-100 rounded-xl p-4 focus:border-green-500 outline-none text-lg text-gray-800 transition-all bg-gray-50/30" placeholder="Ceritakan keunggulan atau cara perawatan benih ini agar menarik bagi pembeli..."></textarea>
+              <textarea name="description" rows={4} className="w-full border-2 border-gray-100 rounded-xl p-4 focus:border-green-500 outline-none text-lg text-gray-800 transition-all bg-gray-50/30" placeholder="Ceritakan keunggulan atau cara perawatan benih ini agar menarik bagi pembeli..."></textarea>
             </div>
           </div>
 

@@ -5,9 +5,21 @@ import { useRouter } from "next/navigation";
 export default function SupplierDataPage() {
   const router = useRouter();
 
-  const handleNext = (e: React.FormEvent) => {
+ const handleNext = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Berdasarkan rencana, data ini akan divalidasi oleh Administrator [cite: 32, 108]
+    const formData = new FormData(e.currentTarget);
+    
+    // Data yang disimpan hanya yang ada di tabel suppliers saat ini
+    const dataKebun = {
+      farmName: formData.get("farmName"),
+      farmLocation: formData.get("farmLocation"),
+    };
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem("temp_supplier", JSON.stringify(dataKebun));
+    }
+    
+    // Lanjut ke langkah berikutnya untuk detail benih [cite: 120, 302]
     router.push("/supplier/supply-data");
   };
 
@@ -35,13 +47,14 @@ export default function SupplierDataPage() {
               </label>
               <input 
                 type="text" 
+                name = "farmName"
                 className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" 
                 placeholder="Contoh: Kebun Berkah Jatinangor" 
                 required 
               />
             </div>
 
-            {/* Input E-Mail - Sesuai usulan kolom kontak tambahan */}
+            {/* Input E-Mail - Sesuai usulan kolom kontak tambahan 
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">
                 E-Mail
@@ -52,7 +65,7 @@ export default function SupplierDataPage() {
                 placeholder="example@email.com" 
                 required 
               />
-            </div>
+            </div>*/}
 
             {/* Input Lokasi - Parameter krusial untuk Machine Learning [cite: 90, 246] */}
             <div className="md:col-span-2 space-y-2">
@@ -61,6 +74,7 @@ export default function SupplierDataPage() {
               </label>
               <input 
                 type="text" 
+                name="farmLocation"
                 className="w-full border-b-2 border-gray-200 focus:border-green-500 outline-none py-2 text-lg text-gray-800 transition-colors bg-transparent" 
                 placeholder="Contoh: Sumedang, Jawa Barat" 
                 required 
