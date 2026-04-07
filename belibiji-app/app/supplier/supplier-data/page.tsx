@@ -9,7 +9,6 @@ export default function SupplierDataPage() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     
-    // Data yang disimpan hanya yang ada di tabel suppliers saat ini
     const dataKebun = {
       farmName: formData.get("farmName"),
       farmLocation: formData.get("farmLocation"),
@@ -19,17 +18,14 @@ export default function SupplierDataPage() {
       localStorage.setItem("temp_supplier", JSON.stringify(dataKebun));
     }
     
-    // Lanjut ke langkah berikutnya untuk detail benih [cite: 120, 302]
     router.push("/supplier/supply-data");
   };
 
   return (
-    // Latar belakang putih bersih agar konsisten dengan halaman detail produk
     <div className="min-h-screen bg-white flex flex-col items-center py-12 px-4">
       
       <div className="w-full max-w-4xl bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden border border-gray-100">
-        
-        {/* Progress Bar Indikator - Step 1 (50%) */}
+      
         <div className="h-2.5 bg-gray-100 w-full">
           <div className="h-full bg-gradient-to-r from-yellow-400 to-green-500 transition-all duration-500"></div>
         </div>
@@ -40,7 +36,6 @@ export default function SupplierDataPage() {
           </h1>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10">
-            {/* Input Nama Kebun / Petani */}
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">
                 Nama Kebun / Petani
@@ -54,7 +49,7 @@ export default function SupplierDataPage() {
               />
             </div>
 
-            {/* Input E-Mail - Sesuai usulan kolom kontak tambahan 
+            {/* Input E-Mail 
             <div className="space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">
                 E-Mail
@@ -68,6 +63,7 @@ export default function SupplierDataPage() {
             </div>*/}
 
             {/* Input Lokasi - Parameter krusial untuk Machine Learning [cite: 90, 246] */}
+
             <div className="md:col-span-2 space-y-2">
               <label className="block text-sm font-bold text-gray-600 uppercase tracking-wider">
                 Lokasi Kebun (Daerah Asal)
@@ -93,7 +89,6 @@ export default function SupplierDataPage() {
         </form>
       </div>
       
-      {/* Footer identitas sesuai dokumen proyek [cite: 1, 4] */}
       <p className="mt-8 text-gray-400 text-sm font-medium">
         © 2026 BeliBiji - Program Studi Teknik Informatika Unpad
       </p>
