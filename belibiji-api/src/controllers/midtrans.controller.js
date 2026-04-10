@@ -9,14 +9,14 @@ export const midtransNotification = async (req, res, next) => {
 
     let paymentStatus = 'pending';
 
-    // 1. Updated Mapping: Separated 'expire' into its own distinct status
+    // 1. Updated Mapping: Separated 'expired' into its own distinct status
     if (transaction_status === 'capture' && fraud_status === 'accept') {
       paymentStatus = 'paid';
     } else if (transaction_status === 'settlement') {
       paymentStatus = 'paid';
     } else if (['cancelled', 'deny'].includes(transaction_status)) {
       paymentStatus = 'failed';
-    } else if (transaction_status === 'expire') {
+    } else if (transaction_status === 'expired') {
       paymentStatus = 'expired';
     }
 
@@ -50,6 +50,13 @@ export const midtransNotification = async (req, res, next) => {
             collectedAmount: { increment: donation.amount },
           },
         });
+      }else if(oldPaymentStatus === 'paid' && paymentStatus !== 'paid'){
+        await prisma.conservationCampaign.update({
+          where: { campaignId: donation.campaignId},
+          data:{
+            collectedAmount: {decrement:donation.amount},
+          },
+        });
       }
 
     } else if (order_id.startsWith('ORDER-')) {
@@ -77,7 +84,7 @@ export const midtransNotification = async (req, res, next) => {
           where: { orderId },
           data: { orderStatus: 'processing' },
         });
-      } else if (['failed', 'cancelled', 'expire'].includes(paymentStatus)) {
+      } else if (['failed', 'cancelled', 'expired'].includes(paymentStatus)) {
         await prisma.order.update({
           where: { orderId },
           data: { orderStatus: 'cancelled' },

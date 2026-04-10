@@ -13,6 +13,8 @@ import {
   getDonationPaymentToken,
   getDonationSummary,
   getDonationStats,
+  cancelDonation,
+  retryDonationPayment,
 } from "../controllers/donation.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import { midtransNotification } from "../controllers/midtrans.controller.js";
@@ -184,7 +186,7 @@ campaignRoute.get('/admin/donations', authenticate, authorizeAdmin, getDonations
  *        content:
  *          application/json:
  *            schema:
- *              $ref: '#/components/schemas/DonationResponse'
+ *              $ref: '#/components/schemas/CreateDonationResponse'
  *      400:
  *        $ref: '#/components/responses/BadRequest'
  *      404:
@@ -257,8 +259,59 @@ campaignRoute.post('/donations', authenticate, createDonation);
  *         $ref: '#/components/responses/Unauthorized'
  */
 campaignRoute.get('/donations/:donationId', authenticate,getDonationById);
-campaignRoute.patch('/donations/:donationId', authenticate, updateDonation);
-campaignRoute.delete('/donations/:donationId', authenticate, deleteDonation);
+campaignRoute.patch('/donations/:donationId', authenticate,authorizeAdmin, updateDonation);
+campaignRoute.delete('/donations/:donationId', authenticate,authorizeAdmin, deleteDonation);
+
+/**
+ * @swagger
+ * /api/v1/campaign/donation/:donationId/cancel:
+ *   patch:
+ *     tags: [Donations]
+ *     summary: cancel donation (user)
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/DonationIdParam'
+ *     responses:
+ *       200:
+ *         description: donation cancelled
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CancelDonationResponse'
+ *       403:
+ *         description: Forbidden - cannot cancel other user's donations
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ */
+campaignRoute.patch('/donation/:donationId/cancel',authenticate, cancelDonation);
+/**
+ * @swagger
+ * /api/v1/campaign/donation/:donationId/retry-payment:
+ *   patch:
+ *     tags: [Donations]
+ *     summary: retry donation (user retry payment token if their payment is expired or failed)
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/DonationIdParam'
+ *     responses:
+ *       200:
+ *         description: Donation recreated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/RetryPaymentTokenResponse'
+ *       403:
+ *         description: Forbidden - cannot update other user's donations
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ */
+campaignRoute.patch('/donation/:donationId/retry-payment',authenticate, retryDonationPayment);
 
 /**
  * @swagger

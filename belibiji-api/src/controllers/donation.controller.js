@@ -108,7 +108,9 @@ export const updateConservationCampaign = async (req, res, next) => {
 export const deleteConservationCampaign = async (req, res, next) => {
     try {
         const { campaignId } = req.params;
-
+        if (req.user?.role !== 'ADMIN') {
+        return res.status(403).json({ message: 'Forbidden' });
+        }
         const campaign = await prisma.conservationCampaign.findUnique({
             where: { campaignId }
         });
@@ -153,7 +155,7 @@ export const createDonation = async (req, res, next) => {
             return res.status(404).json({ message: 'Campaign not found' });
         }
         if(campaign.status !='active'){
-            return res.status(404).json({message:'campagin sudah berakhir'})
+            return res.status(409).json({message:'campagin sudah berakhir'})
         }
         const user = await prisma.user.findUnique({
             where:{userId},
@@ -213,7 +215,9 @@ export const createDonation = async (req, res, next) => {
 export const getDonations = async (req, res, next) => {
     try {
         const { campaignId, userId } = req.query;
-
+        if (req.user?.role !== 'ADMIN') {
+        return res.status(403).json({ message: 'Forbidden: You can only access your own donation' });
+        }
         const donations = await prisma.donation.findMany({
             where: {
                 ...(campaignId && { campaignId }),
@@ -251,6 +255,105 @@ export const getDonationById = async (req, res, next) => {
     }
 }
 
+export const cancelDonation = async (req, res, next) => {
+    try {
+        const { donationId } = req.params;
+        const userId = req.user?.userId;
+
+        const donation = await prisma.donation.findUnique({
+            where: { donationId }
+        });
+
+        if (!donation) {
+            return res.status(404).json({ message: 'Donation not found' });
+        }
+
+        if (donation.userId !== userId && req.user?.role !== 'ADMIN') {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
+
+        // Only allow cancelling pending donations
+        if (donation.paymentStatus !== 'pending') {
+            return res.status(400).json({ 
+                message: `Cannot cancel donation with status: ${donation.paymentStatus}` 
+            });
+        }
+
+        const cancelledDonation = await prisma.donation.update({
+            where: { donationId },
+            data: { paymentStatus: 'cancelled' }
+        });
+
+        return res.status(200).json({
+            message: 'Donation cancelled successfully',
+            data: cancelledDonation
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const retryDonationPayment = async (req, res, next) => {
+    try {
+        const { donationId } = req.params;
+        const userId = req.user?.userId;
+
+        const donation = await prisma.donation.findUnique({
+            where: { donationId }
+        });
+
+        if (!donation) {
+            return res.status(404).json({ message: 'Donation not found' });
+        }
+
+        if (donation.userId !== userId && req.user?.role !== 'ADMIN') {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
+
+        // Allow retry for pending, expired, or failed
+        if (!['pending', 'expired', 'failed'].includes(donation.paymentStatus)) {
+            return res.status(400).json({ 
+                message: `Cannot retry donation with status: ${donation.paymentStatus}` 
+            });
+        }
+
+        // Check if expired donation is within reasonable retry window (e.g., 30 days)
+        if (donation.paymentStatus === 'expired') {
+            const createdAt = new Date(donation.createdAt);
+            const now = new Date();
+            const diffDays = (now - createdAt) / (1000 * 60 * 60 * 24);
+            if (diffDays > 30) {
+                return res.status(400).json({ 
+                    message: 'Donation retry window expired (30 days)' 
+                });
+            }
+        }
+
+        // Reset to pending and get new token
+        await prisma.donation.update({
+            where: { donationId },
+            data: { paymentStatus: 'pending' }
+        });
+
+        const midtransTransaction = await snap.createTransaction({
+            transaction_details: {
+                order_id: donation.transactionReference,
+                gross_amount: donation.amount,
+            },
+        });
+
+        return res.json({
+            message: 'Got new payment token',
+            data: {
+                token: midtransTransaction.token,
+                redirect_url: midtransTransaction.redirect_url,
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export const updateDonation = async (req, res, next) => {
     try {
         const { donationId } = req.params;
@@ -266,7 +369,7 @@ export const updateDonation = async (req, res, next) => {
         }
 
         // User can only update their own donations (unless admin)
-        if (userId !== donation.userId && req.user?.role !== 'ADMIN') {
+        if (req.user?.role !== 'ADMIN') {
             return res.status(403).json({ message: 'Forbidden: You can only update your own donations' });
         }
 
@@ -327,7 +430,7 @@ export const deleteDonation = async (req, res, next) => {
         }
 
         // Hanya user yang donasi atau admin yang bisa akses
-        if (donation.userId !== userId && req.user?.role !== 'ADMIN') {
+        if (req.user?.role !== 'ADMIN') {
         return res.status(403).json({ message: 'Forbidden: You can only access your own donation' });
         }
 

@@ -203,7 +203,7 @@ const openapiOptions = {
             campaignId: { type: 'string', format: 'uuid' },
             userId: { type: 'string', format: 'uuid' },
             amount: { type: 'number', example: 500000 },
-            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed','refunded','cancelled'], example: 'paid' },
+            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed','cancelled'], example: 'paid' },
             paymentMethod: { type: 'string', example: 'credit_card' },
             paymentDate: { type: 'string', format: 'date-time', nullable: true },
             transactionReference: { type: 'string', nullable: true, example: 'TXN123456' },
@@ -421,6 +421,45 @@ const openapiOptions = {
             location: { type: 'string' },
           },
         },
+        CancelDonationResponse: {
+          type: 'object',
+          required: ['message', 'data'],
+          properties: {
+            message: {
+              type: 'string',
+              example: 'Donation cancelled successfully',
+              description: 'Status message'
+            },
+            data: {
+              $ref: '#/components/schemas/Donation'
+            }
+          }
+        },
+        RetryPaymentTokenResponse: {
+          type: 'object',
+          properties: {
+            message: {
+              type: 'string',
+              example: 'Got new payment token'
+            },
+            data: {
+              type: 'object',  
+              properties: {
+                token: {
+                  type: 'string',
+                  example: 'abc123xyz789'
+                },
+                redirect_url: {
+                  type: 'string',
+                  format: 'uri', 
+                  example: 'https://app.sandbox.midtrans.com/snap/v2/vtweb/abc123xyz789'
+                }
+              },
+              required: ['token', 'redirect_url'] 
+            }
+          },
+          required: ['message', 'data']
+        },
         SupplierResponse: {
           type: 'object',
           properties: {
@@ -500,6 +539,21 @@ const openapiOptions = {
           type: 'object',
           properties: {
             data: { $ref: '#/components/schemas/Donation' },
+          },
+        },
+        CreateDonationResponse:{
+          type: 'object',
+          properties: {
+            data: { $ref: '#/components/schemas/Donation' },
+            token: {
+              type: 'string',
+              example: 'abc123xyz789'
+            },
+            redirect_url: {
+              type: 'string',
+              format: 'uri', 
+              example: 'https://app.sandbox.midtrans.com/snap/v2/vtweb/abc123xyz789'
+            },
           },
         },
         DonationListResponse: {

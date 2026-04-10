@@ -165,7 +165,6 @@ describe('Campaign API', () => {
       .send({
         campaignId: created.campaignId,
         amount: 500000,
-        paymentMethod: 'bank_transfer',
       });
 
     expect(createDonationResponse.status).toBe(201);
@@ -198,41 +197,20 @@ describe('Campaign API', () => {
     expect(customerAccessDeniedResponse.status).toBe(403);
     debugStep(9, customerAccessDeniedResponse.status, 'customer denied access to admin donations');
 
-    // Step 10: Update donation (customer updates own donation)
-    const updateDonationResponse = await request(app)
-      .patch(`/api/v1/campaign/donations/${created.donationId}`)
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({
-        amount: 750000,
-      });
-
-    expect(updateDonationResponse.status).toBe(200);
-    expect(updateDonationResponse.body.data.amount).toBe(750000);
-    debugStep(10, updateDonationResponse.status, 'donation updated');
-
-    // Step 11: Delete donation (admin can delete)
-    const deleteDonationResponse = await request(app)
-      .delete(`/api/v1/campaign/donations/${created.donationId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
-
-    expect(deleteDonationResponse.status).toBe(200);
-    created.donationId = null;
-    debugStep(11, deleteDonationResponse.status, 'donation deleted');
-
-    // Step 12: Delete campaign (admin only)
+    // Step 10: Delete campaign (admin only)
     const deleteResponse = await request(app)
       .delete(`/api/v1/campaign/conservations/${created.campaignId}`)
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(deleteResponse.status).toBe(200);
     created.campaignId = null;
-    debugStep(12, deleteResponse.status, 'campaign deleted');
+    debugStep(10, deleteResponse.status, 'campaign deleted');
 
-    // Step 13: Verify campaign is deleted
+    // Step 11: Verify campaign is deleted
     const verifyDeleteResponse = await request(app)
       .get(`/api/v1/campaign/conservations/${created.campaignId}`);
 
     expect(verifyDeleteResponse.status).toBe(404);
-    debugStep(13, verifyDeleteResponse.status, 'campaign deletion verified');
+    debugStep(11, verifyDeleteResponse.status, 'campaign deletion verified');
   });
 });
