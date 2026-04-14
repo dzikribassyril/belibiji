@@ -1,65 +1,106 @@
-import Image from "next/image";
+"use client"; // Wajib jika menggunakan useState di Next.js App Router
+import { useState } from 'react';
+import Footer from '@/app/components/Footer';
+import Header from '@/app/components/Header';
+import SeedCard from '@/app/components/SeedCard';
 
-export default function Home() {
+const popularSeeds = [
+  { title: 'Tomat Unggul', subtitle: 'Segar, tahan hama, favorit petani', image: '/asset/item(1).jpg', category: 'Sayuran', price: 'Rp 12.000', quantity: '50 paket', description: 'Benih tomat berkualitas tinggi dengan hasil panen melimpah.' },
+  { title: 'Cabai Merah', subtitle: 'Pedas maksimal dan tumbuh cepat', image: '/asset/item(2).jpg', category: 'Rempah', price: 'Rp 15.000', quantity: '40 paket', description: 'Cabai merah unggul dengan tingkat kepedasan yang stabil dan warna cerah.' },
+  { title: 'Bayam Organik', subtitle: 'Hijau subur, cocok untuk sayur.', image: '/asset/item(3).jpg', category: 'Sayuran', price: 'Rp 10.000', quantity: '60 paket', description: 'Bayam organik sehat, tumbuh cepat, cocok untuk semua musim.' },
+];
+
+type SeedItem = (typeof popularSeeds)[number];
+
+export default function MainPage() {
+  const [selectedSeed, setSelectedSeed] = useState<SeedItem | null>(null);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="bg-green-50 min-h-screen font-sans">
+      <Header />
+
+      {/* Hero Content (Sama seperti sebelumnya) */}
+      <section className="flex flex-col items-center justify-center text-center py-20 px-5 bg-white">
+        <h1 className="text-6xl font-black m-0 bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent">BeliBiji</h1>
+        <p className="text-xl font-bold text-black my-2.5 mx-0">Solusi Benih Unggul dalam Satu Genggaman.</p>
+        <button className="px-10 py-4 text-lg font-bold text-white rounded-full bg-gradient-to-r from-yellow-400 to-green-400 shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-200 active:scale-95">Mulai Cari Benih</button>
+        <p className="mt-4 text-yellow-400 text-sm font-semibold underline cursor-pointer">Bingung memilih benih?</p>
+      </section>
+
+      {/* Popular Section with Background */}
+      <section className="bg-cover bg-center py-10 px-5 rounded-t-3xl -mt-5" style={{ backgroundImage: "url('/asset/greenhouse-bg.jpg')" }}>
+        <div className="bg-white rounded-2xl p-8 min-h-72 shadow-lg">
+          <h2 className="text-2xl font-bold mb-5">Benih Populer</h2>
+
+          {/* Grid kartu benih template */}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {popularSeeds.map((seed) => (
+              <SeedCard
+                key={seed.title}
+                title={seed.title}
+                subtitle={seed.subtitle}
+                image={seed.image}
+                onClick={() => setSelectedSeed(seed)}
+              />
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {selectedSeed && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-green-600">Detail Produk</p>
+                <h3 className="mt-2 text-2xl font-bold text-gray-900">{selectedSeed.title}</h3>
+              </div>
+              <button
+                type="button"
+                className="text-gray-500 transition hover:text-gray-900"
+                onClick={() => setSelectedSeed(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-3xl overflow-hidden bg-gray-100">
+                <img src={selectedSeed.image} alt={selectedSeed.title} className="h-44 w-full object-cover" />
+              </div>
+              <div className="space-y-3">
+                <p className="text-sm text-gray-500">{selectedSeed.subtitle}</p>
+                <div className="rounded-3xl bg-green-50 p-4">
+                  <p className="text-sm text-gray-500">Kategori</p>
+                  <p className="font-semibold text-gray-900">{selectedSeed.category}</p>
+                </div>
+                <div className="rounded-3xl bg-green-50 p-4">
+                  <p className="text-sm text-gray-500">Harga</p>
+                  <p className="font-semibold text-gray-900">{selectedSeed.price}</p>
+                </div>
+                <div className="rounded-3xl bg-green-50 p-4">
+                  <p className="text-sm text-gray-500">Kuantitas</p>
+                  <p className="font-semibold text-gray-900">{selectedSeed.quantity}</p>
+                </div>
+              </div>
+            </div>
+            <div className="mt-6 rounded-3xl bg-gray-50 p-4">
+              <p className="text-sm text-gray-500">Deskripsi</p>
+              <p className="mt-2 text-gray-800">{selectedSeed.description}</p>
+            </div>
+          </div>
         </div>
-      </main>
+      )}
+
+      {/* Floating Chatbot Button (Bottom Right) */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <button className="bg-gradient-to-r from-yellow-400 to-green-400 text-white p-4 rounded-full shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-110 focus:outline-none focus:ring-4 focus:ring-yellow-200 active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+          </svg>
+        </button>
+      </div>
+
+      <Footer />
     </div>
   );
 }
