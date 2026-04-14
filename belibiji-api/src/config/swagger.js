@@ -19,6 +19,10 @@ const openapiOptions = {
         description: 'Endpoints for authentication',
       },
       {
+        name: 'Users',
+        description: 'Endpoints for user profile management',
+      },
+      {
         name: 'Suppliers',
         description: 'Endpoints for supplier management',
       },
@@ -182,6 +186,18 @@ const openapiOptions = {
             updatedAt: { type: 'string', format: 'date-time' },
           },
         },
+        User: {
+          type: 'object',
+          properties: {
+            userId: { type: 'string', format: 'uuid' },
+            name: { type: 'string', example: 'Dzikri Maulana' },
+            email: { type: 'string', format: 'email', example: 'dzikri@example.com' },
+            phone: { type: 'string', nullable: true, example: '081234567890' },
+            address: { type: 'string', nullable: true, example: 'Jl. Merdeka No. 10' },
+            city: { type: 'string', nullable: true, example: 'Bandung' },
+            province: { type: 'string', nullable: true, example: 'Jawa Barat' },
+            role: { type: 'string', enum: ['ADMIN', 'CUSTOMER'], example: 'CUSTOMER' },
+            createdAt: { type: 'string', format: 'date-time' },
         ConservationCampaign: {
           type: 'object',
           properties: {
@@ -385,6 +401,17 @@ const openapiOptions = {
             },
           },
         },
+        UserUpdateRequest: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', example: 'Dzikri Maulana' },
+            email: { type: 'string', format: 'email', example: 'dzikri@example.com' },
+            phone: { type: 'string', nullable: true, example: '081234567890' },
+            address: { type: 'string', nullable: true, example: 'Jl. Merdeka No. 10' },
+            city: { type: 'string', nullable: true, example: 'Bandung' },
+            province: { type: 'string', nullable: true, example: 'Jawa Barat' },
+          },
+        },
         SeedVarietyCreateRequest: {
           type: 'object',
           required: ['name', 'plantType'],
@@ -520,6 +547,13 @@ const openapiOptions = {
             },
           },
         },
+        UserResponse: {
+          type: 'object',
+          properties: {
+            data: { $ref: '#/components/schemas/User' },
+          },
+        },
+        UserListResponse: {
         CampaignResponse: {
           type: 'object',
           properties: {
@@ -531,6 +565,7 @@ const openapiOptions = {
           properties: {
             data: {
               type: 'array',
+              items: { $ref: '#/components/schemas/User' },
               items: { $ref: '#/components/schemas/ConservationCampaign' },
             },
           },
@@ -593,6 +628,11 @@ const openapiOptions = {
             data: { $ref: '#/components/schemas/Product' },
           },
         },
+        MessageUserResponse: {
+          type: 'object',
+          properties: {
+            message: { type: 'string', example: 'User updated successfully' },
+            data: { $ref: '#/components/schemas/User' },
         MessageCampaignResponse: {
           type: 'object',
           properties: {
