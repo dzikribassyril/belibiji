@@ -198,8 +198,6 @@ const openapiOptions = {
             province: { type: 'string', nullable: true, example: 'Jawa Barat' },
             role: { type: 'string', enum: ['ADMIN', 'CUSTOMER'], example: 'CUSTOMER' },
             createdAt: { type: 'string', format: 'date-time' },
-          },
-        },
         ConservationCampaign: {
           type: 'object',
           properties: {
@@ -556,14 +554,6 @@ const openapiOptions = {
           },
         },
         UserListResponse: {
-          type: 'object',
-          properties: {
-            data: {
-              type: 'array',
-              items: { $ref: '#/components/schemas/User' },
-            },
-          },
-        },
         CampaignResponse: {
           type: 'object',
           properties: {
@@ -643,8 +633,6 @@ const openapiOptions = {
           properties: {
             message: { type: 'string', example: 'User updated successfully' },
             data: { $ref: '#/components/schemas/User' },
-          },
-        },
         MessageCampaignResponse: {
           type: 'object',
           properties: {
