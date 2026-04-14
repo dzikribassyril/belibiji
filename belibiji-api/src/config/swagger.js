@@ -575,6 +575,7 @@ const openapiOptions = {
           properties: {
             data: {
               type: 'array',
+              items: { $ref: '#/components/schemas/User' },
               items: { $ref: '#/components/schemas/ConservationCampaign' },
             },
           },
