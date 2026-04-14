@@ -34,6 +34,26 @@ const openapiOptions = {
         name: 'Products',
         description: 'Endpoints for product management',
       },
+      {
+        name:'Conservation Campaigns',
+        description:'Endpoinds for Conservation Campaigns'
+      },
+      { 
+        name: 'Donations',
+        description:'Endpoins for Donations'
+      },
+      {
+        name: 'Orders',
+        description:'Endpoints for Orders',
+      },
+      {
+        name: 'Order Items',
+        description:'Endpoints for Order Items',
+      },
+      {
+        name: 'Payment',
+        description:'Endpoints for Payments',
+      },
     ],
     components: {
       securitySchemes: {
@@ -67,6 +87,36 @@ const openapiOptions = {
           name: 'productId',
           required: true,
           schema: { type: 'string', format: 'uuid' },
+        },
+        ConservationCampaignIdParam: {
+          in:'path',
+          name: 'campaignId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        DonationIdParam: {
+          in:'path',
+          name: 'donationId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        OrderIdParam: {
+          in:'path',
+          name: 'orderId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        OrderItemIdParam: {
+          in:'path',
+          name: 'orderItemId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
+        },
+        PaymentIdParam: {
+          in:'path',
+          name: 'paymentId',
+          required: true,
+          schema: {type:'string',format:'uuid'},
         },
       },
       schemas: {
@@ -132,6 +182,128 @@ const openapiOptions = {
             updatedAt: { type: 'string', format: 'date-time' },
           },
         },
+        ConservationCampaign: {
+          type: 'object',
+          properties: {
+            campaignId: { type: 'string', format: 'uuid' },
+            varietyId: { type: 'string', format: 'uuid' },
+            title: { type: 'string', example: 'Save the Ancient Rice' },
+            description: { type: 'string', nullable: true, example: 'Conservation campaign for rare rice varieties' },
+            targetAmount: { type: 'number', example: 5000000 },
+            collectedAmount: { type: 'number', example: 2500000 },
+            startDate: { type: 'string', format: 'date-time' },
+            endDate: { type: 'string', format: 'date-time' },
+            status: { type: 'string', enum: ['active', 'completed', 'cancelled'], example: 'active' },
+          },
+        },
+        Donation: {
+          type: 'object',
+          properties: {
+            donationId: { type: 'string', format: 'uuid' },
+            campaignId: { type: 'string', format: 'uuid' },
+            userId: { type: 'string', format: 'uuid' },
+            amount: { type: 'number', example: 500000 },
+            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed','cancelled'], example: 'paid' },
+            paymentMethod: { type: 'string', example: 'credit_card' },
+            paymentDate: { type: 'string', format: 'date-time', nullable: true },
+            transactionReference: { type: 'string', nullable: true, example: 'TXN123456' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        Order:{
+          type: 'object',
+          properties: {
+            orderId : {type: 'string', format:'uuid'},
+            customerId: {type:'string', format:'uuid'},
+            totalPrice: {type:'number',example: 0},
+            shippingAddress:{type:'string', example: 'Jl. AMD X No. 58'},
+            shippingCost: {type:'string', example: 10000},
+            orderStatus: {type: 'string', enum:['pending', 'paid', 'failed','cancelled'], example:'pending'},
+            createdAt: { type: 'string', format: 'date-time' },
+          }
+        },
+        OrderItem:{
+          type: 'object',
+          properties:{
+            orderItemId:{type: 'string', format:'uuid'},
+            orderId: {type: 'string', format:'uuid'},
+            productId: {type: 'string', format:'uuid'},
+            quantity: { type: 'integer', example: 1 },
+            price: { type: 'number', example: 15000 },
+          },
+        },
+        Payment:{
+          type: 'object',
+          properties:{
+            paymentId:{type: 'string', format:'uuid'},
+            orderId:{type: 'string', format:'uuid'},
+            paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed'], example: 'paid' },
+            paymentMethod: { type: 'string', example: 'credit_card' },
+            transactionReference: { type: 'string', nullable: true, example: 'TXN123456' },
+            paymentDate: { type: 'string', format: 'date-time', nullable: true },
+          },
+        },
+        ProductReview:{
+          type: 'object',
+          properties:{
+            reviewId:{type: 'string', format:'uuid'},
+            productId:{type: 'string', format:'uuid'},
+            userId:{type: 'string', format:'uuid'},
+            quantity: { type: 'integer', example: 2 },
+            comment: { type: 'string', example: 'its really good icl' },
+            createdAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        CreateCampaignRequest: {
+          type: 'object',
+          required: ['varietyId', 'title', 'targetAmount', 'startDate', 'endDate'],
+          properties: {
+            varietyId: { type: 'string', format: 'uuid' },
+            title: { type: 'string', example: 'Save the Ancient Rice' },
+            description: { type: 'string', example: 'Conservation campaign' },
+            targetAmount: { type: 'number', example: 5000000 },
+            startDate: { type: 'string', format: 'date-time' },
+            endDate: { type: 'string', format: 'date-time' },
+            status: { type: 'string', example: 'active' },
+          },
+        },
+        UpdateCampaignRequest: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            description: { type: 'string' },
+            targetAmount: { type: 'number' },
+            startDate: { type: 'string', format: 'date-time' },
+            endDate: { type: 'string', format: 'date-time' },
+            status: { type: 'string' },
+            collectedAmount: { type: 'number' },
+          },
+        },
+        UpdateDonationRequest:{
+          type:'object',
+          properties: {
+            amount: { type: 'number' },
+            paymentStatus: {
+              type: 'string',
+              enum: ['pending', 'paid', 'failed','cancelled'],
+            },
+            paymentMethod: {
+              type: 'string',
+              enum: ['credit_card', 'debit_card', 'bank_transfer', 'gopay', 'ovo', 'dana', 'qris', 'installment'],
+            },
+            paymentDate:{type:'string',format:'date-time'},
+            transactionReference:{type:'string'},
+          },
+        },
+        CreateDonationRequest: {
+          type: 'object',
+          required: ['campaignId', 'amount'],
+          properties: {
+            campaignId: { type: 'string', format: 'uuid' },
+            amount: { type: 'number', example: 500000 },
+          },
+        },
         SupplierApplyRequest: {
           type: 'object',
           required: ['farmName', 'farmLocation'],
@@ -156,6 +328,24 @@ const openapiOptions = {
           required: ['varietyId', 'warehouseId', 'productName', 'category', 'price', 'quantity'],
           properties: {
             varietyId: { type: 'string', format: 'uuid' },
+            warehouseId: { type: 'string', format: 'uuid' },
+            productName: { type: 'string', example: 'Tomat Segar' },
+            category: {
+              type: 'string',
+              enum: ['vegetable', 'fruit', 'grain', 'herb', 'flower', 'other'],
+            },
+            price: { type: 'number', example: 15000 },
+            quantity: { type: 'integer', example: 10 },
+            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
+            description: { type: 'string', nullable: true },
+          },
+        },
+        AdminProductCreateRequest: {
+          type: 'object',
+          required: ['varietyId', 'warehouseId', 'productName', 'category', 'price', 'quantity'],
+          properties: {
+            varietyId: { type: 'string', format: 'uuid' },
+            supplierId : { type: 'string', format: 'uuid' },
             warehouseId: { type: 'string', format: 'uuid' },
             productName: { type: 'string', example: 'Tomat Segar' },
             category: {
@@ -231,6 +421,45 @@ const openapiOptions = {
             location: { type: 'string' },
           },
         },
+        CancelDonationResponse: {
+          type: 'object',
+          required: ['message', 'data'],
+          properties: {
+            message: {
+              type: 'string',
+              example: 'Donation cancelled successfully',
+              description: 'Status message'
+            },
+            data: {
+              $ref: '#/components/schemas/Donation'
+            }
+          }
+        },
+        RetryPaymentTokenResponse: {
+          type: 'object',
+          properties: {
+            message: {
+              type: 'string',
+              example: 'Got new payment token'
+            },
+            data: {
+              type: 'object',  
+              properties: {
+                token: {
+                  type: 'string',
+                  example: 'abc123xyz789'
+                },
+                redirect_url: {
+                  type: 'string',
+                  format: 'uri', 
+                  example: 'https://app.sandbox.midtrans.com/snap/v2/vtweb/abc123xyz789'
+                }
+              },
+              required: ['token', 'redirect_url'] 
+            }
+          },
+          required: ['message', 'data']
+        },
         SupplierResponse: {
           type: 'object',
           properties: {
@@ -291,6 +520,51 @@ const openapiOptions = {
             },
           },
         },
+        CampaignResponse: {
+          type: 'object',
+          properties: {
+            data: { $ref: '#/components/schemas/ConservationCampaign' },
+          },
+        },
+        CampaignListResponse: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/ConservationCampaign' },
+            },
+          },
+        },
+        DonationResponse: {
+          type: 'object',
+          properties: {
+            data: { $ref: '#/components/schemas/Donation' },
+          },
+        },
+        CreateDonationResponse:{
+          type: 'object',
+          properties: {
+            data: { $ref: '#/components/schemas/Donation' },
+            token: {
+              type: 'string',
+              example: 'abc123xyz789'
+            },
+            redirect_url: {
+              type: 'string',
+              format: 'uri', 
+              example: 'https://app.sandbox.midtrans.com/snap/v2/vtweb/abc123xyz789'
+            },
+          },
+        },
+        DonationListResponse: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/Donation' },
+            },
+          },
+        },
         MessageSupplierResponse: {
           type: 'object',
           properties: {
@@ -317,6 +591,13 @@ const openapiOptions = {
           properties: {
             message: { type: 'string', example: 'supply product created' },
             data: { $ref: '#/components/schemas/Product' },
+          },
+        },
+        MessageCampaignResponse: {
+          type: 'object',
+          properties: {
+            message: { type: 'string', example: 'campaign created' },
+            data: { $ref: '#/components/schemas/ConservationCampaign' },
           },
         },
       },

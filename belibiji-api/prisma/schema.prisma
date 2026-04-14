@@ -14,6 +14,7 @@ datasource db {
 enum Role { 
   ADMIN
   CUSTOMER
+  PETANI
 } 
 
 enum VerificationStatus {
@@ -42,7 +43,8 @@ enum PaymentStatus {
   pending
   paid
   failed
-  refunded
+  cancelled
+  expired
 }
 // ─── Models ───────────────────────────────────────────────
 
