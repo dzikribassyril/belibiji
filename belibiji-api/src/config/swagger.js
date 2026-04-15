@@ -5,15 +5,10 @@ import { dirname, join } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-console.log('🔍 SWAGGER DEBUG INFO:');
-console.log('📁 __dirname:', __dirname);
-console.log('📄 __filename:', __filename);
 
 const routesPath = join(__dirname, '../routes/*.js').replace(/\\/g, '/');
 const controllersPath = join(__dirname, '../controllers/*.js').replace(/\\/g, '/');
 
-console.log('📍 Routes glob pattern:', routesPath);
-console.log('📍 Controllers glob pattern:', controllersPath);
 
 const openapiOptions = {
   definition: {

@@ -6,7 +6,7 @@ import userRouter from './routes/user.routes.js';
 import campaignRoute from './routes/campaign.routes.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
-// import productRoute from './routes/product.routes.js';
+import productRoute from './routes/product.routes.js';
 // import orderRoute from './routes/order.routes.js';
 
 const app = express();
@@ -28,7 +28,7 @@ app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/supply', supplyRoute);
 app.use('/api/v1/user', userRouter);
 app.use('/api/v1/campaign', campaignRoute);
-// app.use('/api/v1/product', productRoute);
+app.use('/api/v1/product', productRoute);
 // app.use('/api/v1/order', orderRoute);
 
 // ✅ Swagger UI (no manual redirect route)
