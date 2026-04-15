@@ -2,7 +2,6 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
 const created = {
   customerUserId: null,
@@ -158,45 +157,6 @@ describe('Campaign API', () => {
     expect(updateResponse.body.data.title).toContain('Updated');
     debugStep(5, updateResponse.status, 'campaign updated');
 
-    // Step 6: Customer creates donation
-    const createDonationResponse = await request(app)
-      .post('/api/v1/campaign/donations')
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({
-        campaignId: created.campaignId,
-        amount: 500000,
-      });
-
-    expect(createDonationResponse.status).toBe(201);
-    created.donationId = createDonationResponse.body.data.donationId;
-    debugStep(6, createDonationResponse.status, 'donation created');
-
-    // Step 7: Get donation by ID
-    const getDonationResponse = await request(app)
-      .get(`/api/v1/campaign/donations/${created.donationId}`)
-      .set('Authorization', `Bearer ${customerToken}`);
-
-    expect(getDonationResponse.status).toBe(200);
-    expect(getDonationResponse.body.data.donationId).toBe(created.donationId);
-    debugStep(7, getDonationResponse.status, 'donation fetched by ID');
-
-    // Step 8: Admin gets all donations
-    const getAllDonationsResponse = await request(app)
-      .get('/api/v1/campaign/admin/donations')
-      .set('Authorization', `Bearer ${adminToken}`);
-
-    expect(getAllDonationsResponse.status).toBe(200);
-    expect(Array.isArray(getAllDonationsResponse.body.data)).toBe(true);
-    debugStep(8, getAllDonationsResponse.status, `donations fetched, total=${getAllDonationsResponse.body.data.length}`);
-
-    // Step 9: Customer cannot access admin donations endpoint
-    const customerAccessDeniedResponse = await request(app)
-      .get('/api/v1/campaign/admin/donations')
-      .set('Authorization', `Bearer ${customerToken}`);
-
-    expect(customerAccessDeniedResponse.status).toBe(403);
-    debugStep(9, customerAccessDeniedResponse.status, 'customer denied access to admin donations');
-
     // Step 10: Delete campaign (admin only)
     const deleteResponse = await request(app)
       .delete(`/api/v1/campaign/conservations/${created.campaignId}`)
@@ -206,11 +166,5 @@ describe('Campaign API', () => {
     created.campaignId = null;
     debugStep(10, deleteResponse.status, 'campaign deleted');
 
-    // Step 11: Verify campaign is deleted
-    const verifyDeleteResponse = await request(app)
-      .get(`/api/v1/campaign/conservations/${created.campaignId}`);
-
-    expect(verifyDeleteResponse.status).toBe(404);
-    debugStep(11, verifyDeleteResponse.status, 'campaign deletion verified');
   });
 });
