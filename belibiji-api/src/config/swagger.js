@@ -1,4 +1,19 @@
 import swaggerJSDoc from 'swagger-jsdoc';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+console.log('🔍 SWAGGER DEBUG INFO:');
+console.log('📁 __dirname:', __dirname);
+console.log('📄 __filename:', __filename);
+
+const routesPath = join(__dirname, '../routes/*.js').replace(/\\/g, '/');
+const controllersPath = join(__dirname, '../controllers/*.js').replace(/\\/g, '/');
+
+console.log('📍 Routes glob pattern:', routesPath);
+console.log('📍 Controllers glob pattern:', controllersPath);
 
 const openapiOptions = {
   definition: {
@@ -198,6 +213,8 @@ const openapiOptions = {
             province: { type: 'string', nullable: true, example: 'Jawa Barat' },
             role: { type: 'string', enum: ['ADMIN', 'CUSTOMER'], example: 'CUSTOMER' },
             createdAt: { type: 'string', format: 'date-time' },
+          }
+        },
         ConservationCampaign: {
           type: 'object',
           properties: {
@@ -547,6 +564,15 @@ const openapiOptions = {
             },
           },
         },
+        GetAllProductResponse:{
+          type:'object',
+          properties:{
+            data:{
+              type: 'array',
+              items: {$ref: '#/components/schemas/Product'},
+            }
+          }
+        },
         UserResponse: {
           type: 'object',
           properties: {
@@ -554,6 +580,14 @@ const openapiOptions = {
           },
         },
         UserListResponse: {
+          type:'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: {$ref:'#/components/schemas/User'},
+            } 
+          }
+        },
         CampaignResponse: {
           type: 'object',
           properties: {
@@ -565,8 +599,8 @@ const openapiOptions = {
           properties: {
             data: {
               type: 'array',
-              items: { $ref: '#/components/schemas/User' },
-              items: { $ref: '#/components/schemas/ConservationCampaign' },
+              users: { $ref: '#/components/schemas/User' },
+              campaigns: { $ref: '#/components/schemas/ConservationCampaign' },
             },
           },
         },
@@ -633,6 +667,8 @@ const openapiOptions = {
           properties: {
             message: { type: 'string', example: 'User updated successfully' },
             data: { $ref: '#/components/schemas/User' },
+          },
+        },
         MessageCampaignResponse: {
           type: 'object',
           properties: {
@@ -686,11 +722,18 @@ const openapiOptions = {
     },
   },
   apis: [
-    './src/routes/*.js',
-    './src/controllers/*.js',
+    routesPath,
+    controllersPath,
   ],
-};
+}
+
+console.log('⚙️  OpenAPI Options configured');
+console.log('📋 APIs config:', openapiOptions.apis);
 
 const swaggerSpec = swaggerJSDoc(openapiOptions);
+
+console.log('✅ Swagger spec generated');
+console.log('📊 Number of paths in spec:', Object.keys(swaggerSpec.paths || {}).length);
+console.log('🏷️  Tags in spec:', swaggerSpec.tags ? swaggerSpec.tags.length : 0);
 
 export default swaggerSpec;
