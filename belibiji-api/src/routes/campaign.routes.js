@@ -264,7 +264,7 @@ campaignRoute.delete('/donations/:donationId', authenticate,authorizeAdmin, dele
 
 /**
  * @swagger
- * /api/v1/campaign/donation/:donationId/cancel:
+ * /api/v1/campaign/donations/{donationId}/cancel:
  *   patch:
  *     tags: [Donations]
  *     summary: cancel donation (user)
@@ -289,7 +289,7 @@ campaignRoute.delete('/donations/:donationId', authenticate,authorizeAdmin, dele
 campaignRoute.patch('/donation/:donationId/cancel',authenticate, cancelDonation);
 /**
  * @swagger
- * /api/v1/campaign/donation/:donationId/retry-payment:
+ * /api/v1/campaign/donations/{donationId}/retry-payment:
  *   patch:
  *     tags: [Donations]
  *     summary: retry donation (user retry payment token if their payment is expired or failed)
