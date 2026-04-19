@@ -22,8 +22,15 @@ const openapiOptions = {
       {
         url: 'http://localhost:5000',
       },
+      {
+        url: 'https://undecretive-subcylindric-lashell.ngrok-free.dev'
+      },
     ],
     tags: [
+      {
+        name: 'Midtrans',
+        description: 'Endpoints for Notifications',
+      },
       {
         name: 'Auth',
         description: 'Endpoints for authentication',
@@ -332,7 +339,7 @@ const openapiOptions = {
           type: 'object',
           required: ['campaignId', 'amount'],
           properties: {
-            campaignId: { type: 'string', format: 'uuid' },
+            campaignId: { type: 'string', format: 'uuid', example:'f1165baf-c66d-4edb-9881-463ce962e958' },
             amount: { type: 'number', example: 500000 },
           },
         },
@@ -476,6 +483,20 @@ const openapiOptions = {
             },
             data: {
               $ref: '#/components/schemas/Donation'
+            }
+          }
+        },
+        CancelOrderResponse:{
+          type: 'object',
+          required: ['message', 'data'],
+          properties: {
+            message: {
+              type: 'string',
+              example: 'Order cancelled successfully',
+              description: 'Status message'
+            },
+            data: {
+              $ref: '#/components/schemas/Order'
             }
           }
         },
