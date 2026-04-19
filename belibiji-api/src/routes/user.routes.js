@@ -1,6 +1,7 @@
 import express from 'express';
 import { authenticate, authorizeAdmin } from '../middleware/auth.middleware.js';
 import { getUser, getAllUsers, updateUser, deleteUser } from '../controllers/user.controller.js';
+import upload from '../middleware/upload.middleware.js';
 
 const userRouter = express.Router();
 
@@ -31,7 +32,7 @@ const userRouter = express.Router();
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             $ref: '#/components/schemas/UserUpdateRequest'
  *     responses:
@@ -71,7 +72,7 @@ const userRouter = express.Router();
  *         $ref: '#/components/responses/NotFound'
  */
 userRouter.get('/', authenticate, getUser);
-userRouter.patch('/', authenticate, updateUser);
+userRouter.patch('/', authenticate,upload.single('imageFile'), updateUser);
 userRouter.delete('/', authenticate, deleteUser);
 
 /**

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { createProduct, deleteProduct, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
+import upload from "../middleware/upload.middleware.js";
 
 const productRoute = Router();
 
@@ -48,7 +49,7 @@ const productRoute = Router();
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             $ref: '#/components/schemas/AdminProductCreateRequest'
  *     responses:
@@ -60,9 +61,9 @@ const productRoute = Router();
  *               $ref: '#/components/schemas/MessageProductResponse'
  *       400:
  *         $ref: '#/components/responses/BadRequest'
- */
+*/
 productRoute.get('/',getProducts);
-productRoute.post('/',authenticate,authorizeAdmin,createProduct);
+productRoute.post('/',authenticate,authorizeAdmin,upload.single('imageFile'),createProduct);
 
 /**
  * @swagger
@@ -88,6 +89,7 @@ productRoute.get('/:productId',getProductById);
  *   patch:
  *     tags: [Products]
  *     summary: edit product field (admin)
+ *     description: File uploads for this endpoint should be tested using tools such as Postman, as Swagger UI has limitations with multipart/form-data file uploads.
  *     security:
  *       - bearerAuth: []
  *     parameters: 
@@ -95,7 +97,7 @@ productRoute.get('/:productId',getProductById);
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             $ref: '#/components/schemas/ProductUpdateRequest'
  *     responses:
@@ -110,7 +112,7 @@ productRoute.get('/:productId',getProductById);
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-productRoute.patch('/:productId',authenticate,authorizeAdmin,updateProduct);
+productRoute.patch('/:productId',authenticate,authorizeAdmin,upload.single('imageFile'),updateProduct);
 /**
  * @swagger
  * /api/v1/product/{productId}:

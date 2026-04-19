@@ -1,4 +1,5 @@
 import prisma from '../config/db.js';
+import supabase from '../config/supabase.js';
 
 const productInclude = {
 	supplier: {
@@ -32,6 +33,29 @@ const productInclude = {
 		},
 	},
 };
+
+const extractFilePathFromUrl = (url) => {
+    const storagePath = `/storage/v1/object/public/gambar_product/`;
+    const index = url.indexOf(storagePath);
+    if (index !== -1) {
+        return url.substring(index + storagePath.length);
+    }
+    return null;
+};
+
+const deleteImageFromSupabase = async (imageUrl) => {
+    if (!imageUrl) return;
+    try {
+        const filePath = extractFilePathFromUrl(imageUrl);
+        if (filePath) {
+            await supabase.storage.from('gambar_product').remove([filePath]);
+        }
+    } catch (error) {
+        console.error('Error deleting image:', error);
+        // Don't throw error, just log it
+    }
+};
+
 
 export const getProducts = async (req, res , next) => {
     try {
@@ -83,8 +107,8 @@ export const getProductById = async (req, res, next) => {
 
 export const createProduct = async (req, res, next)=>{
     try {
-        const { supplierId, varietyId, warehouseId, productName, category, price, quantity, imageUrl, description } = req.body;
-
+        const { supplierId, varietyId, warehouseId, productName, category, price, quantity, description } = req.body;
+		const imageFile = req.file;
         if (!supplierId || !varietyId || !warehouseId || !productName || !category || !price || quantity === undefined) {
 			return res.status(400).json({
 				message: 'supplierId, varietyId, warehouseId, productName, category, price, and quantity are required',
@@ -100,6 +124,31 @@ export const createProduct = async (req, res, next)=>{
         if (!supplier || !variety || !warehouse) {
 			return res.status(404).json({ message: 'supplier, variety, or warehouse not found' });
 		}
+
+		let uploadImageUrl = null;
+		if (imageFile) {
+			try {
+				const fileName = `products/${Date.now()}_${imageFile.originalname}`;
+				const { data, error } = await supabase.storage
+				.from('gambar_product') // Your bucket name
+				.upload(fileName, imageFile.buffer, {
+					cacheControl: '3600',
+					upsert: false,
+				});
+
+				if (error) {
+				return res.status(400).json({ message: `Image upload failed: ${error.message}` });
+				}
+
+				// Get public URL
+				const { data: urlData } = supabase.storage.from('gambar_product').getPublicUrl(fileName);
+
+				uploadImageUrl = urlData.publicUrl;
+			} catch (uploadError) {
+				return res.status(400).json({ message: `Image upload error: ${uploadError.message}` });
+			}
+		}
+
         const product = await prisma.product.create({
 			data: {
 				supplierId,
@@ -109,7 +158,7 @@ export const createProduct = async (req, res, next)=>{
 				category,
 				price: parseFloat(price),
 				quantity: parseInt(quantity),
-				imageUrl,
+				imageUrl: uploadImageUrl,
 				description,
 			},
 			include: productInclude,
@@ -126,8 +175,8 @@ export const createProduct = async (req, res, next)=>{
 export const updateProduct = async (req,res,next)=>{
     try {
         const { productId } = req.params;
-		const { productName, category, price, quantity, imageUrl, description } = req.body;
-
+		const { productName, category, price, quantity, description } = req.body;
+		const imageFile =req.file;
 		const existingProduct = await prisma.product.findUnique({ where: { productId } });
 
 		if (!existingProduct) {
@@ -148,6 +197,40 @@ export const updateProduct = async (req,res,next)=>{
 				return res.status(400).json({ message: 'quantity cannot be less than 0' });
 			}
 		}
+
+		let imageUrl = existingProduct.imageUrl; // Keep existing image by default
+
+        // Handle new image upload
+        if (imageFile) {
+            try {
+                // Delete old image if it exists
+                if (existingProduct.imageUrl) {
+                    await deleteImageFromSupabase(existingProduct.imageUrl);
+                }
+
+                // Upload new image
+                const fileName = `products/${Date.now()}_${imageFile.originalname}`;
+                const { data, error } = await supabase.storage
+                    .from('gambar_product')
+                    .upload(fileName, imageFile.buffer, {
+                        cacheControl: '3600',
+                        upsert: false,
+                    });
+
+                if (error) {
+                    return res.status(400).json({ message: `Image upload failed: ${error.message}` });
+                }
+
+                // Get public URL
+                const { data: urlData } = supabase.storage
+                    .from('gambar_product')
+                    .getPublicUrl(fileName);
+
+                imageUrl = urlData.publicUrl;
+            } catch (uploadError) {
+                return res.status(400).json({ message: `Image upload error: ${uploadError.message}` });
+            }
+        }
 
         const product = await prisma.product.update({
 			where: { productId },
@@ -179,6 +262,10 @@ export const deleteProduct = async(req,res,next)=>{
 		if (!existingProduct) {
 			return res.status(404).json({ message: 'product not found' });
 		}
+
+		if (existingProduct.imageUrl) {
+            await deleteImageFromSupabase(existingProduct.imageUrl);
+        }
 
 		await prisma.product.delete({ where: { productId } });
 
