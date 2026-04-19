@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Footer from '@/app/components/Footer';
@@ -10,15 +9,59 @@ interface Product {
   productId: string;
   productName: string;
   category: string;
-  price: number | string; 
+  price: number | string;
   quantity: number;
   imageUrl: string | null;
   description: string | null;
-  variety?: { 
-    name: string; 
-    plantType: string; 
+  variety?: {
+    name: string;
+    plantType: string;
   };
 }
+
+// FIX 1: Define static seed data so marketplaceSeeds is not undefined
+const marketplaceSeeds = [
+  {
+    productId: "static-1",
+    productName: "Benih Padi Premium",
+    category: "Padi",
+    price: "Rp 25.000",
+    quantity: 100,
+    imageUrl: "/asset/seeds.jpg",
+    description: "Benih padi unggul dengan produktivitas tinggi dan tahan hama.",
+    variety: { name: "IR64", plantType: "Padi" },
+  },
+  {
+    productId: "static-2",
+    productName: "Benih Jagung Hibrida",
+    category: "Jagung",
+    price: "Rp 40.000",
+    quantity: 50,
+    imageUrl: "/asset/seeds.jpg",
+    description: "Jagung hibrida cocok untuk lahan kering maupun irigasi.",
+    variety: { name: "Pioneer 21", plantType: "Jagung" },
+  },
+  {
+    productId: "static-3",
+    productName: "Benih Cabai Merah",
+    category: "Sayuran",
+    price: "Rp 15.000",
+    quantity: 200,
+    imageUrl: "/asset/seeds.jpg",
+    description: "Cabai merah keriting dengan tingkat kepedasan tinggi.",
+    variety: { name: "TM 999", plantType: "Cabai" },
+  },
+  {
+    productId: "static-4",
+    productName: "Benih Tomat",
+    category: "Sayuran",
+    price: "Rp 20.000",
+    quantity: 150,
+    imageUrl: "/asset/seeds.jpg",
+    description: "Tomat buah besar, cocok untuk konsumsi segar dan industri.",
+    variety: { name: "Servo F1", plantType: "Tomat" },
+  },
+];
 
 export default function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -27,13 +70,15 @@ export default function Marketplace() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  // GANTI INI DENGAN ID SUPPLIER ASLI KAMU
-  const MY_SUPPLIER_ID = "isi-id-supplier-kamu-di-sini"; 
+  // Replace with your actual supplier ID
+  const MY_SUPPLIER_ID = "isi-id-supplier-kamu-di-sini";
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/v1/supply/suppliers/${MY_SUPPLIER_ID}/products`);
+        const response = await fetch(
+          `http://localhost:5000/api/v1/supply/suppliers/${MY_SUPPLIER_ID}/products`
+        );
         const json = await response.json();
         if (json.data) setProducts(json.data);
       } catch (error) {
@@ -42,67 +87,164 @@ export default function Marketplace() {
         setLoading(false);
       }
     };
-    if (MY_SUPPLIER_ID !== "isi-id-supplier-kamu-di-sini") fetchProducts();
+
+    if (MY_SUPPLIER_ID !== "isi-id-supplier-kamu-di-sini") {
+      fetchProducts();
+    } else {
+      // FIX 2: If no supplier ID, stop loading so the static grid shows
+      setLoading(false);
+    }
   }, []);
 
-  // FUNGSI NAVIGASI KE HALAMAN SEARCHBAR
+  // FIX 3: Define the missing handleSellProduct function
+  const handleSellProduct = () => {
+    router.push('/marketplace/sell');
+  };
+
+  // FIX 4: Wire up search — redirect on Enter
   const handleSearchRedirect = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && searchTerm.trim() !== "") {
-      // Menggunakan relative path agar aman saat dideploy ke domain apapun
       router.push(`/marketplace/search?q=${encodeURIComponent(searchTerm)}`);
     }
   };
 
+  // Merge static seeds + API products; show static when API not configured
+  const displayProducts: Product[] =
+    products.length > 0
+      ? products
+      : marketplaceSeeds;
+
   return (
     <div className="bg-green-50 min-h-screen font-sans">
       <Header />
-      <section 
-        className="relative h-96 bg-black/40 bg-cover bg-center flex flex-col justify-center px-5 text-white" 
-        style={{ backgroundImage: "url('/asset/seeds.jpg')", backgroundBlendMode: 'multiply' }}
+
+      {/* Hero Banner */}
+      <section
+        className="relative h-96 bg-cover bg-center flex flex-col justify-center px-5 text-white"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/seeds.jpg')",
+        }}
       >
-        <h1 className="text-4xl font-extrabold mb-5 max-w-2xl">Jual Beli Benih dan Hasil Panen</h1>
-        <button className="w-fit px-8 py-3 bg-gradient-to-r from-yellow-400 to-green-400 text-white text-lg font-bold rounded-lg shadow-lg hover:scale-105 transition">
+        <h1 className="text-6xl mb-5 max-w-6xl font-black">
+          Jual Beli Benih dan Hasil Panen
+        </h1>
+        {/* FIX 3: handleSellProduct is now defined above */}
+        <button
+          onClick={handleSellProduct}
+          className="mt-10 w-fit px-8 py-3 bg-gradient-to-r from-yellow-400 to-green-400 text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-200 active:scale-95 cursor-pointer"
+        >
           Jual Produk
         </button>
       </section>
 
-      <main className="px-5 py-10 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-          <h2 className="text-2xl font-bold text-gray-800">Produk Tersedia</h2>
-          <div className="relative w-full md:w-96">
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onKeyDown={handleSearchRedirect}
-              placeholder="Cari benih..."
-              className="w-full pl-12 pr-5 py-2 border-2 border-gray-200 rounded-full outline-none focus:border-green-400 transition"
-            />
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-              </svg>
-            </div>
-          </div>
+      {/* Main Content */}
+      <main className="px-5 py-10">
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-3xl font-bold text-black">Populer</h2>
+          {/* FIX 4: value and onKeyDown wired up */}
+          <input
+            type="text"
+            placeholder="Cari di sini..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onKeyDown={handleSearchRedirect}
+            className="w-96 px-5 py-2 border-2 border-gray-300 rounded-full outline-none text-black placeholder:text-black"
+          />
         </div>
 
+        {/* FIX 5: Loading and product grid are now OUTSIDE the modal */}
         {loading ? (
-          <div className="text-center py-20 text-gray-500">Memuat produk...</div>
+          <div className="text-center py-20 text-gray-500">
+            Memuat produk...
+          </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {products.map((product) => (
+            {displayProducts.map((product) => (
               <SeedCard
                 key={product.productId}
                 title={product.productName}
                 subtitle={product.variety?.name || product.category}
                 image={product.imageUrl || '/asset/placeholder.jpg'}
-                price={`Rp ${product.price.toLocaleString('id-ID')}`}
+                price={
+                  typeof product.price === 'number'
+                    ? `Rp ${product.price.toLocaleString('id-ID')}`
+                    : product.price
+                }
                 onClick={() => setSelectedSeed(product)}
               />
             ))}
           </div>
         )}
       </main>
+
+      {/* FIX 5: Modal is now a sibling of <main>, not wrapping the grid */}
+      {selectedSeed && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-green-600">
+                  Detail Produk
+                </p>
+                <h3 className="mt-2 text-2xl font-bold text-gray-900">
+                  {selectedSeed.productName}
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="text-gray-500 transition hover:text-gray-900"
+                onClick={() => setSelectedSeed(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-3xl overflow-hidden bg-gray-100">
+                <img
+                  src={selectedSeed.imageUrl || '/asset/placeholder.jpg'}
+                  alt={selectedSeed.productName}
+                  className="h-44 w-full object-cover"
+                />
+              </div>
+              <div className="space-y-3">
+                <p className="text-sm text-gray-500">
+                  {selectedSeed.variety?.name || selectedSeed.category}
+                </p>
+                <div className="rounded-3xl bg-green-50 p-4">
+                  <p className="text-sm text-gray-500">Kategori</p>
+                  <p className="font-semibold text-gray-900">
+                    {selectedSeed.category}
+                  </p>
+                </div>
+                <div className="rounded-3xl bg-green-50 p-4">
+                  <p className="text-sm text-gray-500">Harga</p>
+                  <p className="font-semibold text-gray-900">
+                    {typeof selectedSeed.price === 'number'
+                      ? `Rp ${selectedSeed.price.toLocaleString('id-ID')}`
+                      : selectedSeed.price}
+                  </p>
+                </div>
+                <div className="rounded-3xl bg-green-50 p-4">
+                  <p className="text-sm text-gray-500">Kuantitas</p>
+                  <p className="font-semibold text-gray-900">
+                    {selectedSeed.quantity}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 rounded-3xl bg-gray-50 p-4">
+              <p className="text-sm text-gray-500">Deskripsi</p>
+              <p className="mt-2 text-gray-800">
+                {selectedSeed.description || 'Tidak ada deskripsi.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Footer />
     </div>
   );

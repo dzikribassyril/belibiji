@@ -1,5 +1,32 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
+// ── Helper cookies ────────────────────────────────────
+
+function setCookie(name: string, value: string, days: number = 7): void {
+  const date = new Date();
+  date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+  const expires = `expires=${date.toUTCString()}`;
+  document.cookie = `${name}=${encodeURIComponent(value)}; ${expires}; path=/`;
+}
+
+function getCookie(name: string): string | null {
+  const nameEQ = `${name}=`;
+  const cookies = document.cookie.split(';');
+  
+  for (let cookie of cookies) {
+    cookie = cookie.trim();
+    if (cookie.startsWith(nameEQ)) {
+      return decodeURIComponent(cookie.substring(nameEQ.length));
+    }
+  }
+  
+  return null;
+}
+
+function deleteCookie(name: string): void {
+  setCookie(name, '', -1);
+}
+
 
 export interface SignUpPayload {
   name: string;
@@ -58,16 +85,18 @@ export function signUp(payload: SignUpPayload): Promise<AuthResponse> {
   return post<AuthResponse>('/api/v1/auth/sign-up', payload);
 }
 
-// ── Manajemen sesi di localStorage ───────────────────────
-// Token JWT disimpan di sini setelah login/register berhasil.
+// ── Manajemen sesi di Cookies ───────────────────────
+// Token JWT disimpan di cookies setelah login/register berhasil.
 
 export function saveSession(token: string, user: AuthUser): void {
-  localStorage.setItem('belibiji_token', token);
+  // Simpan token ke cookies (valid 7 hari)
+  setCookie('belibiji_token', token, 7);
+  // Simpan user data ke localStorage
   localStorage.setItem('belibiji_user', JSON.stringify(user));
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem('belibiji_token');
+  return getCookie('belibiji_token');
 }
 
 export function getUser(): AuthUser | null {
@@ -76,6 +105,6 @@ export function getUser(): AuthUser | null {
 }
 
 export function clearSession(): void {
-  localStorage.removeItem('belibiji_token');
+  deleteCookie('belibiji_token');
   localStorage.removeItem('belibiji_user');
 }

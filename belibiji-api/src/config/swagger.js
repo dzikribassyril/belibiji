@@ -1,4 +1,14 @@
 import swaggerJSDoc from 'swagger-jsdoc';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+
+const routesPath = join(__dirname, '../routes/*.js').replace(/\\/g, '/');
+const controllersPath = join(__dirname, '../controllers/*.js').replace(/\\/g, '/');
+
 
 const openapiOptions = {
   definition: {
@@ -40,11 +50,11 @@ const openapiOptions = {
       },
       {
         name:'Conservation Campaigns',
-        description:'Endpoinds for Conservation Campaigns'
+        description:'Endpoints for Conservation Campaigns'
       },
       { 
         name: 'Donations',
-        description:'Endpoins for Donations'
+        description:'Endpoints for Donations'
       },
       {
         name: 'Orders',
@@ -196,10 +206,11 @@ const openapiOptions = {
             phone: { type: 'string', nullable: true, example: '081234567890' },
             address: { type: 'string', nullable: true, example: 'Jl. Merdeka No. 10' },
             city: { type: 'string', nullable: true, example: 'Bandung' },
+            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
             province: { type: 'string', nullable: true, example: 'Jawa Barat' },
             role: { type: 'string', enum: ['ADMIN', 'CUSTOMER'], example: 'CUSTOMER' },
             createdAt: { type: 'string', format: 'date-time' },
-          },
+          }
         },
         ConservationCampaign: {
           type: 'object',
@@ -210,6 +221,7 @@ const openapiOptions = {
             description: { type: 'string', nullable: true, example: 'Conservation campaign for rare rice varieties' },
             targetAmount: { type: 'number', example: 5000000 },
             collectedAmount: { type: 'number', example: 2500000 },
+            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
             startDate: { type: 'string', format: 'date-time' },
             endDate: { type: 'string', format: 'date-time' },
             status: { type: 'string', enum: ['active', 'completed', 'cancelled'], example: 'active' },
@@ -285,6 +297,7 @@ const openapiOptions = {
             startDate: { type: 'string', format: 'date-time' },
             endDate: { type: 'string', format: 'date-time' },
             status: { type: 'string', example: 'active' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
           },
         },
         UpdateCampaignRequest: {
@@ -297,6 +310,7 @@ const openapiOptions = {
             endDate: { type: 'string', format: 'date-time' },
             status: { type: 'string' },
             collectedAmount: { type: 'number' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
           },
         },
         UpdateDonationRequest:{
@@ -373,7 +387,7 @@ const openapiOptions = {
             },
             price: { type: 'number', example: 15000 },
             quantity: { type: 'integer', example: 10 },
-            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
             description: { type: 'string', nullable: true },
           },
         },
@@ -389,7 +403,7 @@ const openapiOptions = {
             },
             price: { type: 'number' },
             quantity: { type: 'integer' },
-            imageUrl: { type: 'string', nullable: true, format: 'uri' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
             description: { type: 'string', nullable: true },
           },
         },
@@ -413,6 +427,7 @@ const openapiOptions = {
             address: { type: 'string', nullable: true, example: 'Jl. Merdeka No. 10' },
             city: { type: 'string', nullable: true, example: 'Bandung' },
             province: { type: 'string', nullable: true, example: 'Jawa Barat' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
           },
         },
         SeedVarietyCreateRequest: {
@@ -550,6 +565,15 @@ const openapiOptions = {
             },
           },
         },
+        GetAllProductResponse:{
+          type:'object',
+          properties:{
+            data:{
+              type: 'array',
+              items: {$ref: '#/components/schemas/Product'},
+            }
+          }
+        },
         UserResponse: {
           type: 'object',
           properties: {
@@ -558,13 +582,13 @@ const openapiOptions = {
         },
         // FIX 2: UserListResponse was incomplete, now properly defined
         UserListResponse: {
-          type: 'object',
+          type:'object',
           properties: {
             data: {
               type: 'array',
-              items: { $ref: '#/components/schemas/User' },
-            },
-          },
+              items: {$ref:'#/components/schemas/User'},
+            } 
+          }
         },
         CampaignResponse: {
           type: 'object',
@@ -577,8 +601,8 @@ const openapiOptions = {
           properties: {
             data: {
               type: 'array',
-              // FIX: removed duplicate items key, kept only ConservationCampaign
-              items: { $ref: '#/components/schemas/ConservationCampaign' },
+              users: { $ref: '#/components/schemas/User' },
+              campaigns: { $ref: '#/components/schemas/ConservationCampaign' },
             },
           },
         },
@@ -701,10 +725,11 @@ const openapiOptions = {
     },
   },
   apis: [
-    './src/routes/*.js',
-    './src/controllers/*.js',
+    routesPath,
+    controllersPath,
   ],
-};
+}
+
 
 const swaggerSpec = swaggerJSDoc(openapiOptions);
 
