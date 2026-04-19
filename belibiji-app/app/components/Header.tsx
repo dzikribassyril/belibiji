@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { clearSession, getUser } from '@/lib/api';
+import { getCart } from '@/lib/cartCookie';
 
 interface AuthUser {
   id: string;
@@ -17,8 +18,21 @@ export default function Header() {
 
   useEffect(() => {
     setUser(getUser());
-    // Di sini nanti kamu bisa panggil API untuk ambil jumlah keranjang asli
-    setCartCount(67); 
+    
+    // Get actual cart count from cookies
+    const cart = getCart();
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    setCartCount(totalItems);
+
+    // Listen for storage changes (updates from other tabs)
+    const handleStorageChange = () => {
+      const updatedCart = getCart();
+      const updatedTotal = updatedCart.reduce((sum, item) => sum + item.qty, 0);
+      setCartCount(updatedTotal);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   function handleLogout() {
@@ -57,7 +71,7 @@ export default function Header() {
           Marketplace
         </Link>
         <Link
-          href="/donate"
+          href="/campaign"
           className="hidden md:block rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
         >
           Donasi
@@ -132,7 +146,12 @@ export default function Header() {
                       </span>
                     </li>
                   </Link>
-                  <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition cursor-pointer">Riwayat Donasi</li>
+                  <Link href="/order/order-history" onClick={() => setIsMenuOpen(false)}>
+                    <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition cursor-pointer">Riwayat Pesanan</li>
+                  </Link>
+                  <Link href="/donation-history" onClick={() => setIsMenuOpen(false)}>
+                    <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition cursor-pointer">Riwayat Donasi</li>
+                  </Link>
                   <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition cursor-pointer">Pengaturan</li>
                 </ul>
 

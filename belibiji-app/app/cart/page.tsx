@@ -1,45 +1,75 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
+import { getCart, removeFromCart, updateCartQty } from '@/lib/cartCookie';
 
 interface CartItem {
-  id: number;
+  productId: string;
   name: string;
   price: number;
   qty: number;
-  img: string;
+  image: string;
   category: string;
 }
 
 export default function CartPage() {
-  // Inisialisasi data mock (nantinya diambil dari LocalStorage atau API)
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    { id: 1, name: "Bibit Padi Unggul", price: 45000, qty: 2, img: "🌾", category: "Benih" },
-    { id: 2, name: "Pupuk Organik Cair", price: 30000, qty: 1, img: "🧴", category: "Nutrisi" },
-  ]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Load cart from cookies on mount
+  useEffect(() => {
+    try {
+      const cart = getCart();
+      setCartItems(cart);
+    } catch (error) {
+      console.error('Error loading cart:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   // Fungsi Tambah/Kurang Qty
-  const updateQty = (id: number, delta: number) => {
-    setCartItems(prev =>
-      prev.map(item =>
-        item.id === id 
-          ? { ...item, qty: Math.max(1, item.qty + delta) } 
-          : item
-      )
-    );
+  const updateQty = (productId: string, delta: number) => {
+    const item = cartItems.find(i => i.productId === productId);
+    if (item) {
+      const newQty = Math.max(1, item.qty + delta);
+      updateCartQty(productId, newQty);
+      setCartItems(prev =>
+        prev.map(i =>
+          i.productId === productId 
+            ? { ...i, qty: newQty } 
+            : i
+        )
+      );
+    }
   };
 
   // Fungsi Hapus Item
-  const removeItem = (id: number) => {
+  const removeItem = (productId: string) => {
     if (confirm("Hapus item ini dari keranjang?")) {
-      setCartItems(prev => prev.filter(item => item.id !== id));
+      removeFromCart(productId);
+      setCartItems(prev => prev.filter(item => item.productId !== productId));
     }
   };
 
   const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-green-50 flex flex-col">
+        <Header />
+        <main className="flex-grow py-10 px-5">
+          <div className="max-w-5xl mx-auto text-center py-20 text-gray-500">
+            Memuat keranjang...
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-green-50 flex flex-col">
@@ -57,10 +87,14 @@ export default function CartPage() {
               {/* Daftar Item (Kiri) */}
               <div className="lg:col-span-2 space-y-4">
                 {cartItems.map((item) => (
-                  <div key={item.id} className="bg-white p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4 transition hover:shadow-md">
+                  <div key={item.productId} className="bg-white p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4 transition hover:shadow-md">
                     {/* Gambar/Emoji */}
                     <div className="w-20 h-20 bg-green-100 rounded-2xl flex items-center justify-center text-4xl">
-                      {item.img}
+                      {item.image.startsWith('http') ? (
+                        <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-2xl" />
+                      ) : (
+                        item.image
+                      )}
                     </div>
                     
                     {/* Detail */}
@@ -74,21 +108,21 @@ export default function CartPage() {
                     <div className="flex flex-col items-center gap-2">
                       <div className="flex items-center bg-gray-50 rounded-full border border-gray-200 p-1">
                         <button 
-                          onClick={() => updateQty(item.id, -1)}
+                          onClick={() => updateQty(item.productId, -1)}
                           className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm hover:bg-red-50 hover:text-red-500 transition font-bold"
                         >
                           -
                         </button>
                         <span className="px-4 font-bold text-gray-700">{item.qty}</span>
                         <button 
-                          onClick={() => updateQty(item.id, 1)}
+                          onClick={() => updateQty(item.productId, 1)}
                           className="w-8 h-8 flex items-center justify-center rounded-full bg-white shadow-sm hover:bg-green-50 hover:text-green-600 transition font-bold"
                         >
                           +
                         </button>
                       </div>
                       <button 
-                        onClick={() => removeItem(item.id)}
+                        onClick={() => removeItem(item.productId)}
                         className="text-xs text-red-400 hover:text-red-600 font-medium transition underline"
                       >
                         Hapus

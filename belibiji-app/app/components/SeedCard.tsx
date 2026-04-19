@@ -2,21 +2,58 @@
 
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { addToCart } from '@/lib/cartCookie';
+import { useState } from 'react';
 
 interface SeedCardProps {
+  productId?: string;
   title: string;
   subtitle: string;
   image: string;
   price?: string;
+  priceNumber?: number;
+  category?: string;
   onClick: () => void;
 }
 
-export default function SeedCard({ title, subtitle, image, price = "Rp 0", onClick }: SeedCardProps) {
+export default function SeedCard({ 
+  productId = Date.now().toString(),
+  title, 
+  subtitle, 
+  image, 
+  price = "Rp 0",
+  priceNumber = 0,
+  category = "Benih",
+  onClick 
+}: SeedCardProps) {
   const router = useRouter();
+  const [isAdding, setIsAdding] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation(); 
-    alert(`Added ${title} to cart`);
+    e.stopPropagation();
+    setIsAdding(true);
+    
+    // Parse price number
+    const priceNum = priceNumber || parseInt(price.replace(/[^0-9]/g, '')) || 0;
+    
+    const cartItem = {
+      productId,
+      name: title,
+      price: priceNum,
+      qty: 1,
+      image,
+      category,
+    };
+    
+    try {
+      addToCart(cartItem);
+      alert(`${title} ditambahkan ke keranjang!`);
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      alert('Gagal menambahkan ke keranjang');
+    } finally {
+      setIsAdding(false);
+    }
   };
 
   const handleGoToCheckout = (e: React.MouseEvent) => {

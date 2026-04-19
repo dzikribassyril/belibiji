@@ -70,30 +70,30 @@ export default function Marketplace() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  // Replace with your actual supplier ID
-  const MY_SUPPLIER_ID = "isi-id-supplier-kamu-di-sini";
-
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch(
-          `http://localhost:5000/api/v1/supply/suppliers/${MY_SUPPLIER_ID}/products`
-        );
+        const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+        const endpoint = `${apiUrl}/api/v1/product`;        
+        const response = await fetch(endpoint);
         const json = await response.json();
-        if (json.data) setProducts(json.data);
+        
+        if (json.data) {
+          setProducts(json.data);
+        } else if (Array.isArray(json)) {
+          setProducts(json);
+        } else {
+          console.warn('⚠️ Unexpected response format:', json);
+        }
       } catch (error) {
-        console.error("Gagal mengambil produk:", error);
+        console.error("❌ Gagal mengambil produk:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    if (MY_SUPPLIER_ID !== "isi-id-supplier-kamu-di-sini") {
-      fetchProducts();
-    } else {
-      // FIX 2: If no supplier ID, stop loading so the static grid shows
-      setLoading(false);
-    }
+    fetchProducts();
+    
   }, []);
 
   // FIX 3: Define the missing handleSellProduct function
@@ -163,14 +163,17 @@ export default function Marketplace() {
             {displayProducts.map((product) => (
               <SeedCard
                 key={product.productId}
+                productId={product.productId}
                 title={product.productName}
                 subtitle={product.variety?.name || product.category}
                 image={product.imageUrl || '/asset/placeholder.jpg'}
+                priceNumber={typeof product.price === 'number' ? product.price : parseInt(String(product.price))}
                 price={
                   typeof product.price === 'number'
                     ? `Rp ${product.price.toLocaleString('id-ID')}`
                     : product.price
                 }
+                category={product.category}
                 onClick={() => setSelectedSeed(product)}
               />
             ))}
