@@ -287,7 +287,7 @@ campaignRoute.delete('/donations/:donationId', authenticate,authorizeAdmin, dele
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-campaignRoute.patch('/donation/:donationId/cancel',authenticate, cancelDonation);
+campaignRoute.patch('/donations/:donationId/cancel',authenticate, cancelDonation);
 /**
  * @swagger
  * /api/v1/campaign/donations/{donationId}/retry-payment:
@@ -312,33 +312,7 @@ campaignRoute.patch('/donation/:donationId/cancel',authenticate, cancelDonation)
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-campaignRoute.patch('/donation/:donationId/retry-payment',authenticate, retryDonationPayment);
-
-/**
- * @swagger
- * /api/v1/campaign/donations/notification:
- *  post:
- *    summary: Midtrans Payment Notification Webhook
- *    description: |
- *      ⚠️ **Internal webhook endpoint — do not call from frontend.**
- *       
- *      This endpoint is automatically called by Midtrans server when payment status changes.
- *      Frontend should use `GET /campaign/donations/:donationId` to check payment status instead.
- *      KALO PAKE API INI, LU HARUS NGEFORWARD PORT DULU SERVERNYA PAKE NGROK, TERUS RUBAH LINK NOTIFICATIONNYA DI MIDTRANS
- *    tags: [Donations]
- *    requestBody:
- *      content:
- *        application/json:
- *          example:
- *            order_id: "52693e4a-1ac7-4668-9611-e5a7945e412c"
- *            transaction_status: "settlement"
- *            fraud_status: "accept"
- *            payment_type: "bank_transfer"
- *    responses:
- *      200:
- *        description: OK
- */
-campaignRoute.post('/donations/notification',midtransNotification)
+campaignRoute.patch('/donations/:donationId/retry-payment',authenticate, retryDonationPayment);
 
 
 /**

@@ -70,14 +70,14 @@ export const midtransNotification = async (req, res, next) => {
         return res.status(404).json({ message: 'Order not found' });
       }
 
-      await prisma.payment.update({
-        where: { orderId },
+      await prisma.payment.updateMany({
+        where: { orderId },  // ✅ Filter by orderId (foreign key)
         data: {
-          paymentStatus,
-          paymentMethod: payment_type,
-          ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
+            paymentStatus,
+            paymentMethod: payment_type,
+            ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
         },
-      });
+    });
 
       if (paymentStatus === 'paid') {
         await prisma.order.update({
