@@ -50,7 +50,7 @@ const supplyRoute = Router();
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-supplyRoute.post('/suppliers/apply', authenticate, applySupplier);
+supplyRoute.post('/suppliers/apply', authenticate,  applySupplier);
 
 /**
  * @swagger
@@ -165,7 +165,7 @@ supplyRoute.patch('/admin/suppliers/:supplierId/verify', authenticate, authorize
  *         $ref: '#/components/responses/Unauthorized'
  */
 supplyRoute.get('/seed-varieties', authenticate, getSeedVarieties);
-supplyRoute.post('/seed-varieties', authenticate, authorizeAdmin, createSeedVariety);
+supplyRoute.post('/seed-varieties', authenticate, createSeedVariety);
 
 /**
  * @swagger
@@ -274,7 +274,7 @@ supplyRoute.delete('/seed-varieties/:varietyId', authenticate, authorizeAdmin, d
  *         $ref: '#/components/responses/Unauthorized'
  */
 supplyRoute.get('/warehouses', authenticate, getWarehouses);
-supplyRoute.post('/warehouses', authenticate, authorizeAdmin, createWarehouse);
+supplyRoute.post('/warehouses',authenticate, authorizeAdmin, createWarehouse);
 
 /**
  * @swagger
