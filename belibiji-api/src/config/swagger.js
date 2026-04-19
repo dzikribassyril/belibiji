@@ -186,6 +186,7 @@ const openapiOptions = {
             updatedAt: { type: 'string', format: 'date-time' },
           },
         },
+        // FIX 1: Added missing closing }, for properties and the object
         User: {
           type: 'object',
           properties: {
@@ -198,6 +199,8 @@ const openapiOptions = {
             province: { type: 'string', nullable: true, example: 'Jawa Barat' },
             role: { type: 'string', enum: ['ADMIN', 'CUSTOMER'], example: 'CUSTOMER' },
             createdAt: { type: 'string', format: 'date-time' },
+          },
+        },
         ConservationCampaign: {
           type: 'object',
           properties: {
@@ -553,7 +556,16 @@ const openapiOptions = {
             data: { $ref: '#/components/schemas/User' },
           },
         },
+        // FIX 2: UserListResponse was incomplete, now properly defined
         UserListResponse: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/User' },
+            },
+          },
+        },
         CampaignResponse: {
           type: 'object',
           properties: {
@@ -565,7 +577,7 @@ const openapiOptions = {
           properties: {
             data: {
               type: 'array',
-              items: { $ref: '#/components/schemas/User' },
+              // FIX: removed duplicate items key, kept only ConservationCampaign
               items: { $ref: '#/components/schemas/ConservationCampaign' },
             },
           },
@@ -628,11 +640,14 @@ const openapiOptions = {
             data: { $ref: '#/components/schemas/Product' },
           },
         },
+        // FIX 3: Added missing closing }, for properties and the object
         MessageUserResponse: {
           type: 'object',
           properties: {
             message: { type: 'string', example: 'User updated successfully' },
             data: { $ref: '#/components/schemas/User' },
+          },
+        },
         MessageCampaignResponse: {
           type: 'object',
           properties: {
