@@ -18,6 +18,7 @@ import {
 } from "../controllers/donation.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import { midtransNotification } from "../controllers/midtrans.controller.js";
+import upload from "../middleware/upload.middleware.js";
 
 const campaignRoute = Router();
 
@@ -42,7 +43,7 @@ const campaignRoute = Router();
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             $ref: '#/components/schemas/CreateCampaignRequest'
  *     responses:
@@ -58,7 +59,7 @@ const campaignRoute = Router();
  *         $ref: '#/components/responses/Unauthorized'
  */
 campaignRoute.get('/conservations', getConservationCampaign);
-campaignRoute.post('/conservations', authenticate, authorizeAdmin, createConservationCampaign);
+campaignRoute.post('/conservations', authenticate, authorizeAdmin,upload.single('imageFile'), createConservationCampaign);
 
 /**
  * @swagger
@@ -87,7 +88,7 @@ campaignRoute.post('/conservations', authenticate, authorizeAdmin, createConserv
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             $ref: '#/components/schemas/UpdateCampaignRequest'
  *     responses:
@@ -121,7 +122,7 @@ campaignRoute.post('/conservations', authenticate, authorizeAdmin, createConserv
  *         $ref: '#/components/responses/Unauthorized'
  */
 campaignRoute.get('/conservations/:campaignId', getConservationCampaignById);
-campaignRoute.patch('/conservations/:campaignId', authenticate, authorizeAdmin, updateConservationCampaign);
+campaignRoute.patch('/conservations/:campaignId', authenticate, authorizeAdmin,upload.single('imageFile'), updateConservationCampaign);
 campaignRoute.delete('/conservations/:campaignId', authenticate, authorizeAdmin, deleteConservationCampaign);
 
 /**

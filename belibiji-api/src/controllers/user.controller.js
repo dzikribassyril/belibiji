@@ -1,4 +1,5 @@
 import prisma from '../config/db.js';
+import supabase from '../config/supabase.js';
 
 const userSelect = {
   userId: true,
@@ -8,8 +9,30 @@ const userSelect = {
   address: true,
   city: true,
   province: true,
+  imageUrl: true,
   role: true,
   createdAt: true,
+};
+
+const extractFilePathFromUrl = (url) => {
+  const storagePath = `/storage/v1/object/public/user_picture/`;
+  const index = url.indexOf(storagePath);
+  if (index !== -1) {
+    return url.substring(index + storagePath.length);
+  }
+  return null;
+};
+
+const deleteImageFromSupabase = async (imageUrl) => {
+  if (!imageUrl) return;
+  try {
+    const filePath = extractFilePathFromUrl(imageUrl);
+    if (filePath) {
+      await supabase.storage.from('user_picture').remove([filePath]);
+    }
+  } catch (error) {
+    console.error('Error deleting image:', error);
+  }
 };
 
 export const getUser = async (req, res, next) => {
@@ -48,6 +71,17 @@ export const updateUser = async (req, res, next) => {
   try {
     const userId = req.user.userId;
     const { name, email, phone, address, city, province } = req.body;
+    const imageFile = req.file;
+
+     // Get existing user to check for old image
+    const existingUser = await prisma.user.findUnique({
+      where: { userId },
+      select: { imageUrl: true },
+    });
+
+    if (!existingUser) {
+      return res.status(404).json({ message: 'User not found' });
+    }
 
     const data = {
       ...(name !== undefined && { name }),
@@ -57,6 +91,41 @@ export const updateUser = async (req, res, next) => {
       ...(city !== undefined && { city }),
       ...(province !== undefined && { province }),
     };
+
+    let imageUrl = existingUser.imageUrl; // Keep existing image by default
+
+    // Handle image upload
+    if (imageFile) {
+      try {
+        // Delete old image if it exists
+        if (existingUser.imageUrl) {
+          await deleteImageFromSupabase(existingUser.imageUrl);
+        }
+
+        // Upload new image
+        const fileName = `users/${Date.now()}_${imageFile.originalname}`;
+        const { error } = await supabase.storage
+          .from('user_picture')
+          .upload(fileName, imageFile.buffer, {
+            cacheControl: '3600',
+            upsert: false,
+          });
+
+        if (error) {
+          return res.status(400).json({ message: `Image upload failed: ${error.message}` });
+        }
+
+        // Get public URL
+        const { data: urlData } = supabase.storage
+          .from('user_picture')
+          .getPublicUrl(fileName);
+
+        data.imageUrl = urlData.publicUrl;
+      } catch (uploadError) {
+        return res.status(400).json({ message: `Image upload error: ${uploadError.message}` });
+      }
+    }
+
 
     if (Object.keys(data).length === 0) {
       return res.status(400).json({
@@ -91,11 +160,16 @@ export const deleteUser = async (req, res, next) => {
 
     const existingUser = await prisma.user.findUnique({
       where: { userId },
-      select: { userId: true },
+      select: { userId: true, imageUrl: true },
     });
 
     if (!existingUser) {
       return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Delete profile image if exists
+    if (existingUser.imageUrl) {
+      await deleteImageFromSupabase(existingUser.imageUrl);
     }
 
     await prisma.user.delete({

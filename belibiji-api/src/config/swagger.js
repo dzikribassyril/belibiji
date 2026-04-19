@@ -50,11 +50,11 @@ const openapiOptions = {
       },
       {
         name:'Conservation Campaigns',
-        description:'Endpoinds for Conservation Campaigns'
+        description:'Endpoints for Conservation Campaigns'
       },
       { 
         name: 'Donations',
-        description:'Endpoins for Donations'
+        description:'Endpoints for Donations'
       },
       {
         name: 'Orders',
@@ -205,6 +205,7 @@ const openapiOptions = {
             phone: { type: 'string', nullable: true, example: '081234567890' },
             address: { type: 'string', nullable: true, example: 'Jl. Merdeka No. 10' },
             city: { type: 'string', nullable: true, example: 'Bandung' },
+            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
             province: { type: 'string', nullable: true, example: 'Jawa Barat' },
             role: { type: 'string', enum: ['ADMIN', 'CUSTOMER'], example: 'CUSTOMER' },
             createdAt: { type: 'string', format: 'date-time' },
@@ -219,6 +220,7 @@ const openapiOptions = {
             description: { type: 'string', nullable: true, example: 'Conservation campaign for rare rice varieties' },
             targetAmount: { type: 'number', example: 5000000 },
             collectedAmount: { type: 'number', example: 2500000 },
+            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
             startDate: { type: 'string', format: 'date-time' },
             endDate: { type: 'string', format: 'date-time' },
             status: { type: 'string', enum: ['active', 'completed', 'cancelled'], example: 'active' },
@@ -294,6 +296,7 @@ const openapiOptions = {
             startDate: { type: 'string', format: 'date-time' },
             endDate: { type: 'string', format: 'date-time' },
             status: { type: 'string', example: 'active' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
           },
         },
         UpdateCampaignRequest: {
@@ -306,6 +309,7 @@ const openapiOptions = {
             endDate: { type: 'string', format: 'date-time' },
             status: { type: 'string' },
             collectedAmount: { type: 'number' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
           },
         },
         UpdateDonationRequest:{
@@ -382,7 +386,7 @@ const openapiOptions = {
             },
             price: { type: 'number', example: 15000 },
             quantity: { type: 'integer', example: 10 },
-            imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
             description: { type: 'string', nullable: true },
           },
         },
@@ -398,7 +402,7 @@ const openapiOptions = {
             },
             price: { type: 'number' },
             quantity: { type: 'integer' },
-            imageUrl: { type: 'string', nullable: true, format: 'uri' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
             description: { type: 'string', nullable: true },
           },
         },
@@ -422,6 +426,7 @@ const openapiOptions = {
             address: { type: 'string', nullable: true, example: 'Jl. Merdeka No. 10' },
             city: { type: 'string', nullable: true, example: 'Bandung' },
             province: { type: 'string', nullable: true, example: 'Jawa Barat' },
+            imageFile: { type: 'string', format: 'binary', description: 'Campaign image (JPEG, PNG, WebP, GIF max 5MB)' },
           },
         },
         SeedVarietyCreateRequest: {
@@ -722,13 +727,7 @@ const openapiOptions = {
   ],
 }
 
-console.log('⚙️  OpenAPI Options configured');
-console.log('📋 APIs config:', openapiOptions.apis);
 
 const swaggerSpec = swaggerJSDoc(openapiOptions);
-
-console.log('✅ Swagger spec generated');
-console.log('📊 Number of paths in spec:', Object.keys(swaggerSpec.paths || {}).length);
-console.log('🏷️  Tags in spec:', swaggerSpec.tags ? swaggerSpec.tags.length : 0);
 
 export default swaggerSpec;

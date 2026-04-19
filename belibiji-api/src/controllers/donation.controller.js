@@ -1,5 +1,6 @@
 import prisma from '../config/db.js';
-    import snap from '../config/snap.js';
+import snap from '../config/snap.js';
+import supabase from '../config/supabase.js';
 
 // const campaignDonationInclude = {
 //     donations:{
@@ -15,6 +16,29 @@ import prisma from '../config/db.js';
 //         }
 //     }
 // }
+
+const extractFilePathFromUrl = (url) => {
+    const storagePath = `/storage/v1/object/public/gambar_donation/`;
+    const index = url.indexOf(storagePath);
+    if (index !== -1) {
+        return url.substring(index + storagePath.length);
+    }
+    return null;
+};
+
+const deleteImageFromSupabase = async (imageUrl) => {
+    if (!imageUrl) return;
+    try {
+        const filePath = extractFilePathFromUrl(imageUrl);
+        if (filePath) {
+            await supabase.storage.from('gambar_donation').remove([filePath]);
+        }
+    } catch (error) {
+        console.error('Error deleting image:', error);
+        // Don't throw error, just log it
+    }
+};
+
 
 export const getConservationCampaign = async (req,res,next) =>{
     try {
@@ -42,11 +66,37 @@ export const getConservationCampaignById = async (req,res,next) => {
 export const createConservationCampaign = async (req, res, next) => {
     try {
         const { varietyId, title, description, targetAmount, startDate, endDate, status } = req.body;
+        const imageFile = req.file;
 
         if (!varietyId || !title || !targetAmount || !startDate || !endDate) {
             return res.status(400).json({
                 message: 'varietyId, title, targetAmount, startDate, and endDate are required'
             });
+        }
+
+        let uploadImageUrl = null;
+
+        if (imageFile) {
+			try {
+				const fileName = `donation/${Date.now()}_${imageFile.originalname}`;
+				const { data, error } = await supabase.storage
+				.from('gambar_donation') // Your bucket name
+				.upload(fileName, imageFile.buffer, {
+					cacheControl: '3600',
+					upsert: false,
+				});
+
+				if (error) {
+				return res.status(400).json({ message: `Image upload failed: ${error.message}` });
+				}
+
+				// Get public URL
+				const { data: urlData } = supabase.storage.from('gambar_donation').getPublicUrl(fileName);
+
+				uploadImageUrl = urlData.publicUrl;
+			} catch (uploadError) {
+				return res.status(400).json({ message: `Image upload error: ${uploadError.message}` });
+			}
         }
 
         const campaign = await prisma.conservationCampaign.create({
@@ -56,6 +106,7 @@ export const createConservationCampaign = async (req, res, next) => {
                 description,
                 targetAmount: parseFloat(targetAmount),
                 startDate: new Date(startDate),
+                image_url: uploadImageUrl,
                 endDate: new Date(endDate),
                 status: status || 'active'
             }
@@ -74,7 +125,7 @@ export const updateConservationCampaign = async (req, res, next) => {
     try {
         const { campaignId } = req.params;
         const { title, description, targetAmount, startDate, endDate, status, collectedAmount } = req.body;
-
+        const imageFile = req.file;
         const campaign = await prisma.conservationCampaign.findUnique({
             where: { campaignId }
         });
@@ -82,6 +133,41 @@ export const updateConservationCampaign = async (req, res, next) => {
         if (!campaign) {
             return res.status(404).json({ message: 'Campaign not found' });
         }
+
+        let imageUrl = campaign.imageUrl; // Keep existing image by default
+
+        // Handle new image upload
+        if (imageFile) {
+            try {
+                // Delete old image if it exists
+                if (campaign.imageUrl) {
+                    await deleteImageFromSupabase(campaign.imageUrl);
+                }
+
+                // Upload new image
+                const fileName = `donation/${Date.now()}_${imageFile.originalname}`;
+                const { data, error } = await supabase.storage
+                    .from('gambar_donation')
+                    .upload(fileName, imageFile.buffer, {
+                        cacheControl: '3600',
+                        upsert: false,
+                    });
+
+                if (error) {
+                    return res.status(400).json({ message: `Image upload failed: ${error.message}` });
+                }
+
+                // Get public URL
+                const { data: urlData } = supabase.storage
+                    .from('gambar_donation')
+                    .getPublicUrl(fileName);
+
+                imageUrl = urlData.publicUrl;
+            } catch (uploadError) {
+                return res.status(400).json({ message: `Image upload error: ${uploadError.message}` });
+            }
+        }
+
 
         const updatedCampaign = await prisma.conservationCampaign.update({
             where: { campaignId },
@@ -91,6 +177,7 @@ export const updateConservationCampaign = async (req, res, next) => {
                 ...(targetAmount && { targetAmount: parseFloat(targetAmount) }),
                 ...(startDate && { startDate: new Date(startDate) }),
                 ...(endDate && { endDate: new Date(endDate) }),
+                ...(imageUrl && { image_url: imageUrl }),  // ← Add this
                 ...(status && { status }),
                 ...(collectedAmount !== undefined && { collectedAmount: parseFloat(collectedAmount) })
             }
@@ -117,6 +204,9 @@ export const deleteConservationCampaign = async (req, res, next) => {
 
         if (!campaign) {
             return res.status(404).json({ message: 'Campaign not found' });
+        }
+        if (campaign.imageUrl) {
+            await deleteImageFromSupabase(campaign.imageUrl);
         }
 
         await prisma.conservationCampaign.delete({
