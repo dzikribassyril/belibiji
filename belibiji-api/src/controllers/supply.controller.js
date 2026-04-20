@@ -90,6 +90,28 @@ export const getSuppliers = async (req, res, next) => {
 	}
 };
 
+export const getMySupplier = async (req, res, next) => {
+  try {
+    const userId = req.user?.userId;
+ 
+    if (!userId) {
+      return res.status(401).json({ message: 'unauthorized' });
+    }
+ 
+    const supplier = await prisma.supplier.findUnique({
+      where: { userId },
+    });
+ 
+    if (!supplier) {
+      return res.status(404).json({ message: 'supplier not found' });
+    }
+ 
+    return res.status(200).json({ data: supplier });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getSeedVarieties = async (req, res, next) => {
 	try {
 		const varieties = await prisma.seedVariety.findMany({

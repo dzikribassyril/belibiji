@@ -5,6 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react';
 import Header from '@/app/components/Header';
 import { getToken, getUser } from '@/lib/api/auth';
+import ConfirmDialog from '@/app/components/ConfirmDialog';
+
+
+
 
 // Decode a JWT payload without verifying the signature (verification is backend-only).
 // The token is base64url-encoded; we only need the middle "payload" segment.
@@ -37,6 +41,7 @@ interface FormState {
   name: string;
   email: string;
   password: string;
+  confirmPassword: string;
   phone: string;
   address: string;
 }
@@ -49,6 +54,7 @@ export default function EditUserProfilePage() {
     name: '',
     email: '',
     password: '',
+    confirmPassword: '',
     phone: '',
     address: '',
   });
@@ -56,6 +62,7 @@ export default function EditUserProfilePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   // ── Fetch profile on mount ──────────────────────────────
   useEffect(() => {
@@ -98,6 +105,7 @@ export default function EditUserProfilePage() {
           name:     data.name    ?? '',
           email:    data.email   ?? '',
           password: '',
+          confirmPassword: '',
           phone:    data.phone   ?? '',
           address:  data.address ?? '',
         });
@@ -126,8 +134,7 @@ export default function EditUserProfilePage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function handleSubmit() {
     setError(null);
     setSuccess(null);
     setSaving(true);
@@ -166,7 +173,7 @@ export default function EditUserProfilePage() {
       }
 
       setProfile(json.data);
-      setForm((prev) => ({ ...prev, password: '' }));
+      setForm((prev) => ({ ...prev, password: '', confirmPassword: ''  }));
       setSuccess('Profil berhasil diperbarui!');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan.');
@@ -235,7 +242,7 @@ export default function EditUserProfilePage() {
           )}
 
           {/* ── Edit form ── */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form  noValidate className="space-y-5">
 
             {/* Username / Name */}
             <div className="flex flex-col gap-1.5">
@@ -284,7 +291,20 @@ export default function EditUserProfilePage() {
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
-
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="confirmPassword" className="font-bold text-gray-800">
+                Konfirmasi Password
+               </label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                placeholder="Ulangi password baru"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+  />
+</div>
             {/* Nomor Telpon */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="phone" className="font-bold text-gray-800">
@@ -318,19 +338,45 @@ export default function EditUserProfilePage() {
             </div>
 
             {/* Submit */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
-              </button>
-            </div>
+            <div className="pt-2 flex gap-3">
+  <button
+    type="button"
+    onClick={() => router.push('/profile/user-profile')}
+    className="w-full sm:w-auto border-2 border-yellow-400 text-yellow-600 px-8 py-2.5 rounded-full font-bold hover:bg-yellow-50 transition"
+  >
+    Kembali
+  </button>
+  <button
+    type="button"
+    onClick={() => {
+      if (form.password && form.password !== form.confirmPassword) {
+        setError('Password dan konfirmasi password tidak sama.');
+        return;
+      }
+      setError(null);
+      setShowConfirm(true);
+    }}
+    disabled={saving}
+    className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
+  >
+    {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
+  </button>
+</div>
 
           </form>
         </div>
       </main>
+
+      {showConfirm && (
+    <ConfirmDialog
+      message="Apakah kamu yakin ingin menyimpan perubahan?"
+     onConfirm={() => {
+       setShowConfirm(false);
+       handleSubmit();
+     }}
+      onCancel={() => setShowConfirm(false)}
+    />
+  )}
     </div>
   );
 }

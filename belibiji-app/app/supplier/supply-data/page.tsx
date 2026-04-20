@@ -25,7 +25,7 @@ export default function SupplyDataPage() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
 
-    const token = getCookie("belibiji_token"); 
+    const token = getToken(); 
     const savedSupplier = JSON.parse(localStorage.getItem("temp_supplier") || "{}");
 
     if (!token) {

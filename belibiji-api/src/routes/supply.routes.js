@@ -52,6 +52,8 @@ const supplyRoute = Router();
  */
 supplyRoute.post('/suppliers/apply', authenticate,  applySupplier);
 
+import { getMySupplier, /* ...rest */ } from "../controllers/supply.controller.js";
+supplyRoute.get('/suppliers/me', authenticate, getMySupplier);
 /**
  * @swagger
  * /api/v1/supply/suppliers/{supplierId}:

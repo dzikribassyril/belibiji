@@ -152,7 +152,16 @@ export default function UserProfilePage() {
 
           {/* ── Read-only profile fields ── */}
           <div className="space-y-5">
-
+            {/* ── Kebun Profile Link (supplier only) ── */}
+            {profile?.role?.toUpperCase() === 'PETANI' && (
+              <div
+                onClick={() => router.push('/profile/kebun-profile')}
+                className="mt-6 flex items-center justify-between w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold text-yellow-600 cursor-pointer hover:bg-yellow-50 transition-colors"
+              >
+                <span>Profil Kebun</span>
+                <span>→</span>
+              </div>
+            )}
             {/* Username / Name */}
             <div className="flex flex-col gap-1.5">
               <span className="font-bold text-gray-800">Username</span>
@@ -184,6 +193,8 @@ export default function UserProfilePage() {
                 {profile?.address || '—'}
               </p>
             </div>
+
+            
 
           </div>
         </div>

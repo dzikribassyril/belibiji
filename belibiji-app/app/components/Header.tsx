@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { clearSession, getUser } from '@/lib/api';
+import { useRouter } from 'next/navigation';
+import ConfirmDialog from './ConfirmDialog';
 
 interface AuthUser {
   id: string;
@@ -13,6 +15,7 @@ interface AuthUser {
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
     setUser(getUser());
@@ -24,6 +27,8 @@ export default function Header() {
     setIsMenuOpen(false);
   }
 
+  const router = useRouter();
+  
   return (
     <nav className="relative flex justify-between items-center px-5 py-4 bg-white border-b-2 border-gray-100">
       {isMenuOpen && (
@@ -99,7 +104,7 @@ export default function Header() {
                 </div>
 
                 <ul className="list-none p-0 m-0 space-y-3 text-sm text-gray-700">
-                  <li className="py-3 font-semibold border-b border-gray-100">Profil</li>
+                  <li onClick={() => router.push('/profile/user-profile')} className="py-3 font-semibold border-b border-gray-100 cursor-pointer hover:text-yellow-500 transition-colors" >Profil</li>
                   <li className="py-3 font-semibold border-b border-gray-100">
                     Keranjang <span className="bg-red-700 text-white px-2 py-0.5 rounded-full text-xs">67</span>
                   </li>
@@ -110,10 +115,21 @@ export default function Header() {
                 <button
                   type="button"
                   className="mt-6 w-full rounded-full bg-red-500 px-4 py-3 text-white font-bold hover:bg-red-600"
-                  onClick={handleLogout}
+                  onClick={() => setShowLogoutConfirm(true)}
                 >
-                  Keluar
+                   Keluar
                 </button>
+                
+                {showLogoutConfirm && (
+              <ConfirmDialog
+               message="Apakah kamu yakin ingin keluar?"
+               onConfirm={() => {
+                setShowLogoutConfirm(false);
+                handleLogout();
+                }}
+                onCancel={() => setShowLogoutConfirm(false)}
+                />
+)}
               </div>
             )}
           </div>
