@@ -20,6 +20,7 @@ const supplierProductInclude = {
 export const applySupplier = async (req, res, next) => {
 	try {
 		const { farmName, farmLocation } = req.body;
+		const userId = req.user?.userId;
 
 		if (!farmName || !farmLocation) {
 			return res.status(400).json({
@@ -27,8 +28,24 @@ export const applySupplier = async (req, res, next) => {
 			});
 		}
 
+		if (!userId) {
+			return res.status(401).json({ message: 'unauthorized' });
+		}
+
+		const existingSupplier = await prisma.supplier.findUnique({
+			where: { userId },
+		});
+
+		if (existingSupplier) {
+			return res.status(409).json({
+				message: 'user already has a supplier application',
+				data: existingSupplier,
+			});
+		}
+
 		const supplier = await prisma.supplier.create({
 			data: {
+				userId,
 				farmName,
 				farmLocation,
 				verificationStatus: 'pending',
