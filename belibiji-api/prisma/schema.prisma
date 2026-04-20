@@ -63,17 +63,20 @@ model User {
   orders          Order[]
   donations       Donation[]
   productReviews  ProductReview[]
+  supplier        Supplier?
 
   @@map("users")
 }
 
 model Supplier {
   supplierId         String             @id @default(uuid()) @map("supplier_id")
+  userId             String             @unique @map("user_id")
   farmName           String             @map("farm_name")
   farmLocation       String             @map("farm_location")
   verificationStatus VerificationStatus @default(pending) @map("verification_status")
   createdAt          DateTime           @default(now()) @map("created_at")
 
+  user     User      @relation(fields: [userId], references: [userId])
   products Product[]
 
   @@map("suppliers")
