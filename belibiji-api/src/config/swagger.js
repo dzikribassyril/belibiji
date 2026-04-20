@@ -157,6 +157,7 @@ const openapiOptions = {
           type: 'object',
           properties: {
             supplierId: { type: 'string', format: 'uuid' },
+            userId: { type: 'string', format: 'uuid' },
             farmName: { type: 'string', example: 'Kebun Makmur' },
             farmLocation: { type: 'string', example: 'Bandung' },
             verificationStatus: { type: 'string', enum: ['pending', 'verified', 'rejected'] },
