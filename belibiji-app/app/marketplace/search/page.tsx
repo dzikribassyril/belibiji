@@ -131,7 +131,7 @@ function SearchResultContent() {
                     productId={product.productId}
                     title={product.productName}
                     subtitle={product.variety?.name || product.category}
-                    image={product.imageUrl || '/asset/placeholder.jpg'}
+                    image={product.imageUrl ?? '/asset/placeholder.jpg'}
                     priceNumber={typeof product.price === 'number' ? product.price : parseInt(String(product.price))}
                     price={`Rp ${(typeof product.price === 'number' ? product.price : parseInt(String(product.price))).toLocaleString('id-ID')}`}
                     category={product.category}

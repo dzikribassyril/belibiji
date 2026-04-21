@@ -40,6 +40,7 @@ export default function Header() {
 
   function handleLogout() {
     clearSession();
+    
     setUser(null);
     setIsMenuOpen(false);
   }
@@ -140,10 +141,10 @@ export default function Header() {
                 </div>
 
                 <ul className="list-none p-0 m-0 space-y-1 text-sm text-gray-700">
-                  <Link href="/profile" onClick={() => setIsMenuOpen(false)}>
+                  <Link href="/profile/user-profile" onClick={() => setIsMenuOpen(false)}>
                     <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition">Profil</li>
                   </Link>
-                  <Link href="/checkout" onClick={() => setIsMenuOpen(false)}>
+                  <Link href="/cart" onClick={() => setIsMenuOpen(false)}>
                     <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition flex justify-between items-center">
                       Keranjang 
                       <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-bold">

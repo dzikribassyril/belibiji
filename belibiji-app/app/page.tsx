@@ -209,7 +209,7 @@ export default function MainPage() {
                   key={seed.productId}
                   title={seed.productName}
                   subtitle={seed.variety?.name || seed.category}
-                  image={seed.imageUrl || '/asset/placeholder.jpg'}
+                  image={seed.imageUrl ?? '/asset/placeholder.jpg'}
                   price={`Rp ${seed.price.toLocaleString('id-ID')}`}
                   onClick={() => setSelectedSeed(seed)}
                 />
@@ -452,7 +452,7 @@ export default function MainPage() {
               <div className="rounded-2xl overflow-hidden bg-gray-100 h-44 border">
                 <img src={selectedSeed.imageUrl || '/asset/placeholder.jpg'} alt={selectedSeed.productName} className="h-full w-full object-cover" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <div className="rounded-xl bg-green-50 p-3 border border-green-100">
                   <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Kategori</p>
                   <p className="font-bold text-gray-900">{selectedSeed.category}</p>
@@ -460,6 +460,10 @@ export default function MainPage() {
                 <div className="rounded-xl bg-yellow-50 p-3 border border-yellow-100">
                   <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Harga</p>
                   <p className="font-bold text-yellow-700">Rp {selectedSeed.price.toLocaleString('id-ID')}</p>
+                </div>
+                <div className="rounded-xl bg-green-50 p-3 border border-green-100">
+                  <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Kuantitas</p>
+                  <p className="font-bold text-gray-900">{selectedSeed.quantity}</p>
                 </div>
               </div>
             </div>
