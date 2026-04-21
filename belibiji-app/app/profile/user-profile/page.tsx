@@ -1,0 +1,204 @@
+'use client';
+
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import Header from '@/app/components/Header';
+import { getToken, getUser } from '@/lib/api/auth';
+
+// Decode a JWT payload without verifying the signature (verification is backend-only).
+// The token is base64url-encoded; we only need the middle "payload" segment.
+function decodeJwtPayload(token: string): Record<string, unknown> {
+  try {
+    const payloadSegment = token.split('.')[1];
+    // base64url → base64 → JSON
+    const base64 = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
+    const json = atob(base64);
+    return JSON.parse(json);
+  } catch {
+    return {};
+  }
+}
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
+
+interface UserProfile {
+  userId: string;
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  province: string;
+  role: string;
+}
+
+export default function UserProfilePage() {
+  const router = useRouter();
+
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // ── Fetch profile on mount ──────────────────────────────
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      router.replace('/auth/login');
+      return;
+    }
+
+    // Decode the JWT payload client-side (no verification needed here)
+    // so we can immediately seed the display with whatever we already know
+    // (userId, email) while the full API fetch is in-flight.
+    const decoded = decodeJwtPayload(token);
+
+    // Also pull the richer user object that was stored at login time.
+    const storedUser = getUser();
+
+    // Seed the profile with the best data we have right now so the page
+    // is never blank while loading.
+    const seedName  = storedUser?.name  ?? (decoded.name  as string | undefined) ?? '';
+    const seedEmail = storedUser?.email ?? (decoded.email as string | undefined) ?? '';
+
+    fetch(`${API_BASE}/api/v1/user`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message ?? 'Gagal memuat profil.');
+        return json.data as UserProfile;
+      })
+      .then((data) => {
+        setProfile(data);
+      })
+      .catch((err) => {
+        // If the API call fails, fall back to the data we decoded/stored
+        // so the page still renders something meaningful.
+        setProfile({
+          userId:   (decoded.userId as string | undefined) ?? storedUser?.id ?? '',
+          name:     seedName,
+          email:    seedEmail,
+          phone:    '',
+          address:  '',
+          city:     '',
+          province: '',
+          role:     (decoded.role as string | undefined) ?? 'CUSTOMER',
+        });
+        setError(err.message);
+      })
+      .finally(() => setLoading(false));
+  }, [router]);
+
+  // ── Render ───────────────────────────────────────────────
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100">
+        <Header />
+        <div className="flex items-center justify-center py-24">
+          <p className="text-gray-500 text-sm">Memuat profil…</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-100">
+      <Header />
+
+      <main className="max-w-3xl mx-auto px-4 py-10">
+        <div className="bg-white rounded-2xl shadow-sm p-8">
+
+          {/* ── Top section: avatar + label ── */}
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
+            {/* Avatar */}
+            <div className="flex-shrink-0 flex flex-col items-center gap-2">
+              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 shadow">
+                <Image
+                  src="/asset/belibiji-logo.png"
+                  alt="Profile picture placeholder"
+                  width={112}
+                  height={112}
+                  className="object-cover w-full h-full"
+                  priority
+                />
+              </div>
+              <span
+                onClick={() => router.push('/profile/edit-user-profile')}
+                className="text-yellow-500 font-bold text-lg underline decoration-yellow-400 cursor-pointer hover:text-yellow-600 transition-colors"
+              >
+                Edit Profil
+              </span>
+            </div>
+
+            {/* Welcome text */}
+            <div className="flex flex-col justify-center">
+              <h1 className="text-2xl font-extrabold text-gray-800">
+                {profile?.name ?? 'Pengguna'}
+              </h1>
+              <p className="text-sm text-gray-500 mt-1">{profile?.email}</p>
+              <span className="mt-2 inline-block bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full w-fit">
+                {profile?.role ?? 'User'}
+              </span>
+            </div>
+          </div>
+
+          {/* ── Error banner ── */}
+          {error && (
+            <div className="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          {/* ── Read-only profile fields ── */}
+          <div className="space-y-5">
+            {/* ── Kebun Profile Link (supplier only) ── */}
+            {profile?.role?.toUpperCase() === 'PETANI' && (
+              <div
+                onClick={() => router.push('/profile/kebun-profile')}
+                className="mt-6 flex items-center justify-between w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold text-yellow-600 cursor-pointer hover:bg-yellow-50 transition-colors"
+              >
+                <span>Profil Kebun</span>
+                <span>→</span>
+              </div>
+            )}
+            {/* Username / Name */}
+            <div className="flex flex-col gap-1.5">
+              <span className="font-bold text-gray-800">Username</span>
+              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                {profile?.name || '—'}
+              </p>
+            </div>
+
+            {/* E-Mail */}
+            <div className="flex flex-col gap-1.5">
+              <span className="font-bold text-gray-800">E-Mail</span>
+              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                {profile?.email || '—'}
+              </p>
+            </div>
+
+            {/* Nomor Telpon */}
+            <div className="flex flex-col gap-1.5">
+              <span className="font-bold text-gray-800">Nomor Telpon</span>
+              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                {profile?.phone || '—'}
+              </p>
+            </div>
+
+            {/* Alamat */}
+            <div className="flex flex-col gap-1.5">
+              <span className="font-bold text-gray-800">Alamat</span>
+              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                {profile?.address || '—'}
+              </p>
+            </div>
+
+            
+
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

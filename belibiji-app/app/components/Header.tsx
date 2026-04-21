@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { clearSession, getUser } from '@/lib/api';
+import { useRouter } from 'next/navigation';
+import ConfirmDialog from './ConfirmDialog';
 import { getCart } from '@/lib/cartCookie';
 
 interface AuthUser {
@@ -14,6 +16,7 @@ interface AuthUser {
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
@@ -41,6 +44,8 @@ export default function Header() {
     setIsMenuOpen(false);
   }
 
+  const router = useRouter();
+  
   return (
     <nav className="relative flex justify-between items-center px-5 py-4 bg-white border-b-2 border-gray-100">
       {/* Backdrop untuk menutup menu saat klik di luar */}
@@ -157,11 +162,22 @@ export default function Header() {
 
                 <button
                   type="button"
-                  className="mt-6 w-full rounded-full bg-red-500 px-4 py-3 text-white font-bold hover:bg-red-600 transition shadow-lg shadow-red-100"
-                  onClick={handleLogout}
+                  className="mt-6 w-full rounded-full bg-red-500 px-4 py-3 text-white font-bold hover:bg-red-600"
+                  onClick={() => setShowLogoutConfirm(true)}
                 >
-                  Keluar
+                   Keluar
                 </button>
+                
+                {showLogoutConfirm && (
+              <ConfirmDialog
+               message="Apakah kamu yakin ingin keluar?"
+               onConfirm={() => {
+                setShowLogoutConfirm(false);
+                handleLogout();
+                }}
+                onCancel={() => setShowLogoutConfirm(false)}
+                />
+)}
               </div>
             )}
           </div>
