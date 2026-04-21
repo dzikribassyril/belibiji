@@ -204,6 +204,7 @@ const openapiOptions = {
             updatedAt: { type: 'string', format: 'date-time' },
           },
         },
+        // FIX 1: Added missing closing }, for properties and the object
         User: {
           type: 'object',
           properties: {
@@ -601,6 +602,7 @@ const openapiOptions = {
             data: { $ref: '#/components/schemas/User' },
           },
         },
+        // FIX 2: UserListResponse was incomplete, now properly defined
         UserListResponse: {
           type:'object',
           properties: {
@@ -684,6 +686,7 @@ const openapiOptions = {
             data: { $ref: '#/components/schemas/Product' },
           },
         },
+        // FIX 3: Added missing closing }, for properties and the object
         MessageUserResponse: {
           type: 'object',
           properties: {

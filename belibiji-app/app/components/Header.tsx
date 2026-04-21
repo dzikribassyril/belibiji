@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { clearSession, getUser } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import ConfirmDialog from './ConfirmDialog';
+import { getCart } from '@/lib/cartCookie';
 
 interface AuthUser {
   id: string;
@@ -16,9 +17,25 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
     setUser(getUser());
+    
+    // Get actual cart count from cookies
+    const cart = getCart();
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    setCartCount(totalItems);
+
+    // Listen for storage changes (updates from other tabs)
+    const handleStorageChange = () => {
+      const updatedCart = getCart();
+      const updatedTotal = updatedCart.reduce((sum, item) => sum + item.qty, 0);
+      setCartCount(updatedTotal);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   function handleLogout() {
@@ -31,6 +48,7 @@ export default function Header() {
   
   return (
     <nav className="relative flex justify-between items-center px-5 py-4 bg-white border-b-2 border-gray-100">
+      {/* Backdrop untuk menutup menu saat klik di luar */}
       {isMenuOpen && (
         <div
           className="fixed inset-0 backdrop-blur-sm z-40"
@@ -38,78 +56,108 @@ export default function Header() {
         />
       )}
 
-      <div className="text-2xl font-extrabold text-yellow-400">
+      {/* Logo - SEKARANG BISA DIKLIK UNTUK KE HOME */}
+      <Link href="/" className="text-2xl font-extrabold text-yellow-400 hover:opacity-80 transition cursor-pointer">
         Beli<span className="text-green-400">Biji</span>
-      </div>
+      </Link>
 
-      <div className="flex gap-3 items-center">
+      {/* Navigasi Tengah & Kanan */}
+      <div className="flex gap-2 md:gap-4 items-center">
         <Link
           href="/"
-          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
         >
           Home
         </Link>
         <Link
           href="/marketplace"
-          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
         >
           Marketplace
         </Link>
         <Link
-          href="/donate"
-          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+          href="/campaign"
+          className="hidden md:block rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
         >
           Donasi
         </Link>
         <Link
           href="/about"
-          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+          className="hidden md:block rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
         >
           Tentang Kami
         </Link>
-        <span className="text-xl">🔔</span>
 
+        {/* Ikon Keranjang dengan Badge */}
+        <Link href="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition duration-200">
+          <span className="text-2xl">🛒</span>
+          {cartCount > 0 && (
+            <span className="absolute top-0 right-0 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">
+              {cartCount}
+            </span>
+          )}
+        </Link>
+
+        {/* Notifikasi */}
+        <button className="text-xl p-2 hover:bg-gray-100 rounded-full transition">🔔</button>
+
+        {/* Auth Section */}
         {user ? (
           <div className="relative">
             <button
               type="button"
-              className="flex items-center gap-3 rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm hover:shadow-md"
+              className="flex items-center gap-3 rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm hover:shadow-md transition"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <div className="w-9 h-9 rounded-full bg-green-400 text-white font-bold flex items-center justify-center text-sm">
                 {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
               </div>
-              <span className="text-sm font-semibold text-gray-800">{user.name ?? user.email}</span>
+              <span className="hidden sm:block text-sm font-semibold text-gray-800">
+                {user.name ?? user.email}
+              </span>
             </button>
 
+            {/* Dropdown Menu */}
             {isMenuOpen && (
               <div className="absolute top-14 right-0 w-72 bg-white rounded-2xl p-5 shadow-2xl z-50 border-2 border-green-400">
                 <div className="relative mb-5">
                   <button
                     type="button"
-                    className="absolute top-0 right-0 bg-transparent border-none font-bold cursor-pointer text-lg"
+                    className="absolute top-0 right-0 font-bold text-lg text-gray-400 hover:text-black"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    X
+                    ✕
                   </button>
-                  <div className="flex items-center gap-4 mt-2.5">
-                    <div className="w-12 h-12 bg-green-400 rounded-full flex justify-center items-center text-xl text-white">
+                  <div className="flex items-center gap-4 mt-2">
+                    <div className="w-12 h-12 bg-green-400 rounded-full flex justify-center items-center text-xl text-white font-bold">
                       {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="font-bold">{user.name ?? user.email}</h3>
-                      <p className="text-sm text-gray-500">Akun Terverifikasi</p>
+                      <h3 className="font-bold text-gray-900 truncate w-40">{user.name ?? user.email}</h3>
+                      <p className="text-xs text-gray-500">Akun Terverifikasi</p>
                     </div>
                   </div>
                 </div>
 
-                <ul className="list-none p-0 m-0 space-y-3 text-sm text-gray-700">
-                  <li onClick={() => router.push('/profile/user-profile')} className="py-3 font-semibold border-b border-gray-100 cursor-pointer hover:text-yellow-500 transition-colors" >Profil</li>
-                  <li className="py-3 font-semibold border-b border-gray-100">
-                    Keranjang <span className="bg-red-700 text-white px-2 py-0.5 rounded-full text-xs">67</span>
-                  </li>
-                  <li className="py-3 font-semibold border-b border-gray-100">Riwayat Donasi</li>
-                  <li className="py-3 font-semibold border-b border-gray-100">Pengaturan</li>
+                <ul className="list-none p-0 m-0 space-y-1 text-sm text-gray-700">
+                  <Link href="/profile" onClick={() => setIsMenuOpen(false)}>
+                    <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition">Profil</li>
+                  </Link>
+                  <Link href="/checkout" onClick={() => setIsMenuOpen(false)}>
+                    <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition flex justify-between items-center">
+                      Keranjang 
+                      <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                        {cartCount}
+                      </span>
+                    </li>
+                  </Link>
+                  <Link href="/order/order-history" onClick={() => setIsMenuOpen(false)}>
+                    <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition cursor-pointer">Riwayat Pesanan</li>
+                  </Link>
+                  <Link href="/donation-history" onClick={() => setIsMenuOpen(false)}>
+                    <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition cursor-pointer">Riwayat Donasi</li>
+                  </Link>
+                  <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition cursor-pointer">Pengaturan</li>
                 </ul>
 
                 <button
@@ -134,16 +182,16 @@ export default function Header() {
             )}
           </div>
         ) : (
-          <div className="flex gap-3 items-center">
+          <div className="flex gap-2 items-center">
             <Link
               href="/auth/login"
-              className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 no-underline transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+              className="rounded-full px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-yellow-100 transition"
             >
               Masuk
             </Link>
             <Link
               href="/auth/register"
-              className="bg-gradient-to-r from-yellow-400 to-green-400 px-4 py-1.5 rounded-full text-white no-underline font-semibold transition duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300"
+              className="bg-gradient-to-r from-yellow-400 to-green-400 px-5 py-2 rounded-full text-white font-semibold transition hover:brightness-110 shadow-md"
             >
               Daftar
             </Link>

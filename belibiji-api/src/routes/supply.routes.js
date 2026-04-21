@@ -390,7 +390,7 @@ supplyRoute.delete('/warehouses/:warehouseId', authenticate, authorizeAdmin, del
  */
 supplyRoute.post('/suppliers/:supplierId/products', authenticate, createSupplyProduct);
 supplyRoute.get('/suppliers/:supplierId/products', authenticate, getSupplierProducts);
-
+supplyRoute.get('/suppliers/:supplierId/products', getSupplierProducts);
 /**
  * @swagger
  * /api/v1/supply/suppliers/{supplierId}/products/{productId}:

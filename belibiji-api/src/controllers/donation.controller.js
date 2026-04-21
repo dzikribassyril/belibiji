@@ -322,6 +322,34 @@ export const getDonations = async (req, res, next) => {
     }
 }
 
+export const getUserDonations = async (req, res, next) => {
+    try {
+        const userId = req.user?.userId;
+        
+        if (!userId) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
+
+        const donations = await prisma.donation.findMany({
+            where: { userId },
+            include: {
+                campaign: {
+                    select: {
+                        campaignId: true,
+                        title: true,
+                        image_url: true
+                    }
+                }
+            },
+            orderBy: { createdAt: 'desc' }
+        });
+
+        return res.status(200).json({ data: donations });
+    } catch (error) {
+        next(error)
+    }
+}
+
 export const getDonationById = async (req, res, next) => {
     try {
         const { donationId } = req.params;
