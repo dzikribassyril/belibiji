@@ -106,5 +106,6 @@ export function getUser(): AuthUser | null {
 
 export function clearSession(): void {
   deleteCookie('belibiji_token');
+  deleteCookie('belibiji_cart');
   localStorage.removeItem('belibiji_user');
 }

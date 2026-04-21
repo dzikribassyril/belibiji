@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import { getCookie } from '@/lib/cookies';
-import { getUser } from '@/lib/api';
+import { getUser,type AuthUser } from '@/lib/api';
 
 interface Donation {
   donationId: string;
@@ -39,13 +39,23 @@ export default function DonationHistory() {
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState<PaymentStatus | 'all'>('all');
-  const [user, setUser] = useState(getUser());
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
   useEffect(() => {
-    if (!user) {
+    // Get user from localStorage (client-side only)
+    const currentUser = getUser();
+    setUser(currentUser);
+
+    if (!currentUser) {
       router.push('/auth/login');
+      return;
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (!user) {
       return;
     }
 

@@ -108,6 +108,13 @@ export default function Marketplace() {
     }
   };
 
+  const handleAddToCart = () => {
+    if (selectedSeed) {
+      alert(`${selectedSeed.productName} telah ditambahkan ke keranjang!`);
+      setSelectedSeed(null);
+    }
+  };
+
   // Merge static seeds + API products; show static when API not configured
   const displayProducts: Product[] =
     products.length > 0
@@ -166,7 +173,7 @@ export default function Marketplace() {
                 productId={product.productId}
                 title={product.productName}
                 subtitle={product.variety?.name || product.category}
-                image={product.imageUrl || '/asset/placeholder.jpg'}
+                image={product.imageUrl ?? '/asset/placeholder.jpg'}
                 priceNumber={typeof product.price === 'number' ? product.price : parseInt(String(product.price))}
                 price={
                   typeof product.price === 'number'
@@ -204,7 +211,7 @@ export default function Marketplace() {
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-3xl overflow-hidden bg-gray-100">
+              <div className="rounded-2xl overflow-hidden bg-gray-100">
                 <img
                   src={selectedSeed.imageUrl || '/asset/placeholder.jpg'}
                   alt={selectedSeed.productName}
@@ -243,6 +250,10 @@ export default function Marketplace() {
               <p className="mt-2 text-gray-800">
                 {selectedSeed.description || 'Tidak ada deskripsi.'}
               </p>
+            </div>
+            <div className="mt-6 pt-4 border-t flex flex-col gap-3 flex-shrink-0">
+              <button onClick={handleAddToCart} className="w-full rounded-xl bg-yellow-400 py-3 text-sm font-bold text-white transition hover:bg-yellow-500 shadow-md">+ Tambah ke Keranjang</button>
+              <button onClick={() => router.push('/cart/checkout')} className="w-full rounded-xl bg-green-600 py-3 text-sm font-bold text-white transition hover:bg-green-700 shadow-md">Beli Sekarang</button>
             </div>
           </div>
         </div>

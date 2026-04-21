@@ -1,6 +1,5 @@
 "use client";
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { addToCart } from '@/lib/cartCookie';
 import { useState } from 'react';
@@ -68,11 +67,11 @@ export default function SeedCard({
     >
       {/* Image Section */}
       <div className="relative h-56 w-full overflow-hidden">
-        <Image
+        <img
           src={image}
           alt={title}
-          fill
-          className="object-cover transition duration-300 group-hover:scale-105"
+          onError={(e) => { e.currentTarget.src = '/asset/placeholder.jpg'; }}
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
         <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full shadow-sm">
           <p className="text-xs font-bold text-green-700 font-mono">{price}</p>
