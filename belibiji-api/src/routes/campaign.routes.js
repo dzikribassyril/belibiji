@@ -15,6 +15,7 @@ import {
   getDonationStats,
   cancelDonation,
   retryDonationPayment,
+  getUserDonations,
 } from "../controllers/donation.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import { midtransNotification } from "../controllers/midtrans.controller.js";
@@ -196,6 +197,8 @@ campaignRoute.get('/admin/donations', authenticate, authorizeAdmin, getDonations
  *        $ref: '#/components/responses/Unauthorized'
  */
 campaignRoute.post('/donations', authenticate, createDonation);
+
+campaignRoute.get('/donations/user', authenticate, getUserDonations);
 
 /**
  * @swagger
