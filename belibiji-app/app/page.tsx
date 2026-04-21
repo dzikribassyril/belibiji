@@ -30,7 +30,7 @@ interface Campaign {
   category?: string;
 }
 
-const SEED_CATEGORIES = ['Padi', 'Jagung', 'vegetable', 'Buah', 'Herbal'];
+const SEED_CATEGORIES = ['grain', 'herb', 'vegetable', 'Buah', 'Herbal'];
 
 const FEATURES = [
   {
@@ -82,7 +82,7 @@ export default function MainPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [categorizedProducts, setCategorizedProducts] = useState<{[key: string]: Product[]}>({});
-  const [selectedCategory, setSelectedCategory] = useState('Padi');
+  const [selectedCategory, setSelectedCategory] = useState('grain');
   const [selectedSeed, setSelectedSeed] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [campaignLoading, setCampaignLoading] = useState(true);
