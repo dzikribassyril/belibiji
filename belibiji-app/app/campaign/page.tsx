@@ -56,7 +56,7 @@ export default function Campaign() {
         className="relative h-96 bg-cover bg-center flex flex-col justify-center px-5 text-white"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/seeds.jpg')",
+            "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/donasi.png')",
         }}
       >
         <h1 className="text-6xl mb-5 max-w-6xl font-black">

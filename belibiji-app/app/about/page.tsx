@@ -14,7 +14,7 @@ export default function AboutPage() {
         {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
           <Image 
-            src="/asset/team-hands.jpg" // Ganti dengan path gambar tangan melingkar kamu
+            src="/asset/about-us.png" // Ganti dengan path gambar tangan melingkar kamu
             alt="Team Collaboration"
             fill
             className="object-cover brightness-[0.4]"

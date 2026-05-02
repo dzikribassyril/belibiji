@@ -176,9 +176,12 @@ export default function MainPage() {
       <Header />
 
       {/* Hero Section */}
-      <section className="flex flex-col items-center justify-center text-center py-20 px-5 bg-white">
+      <section className="flex flex-col items-center justify-center text-center py-20 px-5 bg-white" style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/home.png')",
+        }}>
         <h1 className="text-6xl font-black m-0 bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent italic">BeliBiji</h1>
-        <p className="text-xl font-bold text-black my-2.5 mx-0">Solusi Benih Unggul dalam Satu Genggaman.</p>
+        <p className="text-xl font-bold text-black my-2.5 mx-0 text-white">Solusi Benih Unggul dalam Satu Genggaman.</p>
         <button 
           onClick={() => router.push('/marketplace')}
           className="px-10 py-4 text-lg font-bold text-white rounded-full bg-gradient-to-r from-yellow-400 to-green-400 shadow-lg transition duration-200 hover:scale-105 active:scale-95"
@@ -188,7 +191,7 @@ export default function MainPage() {
       </section>
 
       {/* Popular Seeds Section */}
-      <section className="bg-cover bg-center py-10 px-5 rounded-t-3xl -mt-5" style={{ backgroundImage: "url('/asset/greenhouse-bg.jpg')" }}>
+      <section className="bg-cover bg-center py-10 px-5 rounded-t-3xl -mt-5" >
         <div className="bg-white rounded-2xl p-8 shadow-lg max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-6 border-b pb-2">
             <h2 className="text-2xl font-bold text-gray-800">🌱 Benih Populer</h2>
