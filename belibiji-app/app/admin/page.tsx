@@ -90,9 +90,9 @@ export default function AdminDashboardPage() {
 
   const quickActions = [
     { href: '/admin/suppliers', icon: '🌾', label: 'Verifikasi Supplier', desc: 'Tinjau pengajuan baru', bg: 'bg-green-50', text: 'text-green-700' },
-    { href: '/admin/products',  icon: '➕', label: 'Tambah Produk',       desc: 'Buat produk di katalog', bg: 'bg-blue-50',  text: 'text-blue-700' },
-    { href: '/admin/campaigns', icon: '📣', label: 'Buat Campaign',       desc: 'Tambah campaign konservasi', bg: 'bg-purple-50', text: 'text-purple-700' },
-    { href: '/admin/orders',    icon: '📦', label: 'Kelola Pesanan',      desc: 'Update status pesanan', bg: 'bg-yellow-50', text: 'text-yellow-700' },
+    { href: '/admin/products', icon: '➕', label: 'Tambah Produk', desc: 'Buat produk di katalog', bg: 'bg-blue-50', text: 'text-blue-700' },
+    { href: '/admin/campaigns', icon: '📣', label: 'Buat Campaign', desc: 'Tambah campaign konservasi', bg: 'bg-purple-50', text: 'text-purple-700' },
+    { href: '/admin/orders', icon: '📦', label: 'Kelola Pesanan', desc: 'Update status pesanan', bg: 'bg-yellow-50', text: 'text-yellow-700' },
   ];
 
   return (
@@ -101,13 +101,13 @@ export default function AdminDashboardPage() {
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
-        <StatCard icon="👥" label="Total Pengguna"   value={stats?.totalUsers ?? '—'}   color="blue" />
-        <StatCard icon="🌾" label="Total Produk"     value={stats?.totalProducts ?? '—'} color="green" />
-        <StatCard icon="📦" label="Total Pesanan"    value={stats?.totalOrders ?? '—'}   color="yellow" />
+        <StatCard icon="👥" label="Total Pengguna" value={stats?.totalUsers ?? '—'} color="blue" />
+        <StatCard icon="🌾" label="Total Produk" value={stats?.totalProducts ?? '—'} color="green" />
+        <StatCard icon="📦" label="Total Pesanan" value={stats?.totalOrders ?? '—'} color="yellow" />
         <StatCard icon="⏳" label="Supplier Pending" value={stats?.pendingSuppliers ?? '—'} color="red" sub="Menunggu verifikasi" />
-        <StatCard icon="💚" label="Total Donasi"     value={stats?.totalDonations ?? '—'} color="green" />
-        <StatCard icon="💰" label="Dana Terkumpul"   value={stats ? fmt(stats.totalDonationAmount) : '—'} color="yellow" />
-        <StatCard icon="📣" label="Campaign"         value={stats?.totalCampaigns ?? '—'} color="blue" />
+        <StatCard icon="💚" label="Total Donasi" value={stats?.totalDonations ?? '—'} color="green" />
+        <StatCard icon="💰" label="Dana Terkumpul" value={stats ? fmt(stats.totalDonationAmount) : '—'} color="yellow" />
+        <StatCard icon="📣" label="Campaign" value={stats?.totalCampaigns ?? '—'} color="blue" />
       </div>
 
       {/* Bottom grid */}
@@ -115,7 +115,7 @@ export default function AdminDashboardPage() {
         {/* Recent orders */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-            <h2 className="font-black text-green-900 text-sm">📦 Pesanan Terbaru</h2>
+            <h2 className="font-black text-green-900 text-sm">Pesanan Terbaru</h2>
             <a href="/admin/orders" className="text-xs text-green-600 font-bold hover:underline">Lihat Semua →</a>
           </div>
           <div className="overflow-x-auto">
@@ -150,7 +150,7 @@ export default function AdminDashboardPage() {
         {/* Quick actions */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100">
-            <h2 className="font-black text-green-900 text-sm">⚡ Aksi Cepat</h2>
+            <h2 className="font-black text-green-900 text-sm">Aksi Cepat</h2>
           </div>
           <div className="p-4 flex flex-col gap-3">
             {quickActions.map(a => (

@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const navItems = [
-  { href: '/admin',                label: 'Dashboard',        icon: '📊' },
-  { href: '/admin/users',          label: 'Pengguna',         icon: '👥' },
-  { href: '/admin/suppliers',      label: 'Supplier',         icon: '🌾' },
-  { href: '/admin/seed-requests',  label: 'Permintaan Benih', icon: '📝' },
-  { href: '/admin/products',       label: 'Produk',           icon: '🛍️' },
-  { href: '/admin/orders',         label: 'Pesanan',          icon: '📦' },
-  { href: '/admin/campaigns',      label: 'Campaign',         icon: '💚' },
+  { href: '/admin',                label: 'Dashboard' },
+  { href: '/admin/users',          label: 'Pengguna' },
+  { href: '/admin/suppliers',      label: 'Supplier' },
+  { href: '/admin/seed-requests',  label: 'Permintaan Benih' },
+  { href: '/admin/products',       label: 'Produk' },
+  { href: '/admin/orders',         label: 'Pesanan' },
+  { href: '/admin/campaigns',      label: 'Campaign' },
 ];
 
 export default function AdminSidebar() {
@@ -38,15 +38,14 @@ export default function AdminSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center gap-3 px-5 py-3 rounded-xl text-base transition-all ${
                 active
-                  ? 'bg-white/20 text-white font-bold'
-                  : 'text-white/75 hover:bg-white/10 hover:text-white'
+                  ? 'bg-white/20 text-white font-black'
+                  : 'text-white/70 hover:bg-white/10 hover:text-white font-bold'
               }`}
             >
-              <span className="text-base w-6 text-center">{item.icon}</span>
               <span className="flex-1">{item.label}</span>
-              {active && <span className="w-1.5 h-1.5 rounded-full bg-yellow-300" />}
+              {active && <span className="w-2 h-2 rounded-full bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.6)]" />}
             </Link>
           );
         })}
