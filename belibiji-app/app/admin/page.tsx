@@ -79,10 +79,10 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
+      <div className="flex items-center justify-center py-24">
         <div className="text-center">
-          <div className="w-10 h-10 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-green-700 text-sm font-semibold">Memuat data...</p>
+          <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-green-700 text-sm font-black uppercase tracking-widest">Memuat Dashboard...</p>
         </div>
       </div>
     );
@@ -97,48 +97,50 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-400 mb-6">Selamat datang di panel admin BeliBiji. Berikut ringkasan data terkini.</p>
+      <p className="text-sm text-gray-400 mb-8 font-medium">Selamat datang di panel admin BeliBiji. Berikut ringkasan data terkini.</p>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         <StatCard icon="👥" label="Total Pengguna" value={stats?.totalUsers ?? '—'} color="blue" />
         <StatCard icon="🌾" label="Total Produk" value={stats?.totalProducts ?? '—'} color="green" />
         <StatCard icon="📦" label="Total Pesanan" value={stats?.totalOrders ?? '—'} color="yellow" />
         <StatCard icon="⏳" label="Supplier Pending" value={stats?.pendingSuppliers ?? '—'} color="red" sub="Menunggu verifikasi" />
         <StatCard icon="💚" label="Total Donasi" value={stats?.totalDonations ?? '—'} color="green" />
-        <StatCard icon="💰" label="Dana Terkumpul" value={stats ? fmt(stats.totalDonationAmount) : '—'} color="yellow" />
+        <StatCard icon="💰" label="Donasi Terkumpul" value={stats ? fmt(stats.totalDonationAmount) : '—'} color="yellow" />
         <StatCard icon="📣" label="Campaign" value={stats?.totalCampaigns ?? '—'} color="blue" />
       </div>
 
       {/* Bottom grid */}
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid lg:grid-cols-5 gap-6">
         {/* Recent orders */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-            <h2 className="font-black text-green-900 text-sm">Pesanan Terbaru</h2>
-            <a href="/admin/orders" className="text-xs text-green-600 font-bold hover:underline">Lihat Semua →</a>
+        <div className="lg:col-span-3 bg-white text-slate-900 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <h2 className="font-black text-green-900 text-lg">Pesanan Terbaru</h2>
+            <a href="/admin/orders" className="text-xs text-green-600 font-black hover:underline bg-green-50 px-3 py-1.5 rounded-lg">Lihat Semua →</a>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 text-left">
-                  <th className="px-4 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Pelanggan</th>
-                  <th className="px-4 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Total</th>
-                  <th className="px-4 py-3 text-[11px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">Pelanggan</th>
+                  <th className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">Total</th>
+                  <th className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {recentOrders.length === 0 ? (
-                  <tr><td colSpan={3} className="text-center py-8 text-gray-400 text-xs">Belum ada pesanan</td></tr>
+                  <tr><td colSpan={3} className="text-center py-16 text-gray-400">
+                    <p className="text-lg font-bold">Belum ada pesanan</p>
+                  </td></tr>
                 ) : (
                   recentOrders.map(o => (
-                    <tr key={o.orderId} className="border-t border-gray-50 hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <div className="font-bold text-xs">{o.customer?.name ?? '—'}</div>
-                        <div className="text-[11px] text-gray-400 font-mono">{o.customer?.email}</div>
+                    <tr key={o.orderId} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-4">
+                        <div className="font-black text-sm text-slate-900">{o.customer?.name ?? '—'}</div>
+                        <div className="text-xs text-slate-400 font-mono mt-0.5">{o.customer?.email}</div>
                       </td>
-                      <td className="px-4 py-3 font-bold text-green-700 text-xs">{fmt(Number(o.totalPrice))}</td>
-                      <td className="px-4 py-3"><StatusBadge status={o.orderStatus} /></td>
+                      <td className="px-6 py-4 font-black text-green-700 text-sm">{fmt(Number(o.totalPrice))}</td>
+                      <td className="px-6 py-4"><StatusBadge status={o.orderStatus} /></td>
                     </tr>
                   ))
                 )}
@@ -148,23 +150,23 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Quick actions */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
-            <h2 className="font-black text-green-900 text-sm">Aksi Cepat</h2>
+        <div className="lg:col-span-2 bg-white text-slate-900 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100">
+            <h2 className="font-black text-green-900 text-lg">Aksi Cepat</h2>
           </div>
-          <div className="p-4 flex flex-col gap-3">
+          <div className="p-5 flex flex-col gap-4">
             {quickActions.map(a => (
               <a
                 key={a.href}
                 href={a.href}
-                className={`flex items-center gap-3 p-3.5 rounded-xl ${a.bg} hover:translate-x-1 transition-transform group`}
+                className={`flex items-center gap-4 p-4 rounded-2xl ${a.bg} hover:shadow-lg hover:shadow-slate-100 hover:translate-x-1 transition-all group`}
               >
-                <span className="text-2xl">{a.icon}</span>
+                <span className="text-3xl filter drop-shadow-sm">{a.icon}</span>
                 <div className="flex-1 min-w-0">
-                  <div className={`font-bold text-sm ${a.text}`}>{a.label}</div>
-                  <div className="text-xs text-gray-400">{a.desc}</div>
+                  <div className={`font-black text-sm ${a.text}`}>{a.label}</div>
+                  <div className="text-xs text-slate-400 font-medium mt-0.5">{a.desc}</div>
                 </div>
-                <span className={`${a.text} font-bold text-sm group-hover:translate-x-1 transition-transform`}>→</span>
+                <span className={`${a.text} font-black text-sm group-hover:translate-x-1 transition-transform`}>→</span>
               </a>
             ))}
           </div>

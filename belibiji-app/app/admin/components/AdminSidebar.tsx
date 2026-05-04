@@ -7,7 +7,7 @@ const navItems = [
   { href: '/admin',                label: 'Dashboard' },
   { href: '/admin/users',          label: 'Pengguna' },
   { href: '/admin/suppliers',      label: 'Supplier' },
-  { href: '/admin/seed-requests',  label: 'Permintaan Benih' },
+  { href: '/admin/seed-varieties', label: 'Varietas Benih' },
   { href: '/admin/products',       label: 'Produk' },
   { href: '/admin/orders',         label: 'Pesanan' },
   { href: '/admin/campaigns',      label: 'Campaign' },

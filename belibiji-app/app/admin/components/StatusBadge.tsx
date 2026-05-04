@@ -23,6 +23,12 @@ const variantMap: Record<string, string> = {
   herb:       'bg-teal-100 text-teal-700',
   flower:     'bg-pink-100 text-pink-700',
   other:      'bg-gray-100 text-gray-600',
+  // Product Status
+  requested:     'bg-blue-100 text-blue-700',
+  communicating: 'bg-amber-100 text-amber-700',
+  ready:         'bg-emerald-100 text-emerald-700',
+  out_of_stock:  'bg-orange-100 text-orange-700',
+  closed:        'bg-slate-100 text-slate-500',
   // Roles
   ADMIN:      'bg-purple-100 text-purple-700',
   CUSTOMER:   'bg-blue-100 text-blue-700',
@@ -36,7 +42,7 @@ interface Props {
 export default function StatusBadge({ status }: Props) {
   const cls = variantMap[status] ?? 'bg-gray-100 text-gray-600';
   return (
-    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize ${cls}`}>
+    <span className={`inline-block px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${cls}`}>
       {status}
     </span>
   );

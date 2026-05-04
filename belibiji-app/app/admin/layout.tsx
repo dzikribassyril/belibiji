@@ -9,7 +9,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin': 'Dashboard',
   '/admin/users': 'Manajemen Pengguna',
   '/admin/suppliers': 'Manajemen Supplier',
-  '/admin/seed-requests': 'Permintaan Benih',
+  '/admin/seed-varieties': 'Daftar Varietas Benih',
   '/admin/products': 'Manajemen Produk',
   '/admin/orders': 'Manajemen Pesanan',
   '/admin/campaigns': 'Manajemen Campaign',
