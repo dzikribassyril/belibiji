@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const created = {
   customerUserId: null,
   adminUserId: null,
+  supplierUserId: null,
   varietyId: null,
   warehouseId: null,
   supplierId: null,
@@ -55,9 +56,19 @@ describe('Product API', () => {
       },
     });
 
+    const supplierUser = await prisma.user.create({
+      data: {
+        name: `Supplier ${testTag}`,
+        email: `supplier-${testTag}@example.com`,
+        password: 'hashed-password',
+        role: 'PETANI',
+      },
+    });
+
     // Create test supplier
     const supplier = await prisma.supplier.create({
       data: {
+        userId: supplierUser.userId,
         farmName: `Farm ${testTag}`,
         farmLocation: 'Bandung',
         verificationStatus: 'verified',
@@ -82,6 +93,7 @@ describe('Product API', () => {
 
     created.customerUserId = customer.userId;
     created.adminUserId = admin.userId;
+    created.supplierUserId = supplierUser.userId;
     created.supplierId = supplier.supplierId;
     created.varietyId = variety.varietyId;
     created.warehouseId = warehouse.warehouseId;
@@ -118,6 +130,10 @@ describe('Product API', () => {
 
     if (created.adminUserId) {
       await prisma.user.deleteMany({ where: { userId: created.adminUserId } });
+    }
+
+    if (created.supplierUserId) {
+      await prisma.user.deleteMany({ where: { userId: created.supplierUserId } });
     }
 
     debugStep('CLEANUP', '✅', 'Cleanup completed');
@@ -184,6 +200,7 @@ describe('Product API', () => {
       expect(res.body).toHaveProperty('message', 'product created successfully');
       expect(res.body.data).toHaveProperty('productId');
       expect(res.body.data.productName).toBe(`Tomat Segar ${testTag}`);
+      expect(res.body.data.status).toBe('requested');
       expect(parseFloat(res.body.data.price)).toBe(15000);
 
       created.productId = res.body.data.productId;
@@ -312,6 +329,7 @@ describe('Product API', () => {
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           productName: `Tomat Premium ${testTag}`,
+          status: 'ready',
           price: 20000,
           quantity: 100,
           description: 'Updated description',
@@ -320,6 +338,7 @@ describe('Product API', () => {
 
       expect(res.body.message).toBe('product updated successfully');
       expect(res.body.data.productName).toBe(`Tomat Premium ${testTag}`);
+      expect(res.body.data.status).toBe('ready');
       expect(parseFloat(res.body.data.price)).toBe(20000);
       expect(parseInt(res.body.data.quantity)).toBe(100);
       debugStep('UPDATE', '✅', 'Product updated successfully');

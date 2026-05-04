@@ -196,6 +196,11 @@ const openapiOptions = {
               type: 'string',
               enum: ['vegetable', 'fruit', 'grain', 'herb', 'flower', 'other'],
             },
+            status: {
+              type: 'string',
+              enum: ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'],
+              example: 'requested',
+            },
             price: { type: 'number', example: 15000 },
             quantity: { type: 'integer', example: 10 },
             imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
@@ -375,6 +380,11 @@ const openapiOptions = {
               type: 'string',
               enum: ['vegetable', 'fruit', 'grain', 'herb', 'flower', 'other'],
             },
+            status: {
+              type: 'string',
+              enum: ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'],
+              example: 'requested',
+            },
             price: { type: 'number', example: 15000 },
             quantity: { type: 'integer', example: 10 },
             imageUrl: { type: 'string', nullable: true, example: 'https://cdn.example.com/tomat.jpg' },
@@ -408,6 +418,10 @@ const openapiOptions = {
             category: {
               type: 'string',
               enum: ['vegetable', 'fruit', 'grain', 'herb', 'flower', 'other'],
+            },
+            status: {
+              type: 'string',
+              enum: ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'],
             },
             price: { type: 'number' },
             quantity: { type: 'integer' },

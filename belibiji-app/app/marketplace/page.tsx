@@ -98,7 +98,7 @@ export default function Marketplace() {
 
   // FIX 3: Define the missing handleSellProduct function
   const handleSellProduct = () => {
-    router.push('/marketplace/sell');
+    router.push('/supplier/supplier-data');
   };
 
   // FIX 4: Wire up search — redirect on Enter
@@ -130,7 +130,7 @@ export default function Marketplace() {
         className="relative h-96 bg-cover bg-center flex flex-col justify-center px-5 text-white"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/seeds.jpg')",
+            "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/marketplace.png')",
         }}
       >
         <h1 className="text-6xl mb-5 max-w-6xl font-black">

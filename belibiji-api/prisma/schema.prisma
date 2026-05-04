@@ -29,6 +29,15 @@ enum ProductCategory {
   flower
   other
 }
+
+enum ProductStatus {
+  requested
+  communicating
+  ready
+  out_of_stock
+  closed
+}
+
 enum OrderStatus {
   pending
   confirmed
@@ -114,6 +123,7 @@ model Product {
   warehouseId String          @map("warehouse_id")
   productName String          @map("product_name")
   category    ProductCategory
+  status      ProductStatus   @default(requested)
   price       Decimal         @db.Decimal(10, 2)
   quantity    Int
   imageUrl    String?         @map("image_url")
