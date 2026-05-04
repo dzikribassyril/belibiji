@@ -343,6 +343,18 @@ export const reviewSupplier = async (req, res, next) => {
 			data: { verificationStatus },
 		});
 
+		if (verificationStatus === 'verified') {
+			await prisma.user.update({
+				where: { userId: supplier.userId },
+				data: { role: 'PETANI' }
+			});
+		} else if (verificationStatus === 'rejected') {
+			await prisma.user.update({
+				where: { userId: supplier.userId },
+				data: { role: 'CUSTOMER' }
+			});
+		}
+
 		return res.status(200).json({
 			message: 'supplier verification updated',
 			data: updatedSupplier,

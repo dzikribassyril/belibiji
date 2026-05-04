@@ -1,20 +1,43 @@
 "use client";
-import React, { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getToken } from "@/lib/api/auth";
 
 export default function SupplierDataPage() {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      router.push("/auth/login");
-    }
+    const checkAuthAndStatus = async () => {
+      const token = getToken();
+      if (!token) {
+        router.push("/auth/login");
+        return;
+      }
+      try {
+        const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+        const suppRes = await fetch(`${apiUrl}/api/v1/supply/suppliers/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store'
+        });
+        if (suppRes.ok) {
+          // If already a supplier, hard redirect to marketplace to update cache
+          window.location.href = "/marketplace";
+        } else {
+          setIsChecking(false);
+        }
+      } catch (e) {
+        console.error(e);
+        setIsChecking(false);
+      }
+    };
+    checkAuthAndStatus();
   }, [router]);
 
- const handleNext = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setLoading(true);
     const formData = new FormData(e.currentTarget);
     
     const dataKebun = {
@@ -22,12 +45,36 @@ export default function SupplierDataPage() {
       farmLocation: formData.get("farmLocation"),
     };
 
-    if (typeof window !== 'undefined') {
-      localStorage.setItem("temp_supplier", JSON.stringify(dataKebun));
+    try {
+      const token = getToken();
+      const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+      const res = await fetch(`${apiUrl}/api/v1/supply/suppliers/apply`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}` 
+        },
+        body: JSON.stringify(dataKebun),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Gagal mendaftarkan data kebun.");
+      }
+
+      alert("Pendaftaran berhasil! Harap tunggu verifikasi dari admin.");
+      window.location.href = "/marketplace";
+    } catch (err: any) {
+      console.error(err);
+      alert("Gagal: " + err.message);
+    } finally {
+      setLoading(false);
     }
-    
-    router.push("/supplier/supply-data");
   };
+
+  if (isChecking) {
+    return <div className="min-h-screen bg-white flex justify-center items-center text-gray-500 font-bold">Memeriksa status pendaftaran...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center py-12 px-4">
@@ -38,7 +85,7 @@ export default function SupplierDataPage() {
           <div className="h-full bg-gradient-to-r from-yellow-400 to-green-500 transition-all duration-500"></div>
         </div>
 
-        <form onSubmit={handleNext} className="p-10 md:p-14">
+        <form onSubmit={handleSubmit} className="p-10 md:p-14">
           <h1 className="text-4xl font-extrabold mb-8 text-gray-800 tracking-tight">
             Data Kebun
           </h1>
@@ -94,9 +141,10 @@ export default function SupplierDataPage() {
             </button>
             <button 
               type="submit" 
-              className="w-full md:w-auto bg-gradient-to-r from-yellow-400 to-green-500 text-white px-16 py-4 rounded-xl font-black text-xl shadow-[0_10px_20px_rgba(34,197,94,0.3)] hover:brightness-110 active:scale-95 transition-all"
+              disabled={loading}
+              className="w-full md:w-auto bg-gradient-to-r from-yellow-400 to-green-500 text-white px-16 py-4 rounded-xl font-black text-xl shadow-[0_10px_20px_rgba(34,197,94,0.3)] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Selanjutnya
+              {loading ? "Mengirim..." : "Kirim Pendaftaran"}
             </button>
           </div>
         </form>

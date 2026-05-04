@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react';
 import Header from '@/app/components/Header';
-import { getToken, getUser } from '@/lib/api/auth';
+import { getToken, getUser, clearSession } from '@/lib/api/auth';
 import ConfirmDialog from '@/app/components/ConfirmDialog';
 
 
@@ -35,6 +35,7 @@ interface UserProfile {
   city: string;
   province: string;
   role: string;
+  imageUrl?: string;
 }
 
 interface FormState {
@@ -63,6 +64,9 @@ export default function EditUserProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // ── Fetch profile on mount ──────────────────────────────
   useEffect(() => {
@@ -82,12 +86,12 @@ export default function EditUserProfilePage() {
 
     // Seed the form with the best data we have right now so inputs are
     // never blank while loading.
-    const seedName  = storedUser?.name  ?? (decoded.name  as string | undefined) ?? '';
+    const seedName = storedUser?.name ?? (decoded.name as string | undefined) ?? '';
     const seedEmail = storedUser?.email ?? (decoded.email as string | undefined) ?? '';
 
     setForm((prev) => ({
       ...prev,
-      name:  seedName,
+      name: seedName,
       email: seedEmail,
     }));
 
@@ -102,26 +106,26 @@ export default function EditUserProfilePage() {
       .then((data) => {
         setProfile(data);
         setForm({
-          name:     data.name    ?? '',
-          email:    data.email   ?? '',
+          name: data.name ?? '',
+          email: data.email ?? '',
           password: '',
           confirmPassword: '',
-          phone:    data.phone   ?? '',
-          address:  data.address ?? '',
+          phone: data.phone ?? '',
+          address: data.address ?? '',
         });
       })
       .catch((err) => {
         // If the API call fails, fall back to the data we decoded/stored
         // so the page still renders something meaningful.
         setProfile({
-          userId:   (decoded.userId as string | undefined) ?? storedUser?.id ?? '',
-          name:     seedName,
-          email:    seedEmail,
-          phone:    '',
-          address:  '',
-          city:     '',
+          userId: (decoded.userId as string | undefined) ?? storedUser?.id ?? '',
+          name: seedName,
+          email: seedEmail,
+          phone: '',
+          address: '',
+          city: '',
           province: '',
-          role:     (decoded.role as string | undefined) ?? 'CUSTOMER',
+          role: (decoded.role as string | undefined) ?? 'CUSTOMER',
         });
         setError(err.message);
       })
@@ -142,23 +146,22 @@ export default function EditUserProfilePage() {
     const token = getToken();
     if (!token) { router.replace('/auth/login'); return; }
 
-    // Only include password if user typed one
-    const body: Record<string, string> = {
-      name:    form.name.trim(),
-      email:   form.email.trim(),
-      phone:   form.phone.trim(),
-      address: form.address.trim(),
-    };
-    if (form.password.trim()) body.password = form.password.trim();
+    // Use FormData for file upload
+    const formData = new FormData();
+    if (form.name.trim()) formData.append('name', form.name.trim());
+    if (form.email.trim()) formData.append('email', form.email.trim());
+    if (form.phone.trim()) formData.append('phone', form.phone.trim());
+    if (form.address.trim()) formData.append('address', form.address.trim());
+    if (form.password.trim()) formData.append('password', form.password.trim());
+    if (imageFile) formData.append('imageFile', imageFile);
 
     try {
       const res = await fetch(`${API_BASE}/api/v1/user`, {
         method: 'PATCH',
         headers: {
-          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(body),
+        body: formData,
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.message ?? 'Gagal menyimpan perubahan.');
@@ -168,17 +171,36 @@ export default function EditUserProfilePage() {
       if (stored) {
         localStorage.setItem(
           'belibiji_user',
-          JSON.stringify({ ...stored, name: json.data.name, email: json.data.email }),
+          JSON.stringify({ ...stored, name: json.data.name, email: json.data.email, imageUrl: json.data.imageUrl }),
         );
       }
 
       setProfile(json.data);
-      setForm((prev) => ({ ...prev, password: '', confirmPassword: ''  }));
+      setForm((prev) => ({ ...prev, password: '', confirmPassword: '' }));
       setSuccess('Profil berhasil diperbarui!');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    setDeleting(true);
+    const token = getToken();
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/user`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Gagal menghapus akun.');
+
+      clearSession();
+      window.location.href = '/';
+    } catch (err: any) {
+      setError(err.message);
+      setDeleting(false);
+      setShowDeleteConfirm(false);
     }
   }
 
@@ -206,14 +228,13 @@ export default function EditUserProfilePage() {
             {/* Avatar */}
             <div className="flex-shrink-0 flex flex-col items-center gap-2">
               <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 shadow">
-                <Image
-                  src="/asset/belibiji-logo.png"
-                  alt="Profile picture placeholder"
-                  width={112}
-                  height={112}
-                  className="object-cover w-full h-full"
-                  priority
-                />
+                {profile?.imageUrl ? (
+                  <img src={profile.imageUrl} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-green-400 text-white font-bold flex items-center justify-center text-4xl">
+                    {profile?.name ? profile.name.charAt(0).toUpperCase() : profile?.email?.charAt(0).toUpperCase()}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -242,7 +263,26 @@ export default function EditUserProfilePage() {
           )}
 
           {/* ── Edit form ── */}
-          <form  noValidate className="space-y-5">
+          <form noValidate className="space-y-5">
+
+            {/* Foto Profil */}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="imageFile" className="font-bold text-gray-800">
+                Ubah Foto Profil
+              </label>
+              <input
+                id="imageFile"
+                name="imageFile"
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    setImageFile(e.target.files[0]);
+                  }
+                }}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100"
+              />
+            </div>
 
             {/* Username / Name */}
             <div className="flex flex-col gap-1.5">
@@ -256,7 +296,7 @@ export default function EditUserProfilePage() {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Nama pengguna"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
@@ -272,7 +312,7 @@ export default function EditUserProfilePage() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="email@contoh.com"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
@@ -288,13 +328,13 @@ export default function EditUserProfilePage() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Kosongkan jika tidak ingin mengubah"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="confirmPassword" className="font-bold text-gray-800">
                 Konfirmasi Password
-               </label>
+              </label>
               <input
                 id="confirmPassword"
                 name="confirmPassword"
@@ -302,9 +342,9 @@ export default function EditUserProfilePage() {
                 value={form.confirmPassword}
                 onChange={handleChange}
                 placeholder="Ulangi password baru"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-  />
-</div>
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+              />
+            </div>
             {/* Nomor Telpon */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="phone" className="font-bold text-gray-800">
@@ -317,7 +357,7 @@ export default function EditUserProfilePage() {
                 value={form.phone}
                 onChange={handleChange}
                 placeholder="081234567890"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
@@ -333,50 +373,72 @@ export default function EditUserProfilePage() {
                 value={form.address}
                 onChange={handleChange}
                 placeholder="Jl. Merdeka No. 10"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
             {/* Submit */}
             <div className="pt-2 flex gap-3">
-  <button
-    type="button"
-    onClick={() => router.push('/profile/user-profile')}
-    className="w-full sm:w-auto border-2 border-yellow-400 text-yellow-600 px-8 py-2.5 rounded-full font-bold hover:bg-yellow-50 transition"
-  >
-    Kembali
-  </button>
-  <button
-    type="button"
-    onClick={() => {
-      if (form.password && form.password !== form.confirmPassword) {
-        setError('Password dan konfirmasi password tidak sama.');
-        return;
-      }
-      setError(null);
-      setShowConfirm(true);
-    }}
-    disabled={saving}
-    className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
-  >
-    {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
-  </button>
-</div>
+              <button
+                type="button"
+                onClick={() => router.push('/profile/user-profile')}
+                className="w-full sm:w-auto border-2 border-yellow-400 text-yellow-600 px-8 py-2.5 rounded-full font-bold hover:bg-yellow-50 transition"
+              >
+                Kembali
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (form.password && form.password !== form.confirmPassword) {
+                    setError('Password dan konfirmasi password tidak sama.');
+                    return;
+                  }
+                  setError(null);
+                  setShowConfirm(true);
+                }}
+                disabled={saving}
+                className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
+              </button>
+            </div>
+
+            {/* Delete Account */}
+            <div className="pt-8 border-t border-gray-100 mt-8">
+              <h3 className="text-red-600 font-bold mb-2">HAPUS AKUN</h3>
+              <p className="text-sm text-gray-500 mb-4">Menghapus akun akan menghilangkan semua data profil dan histori transaksimu secara permanen.</p>
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={deleting}
+                className="w-full sm:w-auto border-2 border-red-500 text-red-600 px-6 py-2 rounded-full font-bold hover:bg-red-50 transition text-sm disabled:opacity-50"
+              >
+                {deleting ? 'Menghapus...' : 'Hapus Akun Saya'}
+              </button>
+            </div>
 
           </form>
         </div>
       </main>
 
       {showConfirm && (
-    <ConfirmDialog
-      message="Apakah kamu yakin ingin menyimpan perubahan?"
-     onConfirm={() => {
-       setShowConfirm(false);
-       handleSubmit();
-     }}
-      onCancel={() => setShowConfirm(false)}
-    />
-  )}
+        <ConfirmDialog
+          message="Apakah kamu yakin ingin menyimpan perubahan?"
+          onConfirm={() => {
+            setShowConfirm(false);
+            handleSubmit();
+          }}
+          onCancel={() => setShowConfirm(false)}
+        />
+      )}
+
+      {showDeleteConfirm && (
+        <ConfirmDialog
+          message="PERINGATAN: Apakah kamu yakin ingin MENGHAPUS AKUN ini secara permanen? Tindakan ini tidak dapat dibatalkan!"
+          onConfirm={handleDeleteAccount}
+          onCancel={() => setShowDeleteConfirm(false)}
+        />
+      )}
     </div>
   );
 }

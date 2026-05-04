@@ -11,6 +11,7 @@ interface AuthUser {
   id: string;
   email: string;
   name?: string;
+  imageUrl?: string;
 }
 
 export default function Header() {
@@ -110,11 +111,15 @@ export default function Header() {
               className="flex items-center gap-3 rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm hover:shadow-md transition"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
-              <div className="w-9 h-9 rounded-full bg-green-400 text-white font-bold flex items-center justify-center text-sm">
-                {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+              <div className="w-9 h-9 rounded-full bg-green-400 text-white font-bold flex items-center justify-center text-sm overflow-hidden border border-gray-100">
+                {user.imageUrl ? (
+                  <img src={user.imageUrl} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()
+                )}
               </div>
               <span className="hidden sm:block text-sm font-semibold text-gray-800">
-                {user.name ?? user.email}
+                {user.name || user.email}
               </span>
             </button>
 
@@ -130,11 +135,15 @@ export default function Header() {
                     ✕
                   </button>
                   <div className="flex items-center gap-4 mt-2">
-                    <div className="w-12 h-12 bg-green-400 rounded-full flex justify-center items-center text-xl text-white font-bold">
-                      {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
+                    <div className="w-12 h-12 bg-green-400 rounded-full flex justify-center items-center text-xl text-white font-bold overflow-hidden border-2 border-white shadow-sm">
+                      {user.imageUrl ? (
+                        <img src={user.imageUrl} alt="Profile" className="w-full h-full object-cover" />
+                      ) : (
+                        user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()
+                      )}
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900 truncate w-40">{user.name ?? user.email}</h3>
+                      <h3 className="font-bold text-gray-900 truncate w-40">{user.name || user.email}</h3>
                       <p className="text-xs text-gray-500">Akun Terverifikasi</p>
                     </div>
                   </div>

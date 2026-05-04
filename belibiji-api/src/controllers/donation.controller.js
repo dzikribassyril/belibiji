@@ -313,6 +313,10 @@ export const getDonations = async (req, res, next) => {
                 ...(campaignId && { campaignId }),
                 ...(userId && { userId }),
             },
+            include: {
+                user: { select: { name: true, email: true } },
+                campaign: { select: { title: true } }
+            },
             orderBy: { createdAt: 'desc' }
         });
 

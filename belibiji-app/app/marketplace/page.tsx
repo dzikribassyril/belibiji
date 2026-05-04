@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import SeedCard from '@/app/components/SeedCard';
+import { getToken } from '@/lib/api/auth';
 
 interface Product {
   productId: string;
@@ -68,20 +69,51 @@ export default function Marketplace() {
   const [selectedSeed, setSelectedSeed] = useState<Product | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [supplierStatus, setSupplierStatus] = useState<'none' | 'pending' | 'verified' | 'rejected'>('none');
+  const [isLoadingStatus, setIsLoadingStatus] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchProductsAndStatus = async () => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+        const token = getToken();
+
+        // Fetch Supplier Status
+        if (token) {
+          try {
+            const suppRes = await fetch(`${apiUrl}/api/v1/supply/suppliers/me`, {
+              headers: { Authorization: `Bearer ${token}` },
+              cache: 'no-store'
+            });
+            if (suppRes.ok) {
+              const suppJson = await suppRes.json();
+              if (suppJson.data) {
+                setSupplierStatus(suppJson.data.verificationStatus);
+              }
+            } else if (suppRes.status === 404) {
+              setSupplierStatus('none');
+            }
+          } catch (e) {
+            console.error("Gagal mengambil status supplier:", e);
+          } finally {
+            setIsLoadingStatus(false);
+          }
+        } else {
+          setIsLoadingStatus(false);
+        }
+
+        // Fetch Products
         const endpoint = `${apiUrl}/api/v1/product`;        
         const response = await fetch(endpoint);
         const json = await response.json();
         
         if (json.data) {
-          setProducts(json.data);
+          const validProducts = json.data.filter((p: any) => p.status === 'ready' || p.status === 'out_of_stock');
+          setProducts(validProducts);
         } else if (Array.isArray(json)) {
-          setProducts(json);
+          const validProducts = json.filter((p: any) => p.status === 'ready' || p.status === 'out_of_stock');
+          setProducts(validProducts);
         } else {
           console.warn('⚠️ Unexpected response format:', json);
         }
@@ -92,14 +124,42 @@ export default function Marketplace() {
       }
     };
 
-    fetchProducts();
+    fetchProductsAndStatus();
     
   }, []);
 
-  // FIX 3: Define the missing handleSellProduct function
   const handleSellProduct = () => {
-    router.push('/supplier/supplier-data');
+    const token = getToken();
+    if (!token) {
+      router.push('/auth/login');
+      return;
+    }
+    
+    if (supplierStatus === 'none') {
+      router.push('/supplier/supplier-data');
+    } else if (supplierStatus === 'verified') {
+      router.push('/supplier/supply-data');
+    }
   };
+
+  const getButtonProps = () => {
+    if (isLoadingStatus) {
+      return { text: "Memeriksa Status ⏳", disabled: true, cls: "from-gray-300 to-gray-400 cursor-wait opacity-70" };
+    }
+    
+    switch (supplierStatus) {
+      case 'verified':
+        return { text: "Ajukan Produk Baru ＋", disabled: false, cls: "from-green-500 to-green-600 focus:ring-green-300" };
+      case 'pending':
+        return { text: "Pendaftaran Diproses ⏳", disabled: true, cls: "from-gray-400 to-gray-500 cursor-not-allowed opacity-80" };
+      case 'rejected':
+        return { text: "Pendaftaran Ditolak ❌", disabled: true, cls: "from-red-400 to-red-500 cursor-not-allowed opacity-80" };
+      case 'none':
+      default:
+        return { text: "Daftar Jadi Supplier", disabled: false, cls: "from-yellow-400 to-green-400 focus:ring-yellow-200" };
+    }
+  };
+  const btnProps = getButtonProps();
 
   // FIX 4: Wire up search — redirect on Enter
   const handleSearchRedirect = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -136,12 +196,12 @@ export default function Marketplace() {
         <h1 className="text-6xl mb-5 max-w-6xl font-black">
           Jual Beli Benih dan Hasil Panen
         </h1>
-        {/* FIX 3: handleSellProduct is now defined above */}
         <button
           onClick={handleSellProduct}
-          className="mt-10 w-fit px-8 py-3 bg-gradient-to-r from-yellow-400 to-green-400 text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-yellow-200 active:scale-95 cursor-pointer"
+          disabled={btnProps.disabled}
+          className={`mt-10 w-fit px-8 py-3 bg-gradient-to-r text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 active:scale-95 ${btnProps.disabled ? '!scale-100' : ''} ${btnProps.cls}`}
         >
-          Jual Produk
+          {btnProps.text}
         </button>
       </section>
 
