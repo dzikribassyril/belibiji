@@ -31,6 +31,7 @@ interface UserProfile {
   city: string;
   province: string;
   role: string;
+  imageUrl?: string;
 }
 
 export default function UserProfilePage() {
@@ -114,14 +115,13 @@ export default function UserProfilePage() {
             {/* Avatar */}
             <div className="flex-shrink-0 flex flex-col items-center gap-2">
               <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 shadow">
-                <Image
-                  src="/asset/belibiji-logo.png"
-                  alt="Profile picture placeholder"
-                  width={112}
-                  height={112}
-                  className="object-cover w-full h-full"
-                  priority
-                />
+                {profile?.imageUrl ? (
+                  <img src={profile.imageUrl} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-green-400 text-white font-bold flex items-center justify-center text-4xl">
+                    {profile?.name ? profile.name.charAt(0).toUpperCase() : profile?.email?.charAt(0).toUpperCase()}
+                  </div>
+                )}
               </div>
               <span
                 onClick={() => router.push('/profile/edit-user-profile')}

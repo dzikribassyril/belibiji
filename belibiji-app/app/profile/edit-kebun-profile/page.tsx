@@ -131,20 +131,9 @@ export default function EditKebunProfilePage() {
       <main className="max-w-3xl mx-auto px-4 py-10">
         <div className="bg-white rounded-2xl shadow-sm p-8">
 
-          {/* ── Top section: avatar + farm name/status ── */}
+          {/* ── Top section: farm name/status ── */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
-            <div className="flex-shrink-0 flex flex-col items-center gap-2">
-              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 shadow">
-                <Image
-                  src="/asset/belibiji-logo.png"
-                  alt="Farm profile picture placeholder"
-                  width={112}
-                  height={112}
-                  className="object-cover w-full h-full"
-                  priority
-                />
-              </div>
-            </div>
+
 
             <div className="flex flex-col justify-center">
               <h1 className="text-2xl font-extrabold text-gray-800">
@@ -185,7 +174,7 @@ export default function EditKebunProfilePage() {
                 value={form.farmName}
                 onChange={handleChange}
                 placeholder="Contoh: Kebun Berkah Jatinangor"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
@@ -200,7 +189,7 @@ export default function EditKebunProfilePage() {
                 value={form.farmLocation}
                 onChange={handleChange}
                 placeholder="Contoh: Sumedang, Jawa Barat"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
