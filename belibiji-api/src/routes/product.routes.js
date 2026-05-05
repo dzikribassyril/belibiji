@@ -34,6 +34,12 @@ const productRoute = Router();
  *         schema:
  *           type: string
  *         description: Search by product name
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [requested, communicating, ready, out_of_stock, closed]
+ *         description: Filter by product status
  *     responses:
  *       200:
  *         description: List of products

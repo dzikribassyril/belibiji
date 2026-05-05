@@ -1,6 +1,10 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
 
+const productStatuses = ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'];
+
+const isValidProductStatus = (status) => productStatuses.includes(status);
+
 const productInclude = {
 	supplier: {
 		select: {
@@ -59,12 +63,17 @@ const deleteImageFromSupabase = async (imageUrl) => {
 
 export const getProducts = async (req, res , next) => {
     try {
-        const { supplierId, varietyId, category, search } = req.query;
+        const { supplierId, varietyId, category, search, status } = req.query;
+
+		if (status && !isValidProductStatus(status)) {
+			return res.status(400).json({ message: 'invalid product status' });
+		}
 
 		const where = {
 			...(supplierId && { supplierId }),
 			...(varietyId && { varietyId }),
 			...(category && { category }),
+			...(status && { status }),
 			...(search && {
 				productName: { contains: search, mode: 'insensitive' },
 			}),
@@ -107,12 +116,15 @@ export const getProductById = async (req, res, next) => {
 
 export const createProduct = async (req, res, next)=>{
     try {
-        const { supplierId, varietyId, warehouseId, productName, category, price, quantity, description } = req.body;
+		const { supplierId, varietyId, warehouseId, productName, category, status, price, quantity, description } = req.body;
 		const imageFile = req.file;
         if (!supplierId || !varietyId || !warehouseId || !productName || !category || !price || quantity === undefined) {
 			return res.status(400).json({
 				message: 'supplierId, varietyId, warehouseId, productName, category, price, and quantity are required',
 			});
+		}
+		if (status !== undefined && !isValidProductStatus(status)) {
+			return res.status(400).json({ message: 'invalid product status' });
 		}
         if(price<=0){
             return res.status(400).json({message:'price cannot be 0 or less'})
@@ -156,6 +168,7 @@ export const createProduct = async (req, res, next)=>{
 				warehouseId,
 				productName,
 				category,
+				status: status ?? 'requested',
 				price: parseFloat(price),
 				quantity: parseInt(quantity),
 				imageUrl: uploadImageUrl,
@@ -175,7 +188,7 @@ export const createProduct = async (req, res, next)=>{
 export const updateProduct = async (req,res,next)=>{
     try {
         const { productId } = req.params;
-		const { productName, category, price, quantity, description } = req.body;
+		const { productName, category, status, price, quantity, description } = req.body;
 		const imageFile =req.file;
 		const existingProduct = await prisma.product.findUnique({ where: { productId } });
 
@@ -196,6 +209,10 @@ export const updateProduct = async (req,res,next)=>{
 			if (!Number.isInteger(parsedQuantity) || parsedQuantity < 0) {
 				return res.status(400).json({ message: 'quantity cannot be less than 0' });
 			}
+		}
+
+		if (status !== undefined && !isValidProductStatus(status)) {
+			return res.status(400).json({ message: 'invalid product status' });
 		}
 
 		let imageUrl = existingProduct.imageUrl; // Keep existing image by default
@@ -237,6 +254,7 @@ export const updateProduct = async (req,res,next)=>{
 			data: {
 				...(productName !== undefined && { productName }),
 				...(category !== undefined && { category }),
+				...(status !== undefined && { status }),
 				...(price !== undefined && { price: parsedPrice }),
 				...(quantity !== undefined && { quantity:parsedQuantity }),
 				...(imageUrl !== undefined && { imageUrl }),
