@@ -24,15 +24,29 @@ export default function Header() {
     setUser(getUser());
     
     // Get actual cart count from cookies
-    const cart = getCart();
-    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-    setCartCount(totalItems);
+    try {
+      const cart = getCart();
+      const totalItems = Array.isArray(cart) 
+        ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0)
+        : 0;
+      setCartCount(totalItems || 0);
+    } catch (error) {
+      console.error('Error loading cart count:', error);
+      setCartCount(0);
+    }
 
     // Listen for storage changes (updates from other tabs)
     const handleStorageChange = () => {
-      const updatedCart = getCart();
-      const updatedTotal = updatedCart.reduce((sum, item) => sum + item.qty, 0);
-      setCartCount(updatedTotal);
+      try {
+        const updatedCart = getCart();
+        const updatedTotal = Array.isArray(updatedCart)
+          ? updatedCart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0)
+          : 0;
+        setCartCount(updatedTotal || 0);
+      } catch (error) {
+        console.error('Error updating cart count:', error);
+        setCartCount(0);
+      }
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -157,7 +171,7 @@ export default function Header() {
                     <li className="py-3 px-2 font-semibold border-b border-gray-50 hover:bg-gray-50 rounded-lg transition flex justify-between items-center">
                       Keranjang 
                       <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-bold">
-                        {cartCount}
+                        {cartCount > 0 ? cartCount : '0'}
                       </span>
                     </li>
                   </Link>

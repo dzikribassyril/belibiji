@@ -85,73 +85,112 @@ export const getOrdersByCustomer = async (req, res, next) => {
 export const createOrder = async (req, res, next) => {
 	try {
 		const { items, shippingAddress, shippingCost } = req.body;
-		const userId = req.user.userId;
-		if (!userId || !items || !Array.isArray(items) || items.length === 0 || !shippingAddress || shippingCost === undefined) {
-			return res.status(400).json({
-				message: 'userId, items (non-empty array), shippingAddress, and shippingCost are required',
-			});
+		const userId = req.user?.userId;
+
+		// Validate required fields
+		if (!userId) {
+			return res.status(401).json({ message: 'unauthorized' });
 		}
+
+		if (!items || !Array.isArray(items) || items.length === 0) {
+			return res.status(400).json({ message: 'items must be a non-empty array' });
+		}
+
+		if (!shippingAddress) {
+			return res.status(400).json({ message: 'shippingAddress is required' });
+		}
+
+		// Validate quantities
+		if (!items.every(item => Number.isInteger(item.quantity) && item.quantity > 0)) {
+			return res.status(400).json({ message: 'all item quantities must be positive integers' });
+		}
+
+		// Validate shippingCost
+		const parsedShippingCost = Number(shippingCost);
+		if (!parsedShippingCost || parsedShippingCost <= 0) {
+			return res.status(400).json({ message: 'shippingCost must be a positive number' });
+		}
+
 		// Verify customer exists
-		const customer = await prisma.user.findUnique({ where: { userId: userId } });
+		const customer = await prisma.user.findUnique({ where: { userId } });
 		if (!customer) {
 			return res.status(404).json({ message: 'customer not found' });
 		}
 
+		// Use transaction to ensure atomicity
+		const result = await prisma.$transaction(async (tx) => {
+			let totalPrice = 0;
+			const orderItemsData = [];
 
-		let totalPrice = 0;
-		const orderItemsData = [];
+			// Verify products, check stock, and calculate total
+			for (const item of items) {
+				const product = await tx.product.findUnique({ where: { productId: item.productId } });
+				if (!product) {
+					throw new Error(`product ${item.productId} not found`);
+				}
 
-		// Verify products and calculate total
-		for (const item of items) {
-			const product = await prisma.product.findUnique({ where: { productId: item.productId } });
-			if (!product) {
-				return res.status(404).json({ message: `product ${item.productId} not found` });
+				if (product.quantity < item.quantity) {
+					throw new Error(`insufficient stock for product ${item.productId}`);
+				}
+
+				const itemPrice = parseFloat(product.price) * item.quantity;
+				totalPrice += itemPrice;
+
+				orderItemsData.push({
+					productId: item.productId,
+					quantity: item.quantity,
+					price: product.price,
+				});
 			}
 
-			if (product.quantity < item.quantity) {
-				return res.status(400).json({ message: `insufficient stock for product ${item.productId}` });
-			}
+			totalPrice += parsedShippingCost;
 
-			const itemPrice = parseFloat(product.price) * item.quantity;
-			totalPrice += itemPrice;
-
-			orderItemsData.push({
-				productId: item.productId,
-				quantity: item.quantity,
-				price: product.price,
-			});
-		}
-
-		totalPrice += parseFloat(shippingCost);
-
-		const order = await prisma.order.create({
-			data: {
-				customerId: userId,
-				totalPrice: parseFloat(totalPrice),
-				shippingAddress,
-				shippingCost: parseFloat(shippingCost),
-				orderStatus: 'pending',
-				orderItems: {
-					create: orderItemsData,
+			// Create order
+			const order = await tx.order.create({
+				data: {
+					customerId: userId,
+					totalPrice: parseFloat(totalPrice),
+					shippingAddress,
+					shippingCost: parsedShippingCost,
+					orderStatus: 'pending',
+					orderItems: {
+						create: orderItemsData,
+					},
 				},
-			},
-			include: orderInclude,
+				include: orderInclude,
+			});
+
+			// Create payment record
+			const payment = await tx.payment.create({
+				data: {
+					orderId: order.orderId,
+					paymentMethod: 'snap',
+					paymentStatus: 'pending',
+				},
+			});
+
+			// Update stock for all products
+			for (const item of items) {
+				await tx.product.update({
+					where: { productId: item.productId },
+					data: { quantity: { decrement: item.quantity } },
+				});
+			}
+
+			// Update payment with transaction reference
+			await tx.payment.update({
+				where: { paymentId: payment.paymentId },
+				data: { transactionReference: String(order.orderId) },
+			});
+
+			return { order, payment };
 		});
 
-		// Create payment record
-		const payment = await prisma.payment.create({
-			data: {
-				orderId: order.orderId,
-				paymentMethod: 'snap',
-				paymentStatus: 'pending',
-			},
-		});
-
-		// Generate Midtrans transaction
+		// Generate Midtrans transaction (outside transaction)
 		const midtransParameter = {
 			transaction_details: {
-				order_id: `ORDER-${order.orderId}`,  // ✅ Tambah prefix
-				gross_amount: Math.round(parseFloat(totalPrice)),
+				order_id: `ORDER-${result.order.orderId}`,
+				gross_amount: Math.round(result.order.totalPrice),
 			},
 			customer_details: {
 				first_name: customer.name || 'Customer',
@@ -159,32 +198,27 @@ export const createOrder = async (req, res, next) => {
 				phone: customer.phone || '',
 			},
 			item_details: [
-				...orderItemsData.map((item, index) => ({
+				...result.order.orderItems.map((item) => ({
 					id: item.productId,
 					price: Math.round(parseFloat(item.price)),
 					quantity: item.quantity,
-					name: `Product ${index + 1}`,
+					name: `Product ${item.productId}`,
 				})),
 				{
 					id: 'SHIPPING',
-					price: Math.round(parseFloat(shippingCost)),
+					price: Math.round(parsedShippingCost),
 					quantity: 1,
 					name: 'Shipping Cost',
-				}
-			],  // ✅ Tambah shipping sebagai item
+				},
+			],
 		};
 
 		const midtransTransaction = await snap.createTransaction(midtransParameter);
 
-		await prisma.payment.update({
-			where: { paymentId: payment.paymentId },
-			data: { transactionReference: String(order.orderId) },
-		});
-
 		return res.status(201).json({
 			message: 'order created successfully',
 			data: {
-				order,
+				order: result.order,
 				payment: {
 					token: midtransTransaction.token,
 					redirectUrl: midtransTransaction.redirect_url,

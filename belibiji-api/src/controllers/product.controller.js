@@ -34,6 +34,18 @@ const productInclude = {
 			rating: true,
 			comment: true,
 			createdAt: true,
+			user: {
+				select: {
+					userId: true,
+					name: true,
+				},
+			},
+			orderItem: {
+				select: {
+					orderItemId: true,
+					orderId: true,
+				},
+			},
 		},
 	},
 };

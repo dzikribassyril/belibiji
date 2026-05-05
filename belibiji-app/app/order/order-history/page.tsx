@@ -44,6 +44,7 @@ interface Order {
 }
 
 type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'expired';
+type OrderStage = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
 
 const STATUS_CONFIG: Record<OrderStatus, { color: string; label: string; icon: string }> = {
   pending: { color: 'bg-yellow-100 text-yellow-800', label: 'Menunggu Bayar', icon: '⏳' },
@@ -51,6 +52,15 @@ const STATUS_CONFIG: Record<OrderStatus, { color: string; label: string; icon: s
   failed: { color: 'bg-red-100 text-red-800', label: 'Gagal', icon: '✕' },
   cancelled: { color: 'bg-gray-100 text-gray-800', label: 'Dibatalkan', icon: '✕' },
   expired: { color: 'bg-orange-100 text-orange-800', label: 'Expired', icon: '⏱' },
+};
+
+const ORDER_STAGE_CONFIG: Record<OrderStage, { color: string; label: string; icon: string }> = {
+  pending: { color: 'bg-yellow-100 text-yellow-800', label: 'Menunggu Konfirmasi', icon: '⏳' },
+  confirmed: { color: 'bg-blue-100 text-blue-800', label: 'Dikonfirmasi', icon: '✓' },
+  processing: { color: 'bg-purple-100 text-purple-800', label: 'Diproses', icon: '📦' },
+  shipped: { color: 'bg-indigo-100 text-indigo-800', label: 'Dalam Pengiriman', icon: '🚚' },
+  delivered: { color: 'bg-green-100 text-green-800', label: 'Terkirim', icon: '✓' },
+  cancelled: { color: 'bg-gray-100 text-gray-800', label: 'Dibatalkan', icon: '✕' },
 };
 
 export default function OrderHistory() {
@@ -306,9 +316,17 @@ export default function OrderHistory() {
                     {/* Status */}
                     <div>
                       <h3 className="font-bold text-gray-900 mb-1">Status</h3>
-                      <span className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${statusConfig.color}`}>
-                        {statusConfig.icon} {statusConfig.label}
-                      </span>
+                      <div className="flex flex-col gap-2">
+                        {order.payment?.paymentStatus === 'paid' ? (
+                          <span className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${ORDER_STAGE_CONFIG[(order.orderStatus || 'pending') as OrderStage].color}`}>
+                            {ORDER_STAGE_CONFIG[(order.orderStatus || 'pending') as OrderStage].icon} {ORDER_STAGE_CONFIG[(order.orderStatus || 'pending') as OrderStage].label}
+                          </span>
+                        ) : (
+                          <span className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${statusConfig.color}`}>
+                            {statusConfig.icon} {statusConfig.label}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
