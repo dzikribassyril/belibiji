@@ -66,7 +66,6 @@ const marketplaceSeeds = [
 
 export default function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [selectedSeed, setSelectedSeed] = useState<Product | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [supplierStatus, setSupplierStatus] = useState<'none' | 'pending' | 'verified' | 'rejected'>('none');
@@ -168,13 +167,6 @@ export default function Marketplace() {
     }
   };
 
-  const handleAddToCart = () => {
-    if (selectedSeed) {
-      alert(`${selectedSeed.productName} telah ditambahkan ke keranjang!`);
-      setSelectedSeed(null);
-    }
-  };
-
   // Merge static seeds + API products; show static when API not configured
   const displayProducts: Product[] =
     products.length > 0
@@ -241,83 +233,12 @@ export default function Marketplace() {
                     : product.price
                 }
                 category={product.category}
-                onClick={() => setSelectedSeed(product)}
+                onClick={() => router.push(`/marketplace/${product.productId}`)}
               />
             ))}
           </div>
         )}
       </main>
-
-      {/* FIX 5: Modal is now a sibling of <main>, not wrapping the grid */}
-      {selectedSeed && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-green-600">
-                  Detail Produk
-                </p>
-                <h3 className="mt-2 text-2xl font-bold text-gray-900">
-                  {selectedSeed.productName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="text-gray-500 transition hover:text-gray-900"
-                onClick={() => setSelectedSeed(null)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl overflow-hidden bg-gray-100">
-                <img
-                  src={selectedSeed.imageUrl || '/asset/placeholder.jpg'}
-                  alt={selectedSeed.productName}
-                  className="h-44 w-full object-cover"
-                />
-              </div>
-              <div className="space-y-3">
-                <p className="text-sm text-gray-500">
-                  {selectedSeed.variety?.name || selectedSeed.category}
-                </p>
-                <div className="rounded-3xl bg-green-50 p-4">
-                  <p className="text-sm text-gray-500">Kategori</p>
-                  <p className="font-semibold text-gray-900">
-                    {selectedSeed.category}
-                  </p>
-                </div>
-                <div className="rounded-3xl bg-green-50 p-4">
-                  <p className="text-sm text-gray-500">Harga</p>
-                  <p className="font-semibold text-gray-900">
-                    {typeof selectedSeed.price === 'number'
-                      ? `Rp ${selectedSeed.price.toLocaleString('id-ID')}`
-                      : selectedSeed.price}
-                  </p>
-                </div>
-                <div className="rounded-3xl bg-green-50 p-4">
-                  <p className="text-sm text-gray-500">Kuantitas</p>
-                  <p className="font-semibold text-gray-900">
-                    {selectedSeed.quantity}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-3xl bg-gray-50 p-4">
-              <p className="text-sm text-gray-500">Deskripsi</p>
-              <p className="mt-2 text-gray-800">
-                {selectedSeed.description || 'Tidak ada deskripsi.'}
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t flex flex-col gap-3 flex-shrink-0">
-              <button onClick={handleAddToCart} className="w-full rounded-xl bg-yellow-400 py-3 text-sm font-bold text-white transition hover:bg-yellow-500 shadow-md">+ Tambah ke Keranjang</button>
-              <button onClick={() => router.push('/cart/checkout')} className="w-full rounded-xl bg-green-600 py-3 text-sm font-bold text-white transition hover:bg-green-700 shadow-md">Beli Sekarang</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <Footer />
     </div>

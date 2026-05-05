@@ -39,6 +39,8 @@ jobs:
       JWT_SECRET: testsecret
       JWT_EXPIRES_IN: 1d
       NODE_ENV: test
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
     steps:
       - name: Checkout code

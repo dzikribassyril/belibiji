@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createProduct, deleteProduct, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import upload from "../middleware/upload.middleware.js";
+import { createProductReview, deleteProductReview, getProductReviews, getReview, updateProductReview } from "../controllers/productReview.controller.js";
 
 const productRoute = Router();
 
@@ -144,5 +145,11 @@ productRoute.patch('/:productId',authenticate,authorizeAdmin,upload.single('imag
  */
 productRoute.delete('/:productId',authenticate,authorizeAdmin,deleteProduct);
 
+// Product Reviews
 
+productRoute.get('/review/:orderItemId',authenticate,getReview);
+
+productRoute.post('/review', authenticate,createProductReview);
+productRoute.patch('/:reviewId/review',authenticate, updateProductReview);
+productRoute.delete('/:reviewId/review',authenticate, deleteProductReview);
 export default productRoute;
