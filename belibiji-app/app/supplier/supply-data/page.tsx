@@ -1,56 +1,60 @@
 "use client";
-import React, { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getToken } from "@/lib/api/auth";
 
 export default function SupplyDataPage() {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [supplierId, setSupplierId] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      router.push("/auth/login");
-    }
+    const checkStatus = async () => {
+      const token = getToken();
+      if (!token) {
+        router.push("/auth/login");
+        return;
+      }
+      try {
+        const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+        const res = await fetch(`${apiUrl}/api/v1/supply/suppliers/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.data?.verificationStatus !== 'verified') {
+            alert("Akses Ditolak: Halaman ini khusus untuk Supplier yang sudah terverifikasi.");
+            window.location.href = "/marketplace";
+          } else {
+            setSupplierId(data.data.supplierId);
+            setIsChecking(false);
+          }
+        } else {
+          alert("Anda belum terdaftar sebagai supplier.");
+          window.location.href = "/marketplace";
+        }
+      } catch (e) {
+        console.error(e);
+        setIsChecking(false);
+      }
+    };
+    checkStatus();
   }, [router]);
-
-  const getCookie = (name: string) => {
-    if (typeof document === "undefined") return null;
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(";").shift();
-    return null;
-  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!supplierId) return;
+    setLoading(true);
+    
     const formData = new FormData(e.currentTarget);
-
     const token = getToken(); 
-    const savedSupplier = JSON.parse(localStorage.getItem("temp_supplier") || "{}");
-
-    if (!token) {
-      alert("Sesi habis atau belum login. Silakan login kembali.");
-      return router.push("/login");
-    }
+    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
     try {
-      // --- PROSES 1: Daftarkan Supplier (Data Kebun) ---
-      const resSupplier = await fetch('http://localhost:5000/api/v1/supply/suppliers/apply', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` // Kirim token =
-        },
-        body: JSON.stringify(savedSupplier), // Mengirim =
-      });
-
-      if (!resSupplier.ok) {
-        const errorData = await resSupplier.json();
-        throw new Error(errorData.message || "Gagal mendaftarkan data kebun.");
-      }
-
-      // --- PROSES 2: Daftarkan Seed Variety (Data Benih) ---
-      const resVariety = await fetch('http://localhost:5000/api/v1/supply/seed-varieties', {
+      // --- PROSES 1: Daftarkan Seed Variety (Data Benih) ---
+      const resVariety = await fetch(`${apiUrl}/api/v1/supply/seed-varieties`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -69,21 +73,61 @@ export default function SupplyDataPage() {
         const errorVar = await resVariety.json();
         throw new Error(errorVar.message || "Gagal mendaftarkan varietas benih.");
       }
+      
+      const varietyData = await resVariety.json();
+      const varietyId = varietyData.data.varietyId;
 
-      // --- FINISH: Jika kedua POST sukses ---
-      alert("Pengajuan Supplier dan Benih Berhasil!");
-      localStorage.removeItem("temp_supplier"); 
-      router.push('/marketplace');
+      // --- PROSES 2: Ambil satu Gudang Default ---
+      const resWh = await fetch(`${apiUrl}/api/v1/supply/warehouses`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!resWh.ok) throw new Error("Gagal mengambil data gudang");
+      const whData = await resWh.json();
+      if (!whData.data || whData.data.length === 0) throw new Error("Tidak ada gudang tersedia di sistem");
+      const warehouseId = whData.data[0].warehouseId;
+
+      // --- PROSES 3: Buat Product Request ---
+      const resProduct = await fetch(`${apiUrl}/api/v1/supply/suppliers/${supplierId}/products`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}` 
+        },
+        body: JSON.stringify({
+          varietyId,
+          warehouseId,
+          productName: formData.get("name"),
+          category: 'other', // dummy
+          price: 0, // dummy
+          quantity: 0, // dummy
+          description: formData.get("description")
+        }),
+      });
+
+      if (!resProduct.ok) {
+        const errorProd = await resProduct.json();
+        throw new Error(errorProd.message || "Gagal membuat pengajuan produk.");
+      }
+
+      // --- FINISH ---
+      alert("Pengajuan Produk Berhasil! Admin akan meninjau produk Anda.");
+      window.location.href = '/marketplace';
 
     } catch (err: any) {
       console.error("Integrasi Error:", err);
       alert("Gagal: " + err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
+  if (isChecking) {
+    return <div className="min-h-screen bg-gray-50 flex justify-center items-center text-gray-500 font-bold">Memeriksa status verifikasi...</div>;
+  }
+
   return (
     
-    <div className="min-h-screen bg-white flex flex-col items-center py-12 px-4">
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center py-12 px-4">
       
       <div className="w-full max-w-4xl bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden border border-gray-100">
         
@@ -140,9 +184,10 @@ export default function SupplyDataPage() {
             </button>
             <button 
               type="submit" 
-              className="w-full md:w-auto bg-gradient-to-r from-yellow-400 to-green-500 text-white px-16 py-4 rounded-xl font-black text-xl shadow-[0_10px_20px_rgba(34,197,94,0.3)] hover:brightness-110 active:scale-95 transition-all"
+              disabled={loading}
+              className="w-full md:w-auto bg-gradient-to-r from-yellow-400 to-green-500 text-white px-16 py-4 rounded-xl font-black text-xl shadow-[0_10px_20px_rgba(34,197,94,0.3)] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Kirim Pengajuan
+              {loading ? "Memproses..." : "Kirim Pengajuan"}
             </button>
           </div>
         </form>

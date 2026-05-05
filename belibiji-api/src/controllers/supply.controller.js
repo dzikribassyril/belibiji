@@ -91,35 +91,30 @@ export const getSuppliers = async (req, res, next) => {
 };
 
 export const getMySupplier = async (req, res, next) => {
-  try {
-    const userId = req.user?.userId;
- 
-    if (!userId) {
-      return res.status(401).json({ message: 'unauthorized' });
-    }
- 
-    const supplier = await prisma.supplier.findUnique({
-      where: { userId },
-    });
- 
-    if (!supplier) {
-      return res.status(404).json({ message: 'supplier not found' });
-    }
- 
-    return res.status(200).json({ data: supplier });
-  } catch (error) {
-    next(error);
-  }
+	try {
+		const userId = req.user?.userId;
+
+		if (!userId) {
+			return res.status(401).json({ message: 'unauthorized' });
+		}
+
+		const supplier = await prisma.supplier.findUnique({
+			where: { userId },
+		});
+
+		if (!supplier) {
+			return res.status(404).json({ message: 'supplier not found' });
+		}
+
+		return res.status(200).json({ data: supplier });
+	} catch (error) {
+		next(error);
+	}
 };
 
 export const getSeedVarieties = async (req, res, next) => {
 	try {
 		const varieties = await prisma.seedVariety.findMany({
-			select: {
-				varietyId: true,
-				name: true,
-				plantType: true,
-			},
 			orderBy: { name: 'asc' },
 		});
 
@@ -347,6 +342,18 @@ export const reviewSupplier = async (req, res, next) => {
 			where: { supplierId },
 			data: { verificationStatus },
 		});
+
+		if (verificationStatus === 'verified') {
+			await prisma.user.update({
+				where: { userId: supplier.userId },
+				data: { role: 'PETANI' }
+			});
+		} else if (verificationStatus === 'rejected') {
+			await prisma.user.update({
+				where: { userId: supplier.userId },
+				data: { role: 'CUSTOMER' }
+			});
+		}
 
 		return res.status(200).json({
 			message: 'supplier verification updated',

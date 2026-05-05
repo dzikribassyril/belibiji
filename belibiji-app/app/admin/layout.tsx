@@ -1,0 +1,45 @@
+'use client';
+
+import AdminSidebar from './components/AdminSidebar';
+import AdminHeader from './components/AdminHeader';
+import { useAdminAuth } from './hooks/useAdminAuth';
+import { usePathname } from 'next/navigation';
+
+const PAGE_TITLES: Record<string, string> = {
+  '/admin': 'Dashboard',
+  '/admin/users': 'Manajemen Pengguna',
+  '/admin/suppliers': 'Manajemen Supplier',
+  '/admin/seed-varieties': 'Daftar Varietas Benih',
+  '/admin/products': 'Manajemen Produk',
+  '/admin/orders': 'Manajemen Pesanan',
+  '/admin/campaigns': 'Manajemen Campaign',
+};
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { loading, isAdmin, user } = useAdminAuth();
+  const pathname = usePathname();
+  const title = PAGE_TITLES[pathname] ?? 'Admin Dashboard';
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-green-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-green-700 font-semibold text-sm">Memeriksa akses...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) return null;
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <AdminSidebar />
+      <div className="flex-1 flex flex-col ml-60">
+        <AdminHeader user={user} title={title} />
+        <main className="flex-1 p-7">{children}</main>
+      </div>
+    </div>
+  );
+}
