@@ -6,6 +6,18 @@ services:
     container_name: belibiji-api
     ports:
       - "5000:5000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=${DIRECT_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+      - MERCHANT_ID=${MERCHANT_ID}
+      - MIDTRANS_CLIENT_KEY=${MIDTRANS_CLIENT_KEY}
+      - MIDTRANS_SERVER_KEY=${MIDTRANS_SERVER_KEY}
+      - MIDTRANS_IS_PRODUCTION=${MIDTRANS_IS_PRODUCTION}
+      - BASE_URL_NGROK=${BASE_URL_NGROK}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
     restart: unless-stopped
 
   app:
@@ -15,8 +27,11 @@ services:
     container_name: belibiji-app
     ports:
       - "3000:3000"
+    # Menghubungkan variabel ke Frontend (Next.js)
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:5000
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+      - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
     depends_on:
       - api
     restart: unless-stopped
