@@ -1,0 +1,22 @@
+services:
+  api:
+    build:
+      context: ./belibiji-api
+      dockerfile: Dockerfile
+    container_name: belibiji-api
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./belibiji-app
+      dockerfile: Dockerfile
+    container_name: belibiji-app
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:5000
+    depends_on:
+      - api
+    restart: unless-stopped
