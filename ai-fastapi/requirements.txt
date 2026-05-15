@@ -1,0 +1,19 @@
+# Belibiji AI Service — Python dependencies
+
+# Web framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+
+# ML & data
+scikit-learn==1.4.2
+numpy==1.26.4
+pandas==2.2.2
+
+# Utilities
+python-multipart==0.0.9    # for form data support
+httpx==0.27.0              # for testing
+
+# Dev / testing
+pytest==8.2.0
+pytest-asyncio==0.23.7
+httpx==0.27.0
