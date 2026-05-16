@@ -2,7 +2,7 @@ import { Router } from "express";
 import { createProduct, deleteProduct, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import upload from "../middleware/upload.middleware.js";
-import { createProductReview, deleteProductReview, getProductReviews, getReview, updateProductReview } from "../controllers/productReview.controller.js";
+import { analyzeProductReviewSentiment, createProductReview, deleteProductReview, getAllProductReviewsAdmin, getProductReviews, getProductReviewsForAi, getReview, updateProductReview } from "../controllers/productReview.controller.js";
 
 const productRoute = Router();
 
@@ -89,6 +89,8 @@ productRoute.post('/',authenticate,authorizeAdmin,upload.single('imageFile'),cre
  *               $ref: '#/components/schemas/ProductResponse'
  *     
  */
+productRoute.get('/:productId/reviews', getProductReviews);
+productRoute.get('/:productId/reviews/ai', authenticate, authorizeAdmin, getProductReviewsForAi);
 productRoute.get('/:productId',getProductById);
 /**
  * @swagger
@@ -146,6 +148,10 @@ productRoute.patch('/:productId',authenticate,authorizeAdmin,upload.single('imag
 productRoute.delete('/:productId',authenticate,authorizeAdmin,deleteProduct);
 
 // Product Reviews
+
+productRoute.get('/review/admin/all', authenticate, authorizeAdmin, getAllProductReviewsAdmin);
+
+productRoute.post('/review/:reviewId/analyze', authenticate, authorizeAdmin, analyzeProductReviewSentiment);
 
 productRoute.get('/review/:orderItemId',authenticate,getReview);
 

@@ -1,0 +1,301 @@
+review_id,review_text,sentiment,label
+1,"Pengiriman biasa saja, tidak cepat tidak lambat. Tidak kecewa, tapi juga tidak puas banget",neutral,1
+2,"Harga wajar untuk kualitas seperti ini. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+3,"Barang sesuai deskripsi tetapi kualitasnya standar. Ada minus kecil tapi tidak terlalu mengganggu. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+4,"Barang datang cepat dan packing rapi. Kualitas konsisten dengan pesanan sebelumnya. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+5,"Pengalaman belanja cukup, tidak buruk tidak istimewa. Pengalaman saya mirip dengan toko lain. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+6,"Kurir tepat waktu, sikapnya biasa saja. Tidak kecewa, tapi juga tidak puas banget",neutral,1
+7,"Kurir tepat waktu, sikapnya biasa saja. Kalau ada promo mungkin akan repeat order",neutral,1
+8,Kurir tidak profesional dan paket ditaruh sembarangan,negative,0
+9,Refund terlalu lama dan proses berbelit,negative,0
+10,"Pengiriman biasa saja, tidak cepat tidak lambat",neutral,1
+11,"Barang cacat dan tidak sesuai deskripsi. Masalah tidak selesai meski sudah follow up. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+12,"Produk datang dalam kondisi kotor. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+13,Stok tidak akurat sehingga pesanan dibatalkan. Kondisi paket lembab dan penyok,negative,0
+14,Stok tidak akurat sehingga pesanan dibatalkan. Tracking tidak pernah update,negative,0
+15,"Pengemasan aman, barang diterima tanpa cacat. Saya akan beli lagi di toko ini",positive,2
+16,Aplikasi mudah dipakai dan pembayaran lancar,positive,2
+17,"Pengalaman belanja cukup, tidak buruk tidak istimewa. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+18,"Stok tidak akurat sehingga pesanan dibatalkan. Tracking tidak pernah update. Awalnya terlihat oke, namun setelah dipakai sebentar langsung bermasalah",negative,0
+19,"Barang cacat dan tidak sesuai deskripsi. Saya merasa rugi dan kapok belanja di sini. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+20,Aplikasi mudah dipakai dan pembayaran lancar. Detail produk jelas dan sesuai foto,positive,2
+21,"Refund terlalu lama dan proses berbelit. Awalnya terlihat oke, namun setelah dipakai sebentar langsung bermasalah",negative,0
+22,Refund terlalu lama dan proses berbelit,negative,0
+23,Proses klaim garansi cepat dan jelas,positive,2
+24,Proses klaim garansi cepat dan jelas,positive,2
+25,"Aplikasi cukup lancar, kadang agak lambat. Kalau ada promo mungkin akan repeat order. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+26,"Kurir tidak profesional dan paket ditaruh sembarangan. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+27,"Aplikasi cukup lancar, kadang agak lambat. Saya masih mempertimbangkan untuk beli lagi",neutral,1
+28,Refund terlalu lama dan proses berbelit. Saya merasa rugi dan kapok belanja di sini,negative,0
+29,Layanan CS responsif dan membantu. Kualitas konsisten dengan pesanan sebelumnya,positive,2
+30,"Barang datang cepat dan packing rapi. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+31,"Pengiriman terlambat jauh dari estimasi. Saya merasa rugi dan kapok belanja di sini. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+32,"Kurir tepat waktu, sikapnya biasa saja. Ada minus kecil tapi tidak terlalu mengganggu",neutral,1
+33,Stok tidak akurat sehingga pesanan dibatalkan. Saya merasa rugi dan kapok belanja di sini,negative,0
+34,"Packing buruk sehingga barang rusak. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+35,Produk sesuai deskripsi dan kualitasnya bagus. Saya akan beli lagi di toko ini,positive,2
+36,Aplikasi sering error saat checkout,negative,0
+37,"Barang datang cepat dan packing rapi. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+38,Harga wajar untuk kualitas seperti ini,neutral,1
+39,"Harga sebanding dengan kualitas yang didapat. Harga tidak paling murah, tetapi layanan dan kualitasnya membuat puas",positive,2
+40,Kurir ramah dan pengiriman tepat waktu,positive,2
+41,"Produk sesuai deskripsi dan kualitasnya bagus. Harga tidak paling murah, tetapi layanan dan kualitasnya membuat puas",positive,2
+42,CS lambat merespons dan solusi tidak jelas. Kondisi paket lembab dan penyok,negative,0
+43,"Harga wajar untuk kualitas seperti ini. Tidak kecewa, tapi juga tidak puas banget. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+44,"CS lambat merespons dan solusi tidak jelas. Komunikasi toko sulit dan lama dibalas. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+45,"CS lambat merespons dan solusi tidak jelas. Masalah tidak selesai meski sudah follow up. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+46,Produk datang dalam kondisi kotor,negative,0
+47,Harga wajar untuk kualitas seperti ini. Pengalaman saya mirip dengan toko lain,neutral,1
+48,Stok tidak akurat sehingga pesanan dibatalkan,negative,0
+49,CS lambat merespons dan solusi tidak jelas. Kondisi paket lembab dan penyok,negative,0
+50,Aplikasi mudah dipakai dan pembayaran lancar,positive,2
+51,"Barang palsu, kualitas jauh di bawah ekspektasi. Komunikasi toko sulit dan lama dibalas",negative,0
+52,Barang cacat dan tidak sesuai deskripsi,negative,0
+53,Kurir ramah dan pengiriman tepat waktu. Saya akan beli lagi di toko ini,positive,2
+54,"Pengalaman belanja cukup, tidak buruk tidak istimewa",neutral,1
+55,CS lambat merespons dan solusi tidak jelas,negative,0
+56,"Layanan CS responsif dan membantu. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+57,"Harga sebanding dengan kualitas yang didapat. Kualitas konsisten dengan pesanan sebelumnya. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+58,"Harga sebanding dengan kualitas yang didapat. Respon admin cepat, tidak bertele-tele. Harga tidak paling murah, tetapi layanan dan kualitasnya membuat puas",positive,2
+59,Aplikasi mudah dipakai dan pembayaran lancar. Tracking akurat dan mudah diikuti,positive,2
+60,Layanan CS responsif dan membantu. Bonus kecilnya berguna,positive,2
+61,Harga sebanding dengan kualitas yang didapat. Detail produk jelas dan sesuai foto,positive,2
+62,"Stok tidak akurat sehingga pesanan dibatalkan. Saya merasa rugi dan kapok belanja di sini. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+63,"Pengiriman biasa saja, tidak cepat tidak lambat. Secara umum oke, perlu sedikit perbaikan. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+64,"Pengiriman biasa saja, tidak cepat tidak lambat. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+65,"Aplikasi cukup lancar, kadang agak lambat. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+66,Stok tidak akurat sehingga pesanan dibatalkan,negative,0
+67,Produk sesuai deskripsi dan kualitasnya bagus. Saya akan beli lagi di toko ini,positive,2
+68,Kurir ramah dan pengiriman tepat waktu. Saya akan beli lagi di toko ini,positive,2
+69,Kurir tidak profesional dan paket ditaruh sembarangan,negative,0
+70,Aplikasi sering error saat checkout. Kondisi paket lembab dan penyok,negative,0
+71,Proses klaim garansi cepat dan jelas. Pengalaman belanjanya enak dan simpel,positive,2
+72,Layanan CS responsif dan membantu. Pengalaman belanjanya enak dan simpel,positive,2
+73,Layanan CS responsif dan membantu. Saya akan beli lagi di toko ini,positive,2
+74,Harga sebanding dengan kualitas yang didapat,positive,2
+75,Barang cacat dan tidak sesuai deskripsi. Komunikasi toko sulit dan lama dibalas,negative,0
+76,Aplikasi mudah dipakai dan pembayaran lancar. Bonus kecilnya berguna,positive,2
+77,Harga wajar untuk kualitas seperti ini,neutral,1
+78,Pengiriman terlambat jauh dari estimasi,negative,0
+79,Produk oke namun tidak ada yang spesial. Saya masih mempertimbangkan untuk beli lagi,neutral,1
+80,"Pengalaman belanja cukup, tidak buruk tidak istimewa. Saya masih mempertimbangkan untuk beli lagi. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+81,"Pengemasan aman, barang diterima tanpa cacat. Pengalaman belanjanya enak dan simpel",positive,2
+82,"Proses klaim garansi cepat dan jelas. Saya akan beli lagi di toko ini. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+83,"Kurir tepat waktu, sikapnya biasa saja. Ada minus kecil tapi tidak terlalu mengganggu. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+84,"Aplikasi cukup lancar, kadang agak lambat. Secara umum oke, perlu sedikit perbaikan",neutral,1
+85,"CS menjawab, tetapi solusinya biasa saja. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+86,Aplikasi sering error saat checkout,negative,0
+87,"Kurir tepat waktu, sikapnya biasa saja",neutral,1
+88,"Pengiriman biasa saja, tidak cepat tidak lambat. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+89,"Barang asli, fungsi normal, dan tidak mengecewakan. Bonus kecilnya berguna",positive,2
+90,Pengiriman terlambat jauh dari estimasi. Saya merasa rugi dan kapok belanja di sini,negative,0
+91,"Aplikasi sering error saat checkout. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+92,"CS menjawab, tetapi solusinya biasa saja. Tidak kecewa, tapi juga tidak puas banget",neutral,1
+93,Packing buruk sehingga barang rusak. Kondisi paket lembab dan penyok,negative,0
+94,"Pengalaman belanja cukup, tidak buruk tidak istimewa",neutral,1
+95,Barang datang cepat dan packing rapi. Tracking akurat dan mudah diikuti,positive,2
+96,Barang sesuai deskripsi tetapi kualitasnya standar. Saya masih mempertimbangkan untuk beli lagi,neutral,1
+97,Barang datang cepat dan packing rapi,positive,2
+98,"Fitur bekerja, tapi masih bisa ditingkatkan. Saya masih mempertimbangkan untuk beli lagi. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+99,Aplikasi mudah dipakai dan pembayaran lancar,positive,2
+100,"Pengalaman belanja cukup, tidak buruk tidak istimewa",neutral,1
+101,"Aplikasi cukup lancar, kadang agak lambat",neutral,1
+102,Produk datang dalam kondisi kotor. Saya merasa rugi dan kapok belanja di sini,negative,0
+103,Aplikasi sering error saat checkout. Masalah tidak selesai meski sudah follow up,negative,0
+104,"Produk datang dalam kondisi kotor. Komunikasi toko sulit dan lama dibalas. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+105,"Harga wajar untuk kualitas seperti ini. Tidak kecewa, tapi juga tidak puas banget. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+106,Aplikasi sering error saat checkout. Kondisi paket lembab dan penyok,negative,0
+107,Kurir tidak profesional dan paket ditaruh sembarangan. Masalah tidak selesai meski sudah follow up,negative,0
+108,"Stok tidak akurat sehingga pesanan dibatalkan. Komunikasi toko sulit dan lama dibalas. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+109,Kurir ramah dan pengiriman tepat waktu,positive,2
+110,"CS menjawab, tetapi solusinya biasa saja",neutral,1
+111,Barang sesuai deskripsi tetapi kualitasnya standar. Pengalaman saya mirip dengan toko lain,neutral,1
+112,Produk oke namun tidak ada yang spesial,neutral,1
+113,Barang datang cepat dan packing rapi. Detail produk jelas dan sesuai foto,positive,2
+114,Kurir ramah dan pengiriman tepat waktu. Bonus kecilnya berguna,positive,2
+115,"Pengemasan aman, barang diterima tanpa cacat. Kualitas konsisten dengan pesanan sebelumnya. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+116,Pengiriman terlambat jauh dari estimasi,negative,0
+117,Produk sesuai deskripsi dan kualitasnya bagus,positive,2
+118,"Harga wajar untuk kualitas seperti ini. Kalau ada promo mungkin akan repeat order. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+119,"Aplikasi cukup lancar, kadang agak lambat. Pengalaman saya mirip dengan toko lain",neutral,1
+120,Packing buruk sehingga barang rusak. Komunikasi toko sulit dan lama dibalas,negative,0
+121,"Packing cukup rapi, ada sedikit penyok. Pengalaman saya mirip dengan toko lain",neutral,1
+122,"Harga wajar untuk kualitas seperti ini. Tidak kecewa, tapi juga tidak puas banget",neutral,1
+123,"Harga sebanding dengan kualitas yang didapat. Detail produk jelas dan sesuai foto. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+124,Produk oke namun tidak ada yang spesial,neutral,1
+125,"Packing cukup rapi, ada sedikit penyok. Secara umum oke, perlu sedikit perbaikan. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+126,"Barang datang cepat dan packing rapi. Saya akan beli lagi di toko ini. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+127,"Fitur bekerja, tapi masih bisa ditingkatkan. Saya masih mempertimbangkan untuk beli lagi",neutral,1
+128,"Pengemasan aman, barang diterima tanpa cacat",positive,2
+129,"Produk oke namun tidak ada yang spesial. Tidak kecewa, tapi juga tidak puas banget. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+130,Produk sesuai deskripsi dan kualitasnya bagus. Saya akan beli lagi di toko ini,positive,2
+131,Refund terlalu lama dan proses berbelit. Biaya tambahan tidak dijelaskan di awal,negative,0
+132,Produk oke namun tidak ada yang spesial. Saya masih mempertimbangkan untuk beli lagi,neutral,1
+133,Packing buruk sehingga barang rusak,negative,0
+134,Kurir ramah dan pengiriman tepat waktu. Pengalaman belanjanya enak dan simpel,positive,2
+135,"Kurir tidak profesional dan paket ditaruh sembarangan. Saya merasa rugi dan kapok belanja di sini. Awalnya terlihat oke, namun setelah dipakai sebentar langsung bermasalah",negative,0
+136,"Pengemasan aman, barang diterima tanpa cacat. Saya akan beli lagi di toko ini",positive,2
+137,"Packing buruk sehingga barang rusak. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+138,"Aplikasi cukup lancar, kadang agak lambat",neutral,1
+139,"Pengiriman terlambat jauh dari estimasi. Foto produk menyesatkan. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+140,CS lambat merespons dan solusi tidak jelas,negative,0
+141,"CS menjawab, tetapi solusinya biasa saja",neutral,1
+142,"Barang datang cepat dan packing rapi. Bonus kecilnya berguna. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+143,Harga sebanding dengan kualitas yang didapat,positive,2
+144,"Pengemasan aman, barang diterima tanpa cacat. Saya akan beli lagi di toko ini. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+145,"Produk datang dalam kondisi kotor. Masalah tidak selesai meski sudah follow up. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+146,"Pengemasan aman, barang diterima tanpa cacat",positive,2
+147,"Barang datang cepat dan packing rapi. Tracking akurat dan mudah diikuti. Awalnya ragu karena ulasan lama, tapi ternyata barangnya asli dan performanya bagus",positive,2
+148,Stok tidak akurat sehingga pesanan dibatalkan. Masalah tidak selesai meski sudah follow up,negative,0
+149,"Barang asli, fungsi normal, dan tidak mengecewakan. Kualitas konsisten dengan pesanan sebelumnya. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+150,"CS menjawab, tetapi solusinya biasa saja. Ada minus kecil tapi tidak terlalu mengganggu. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+151,Barang datang cepat dan packing rapi. Bonus kecilnya berguna,positive,2
+152,"Kurir ramah dan pengiriman tepat waktu. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+153,Kurir tidak profesional dan paket ditaruh sembarangan. Foto produk menyesatkan,negative,0
+154,Barang sesuai deskripsi tetapi kualitasnya standar,neutral,1
+155,"Fitur bekerja, tapi masih bisa ditingkatkan. Kalau ada promo mungkin akan repeat order. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+156,"CS menjawab, tetapi solusinya biasa saja",neutral,1
+157,"Aplikasi mudah dipakai dan pembayaran lancar. Respon admin cepat, tidak bertele-tele",positive,2
+158,Toko komunikatif dan update status pesanan jelas. Bonus kecilnya berguna,positive,2
+159,Kurir tidak profesional dan paket ditaruh sembarangan. Tracking tidak pernah update,negative,0
+160,"Barang asli, fungsi normal, dan tidak mengecewakan. Pengalaman belanjanya enak dan simpel",positive,2
+161,Pengiriman terlambat jauh dari estimasi,negative,0
+162,"CS menjawab, tetapi solusinya biasa saja. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+163,"Kurir tepat waktu, sikapnya biasa saja. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+164,"Harga wajar untuk kualitas seperti ini. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+165,"Packing cukup rapi, ada sedikit penyok",neutral,1
+166,"Kurir tepat waktu, sikapnya biasa saja. Saya masih mempertimbangkan untuk beli lagi. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+167,Packing buruk sehingga barang rusak. Tracking tidak pernah update,negative,0
+168,"Fitur bekerja, tapi masih bisa ditingkatkan. Pengalaman saya mirip dengan toko lain",neutral,1
+169,"Harga wajar untuk kualitas seperti ini. Tidak kecewa, tapi juga tidak puas banget. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+170,"Kurir tepat waktu, sikapnya biasa saja",neutral,1
+171,"Refund terlalu lama dan proses berbelit. Foto produk menyesatkan. Awalnya terlihat oke, namun setelah dipakai sebentar langsung bermasalah",negative,0
+172,"Pengemasan aman, barang diterima tanpa cacat. Harga tidak paling murah, tetapi layanan dan kualitasnya membuat puas",positive,2
+173,Aplikasi mudah dipakai dan pembayaran lancar,positive,2
+174,"Kurir tepat waktu, sikapnya biasa saja. Ada minus kecil tapi tidak terlalu mengganggu",neutral,1
+175,"Aplikasi cukup lancar, kadang agak lambat",neutral,1
+176,Packing buruk sehingga barang rusak,negative,0
+177,"Aplikasi sering error saat checkout. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+178,Proses klaim garansi cepat dan jelas,positive,2
+179,"Pengiriman biasa saja, tidak cepat tidak lambat. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+180,"Aplikasi cukup lancar, kadang agak lambat",neutral,1
+181,Aplikasi mudah dipakai dan pembayaran lancar. Kualitas konsisten dengan pesanan sebelumnya,positive,2
+182,Produk datang dalam kondisi kotor,negative,0
+183,"Barang palsu, kualitas jauh di bawah ekspektasi. Foto produk menyesatkan",negative,0
+184,Proses klaim garansi cepat dan jelas,positive,2
+185,"Layanan CS responsif dan membantu. Saya akan beli lagi di toko ini. Awalnya ragu karena ulasan lama, tapi ternyata barangnya asli dan performanya bagus",positive,2
+186,"Stok tidak akurat sehingga pesanan dibatalkan. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+187,"Pengiriman biasa saja, tidak cepat tidak lambat. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+188,"Kurir ramah dan pengiriman tepat waktu. Detail produk jelas dan sesuai foto. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+189,Toko komunikatif dan update status pesanan jelas,positive,2
+190,"Harga wajar untuk kualitas seperti ini. Ada minus kecil tapi tidak terlalu mengganggu. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+191,Harga sebanding dengan kualitas yang didapat. Bonus kecilnya berguna,positive,2
+192,Produk datang dalam kondisi kotor. Komunikasi toko sulit dan lama dibalas,negative,0
+193,"Packing cukup rapi, ada sedikit penyok",neutral,1
+194,"Aplikasi cukup lancar, kadang agak lambat. Saya masih mempertimbangkan untuk beli lagi",neutral,1
+195,"Kurir tepat waktu, sikapnya biasa saja. Tidak kecewa, tapi juga tidak puas banget. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+196,Harga sebanding dengan kualitas yang didapat. Kualitas konsisten dengan pesanan sebelumnya,positive,2
+197,"Packing cukup rapi, ada sedikit penyok. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+198,Kurir tidak profesional dan paket ditaruh sembarangan,negative,0
+199,"Aplikasi cukup lancar, kadang agak lambat",neutral,1
+200,Aplikasi mudah dipakai dan pembayaran lancar. Pengalaman belanjanya enak dan simpel,positive,2
+201,"Produk datang dalam kondisi kotor. Masalah tidak selesai meski sudah follow up. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+202,Barang datang cepat dan packing rapi,positive,2
+203,"Barang palsu, kualitas jauh di bawah ekspektasi. Awalnya terlihat oke, namun setelah dipakai sebentar langsung bermasalah",negative,0
+204,Harga sebanding dengan kualitas yang didapat. Kualitas konsisten dengan pesanan sebelumnya,positive,2
+205,Barang cacat dan tidak sesuai deskripsi,negative,0
+206,Packing buruk sehingga barang rusak. Tracking tidak pernah update,negative,0
+207,"Aplikasi cukup lancar, kadang agak lambat. Saya masih mempertimbangkan untuk beli lagi",neutral,1
+208,"Pengemasan aman, barang diterima tanpa cacat. Tracking akurat dan mudah diikuti",positive,2
+209,"Kurir tidak profesional dan paket ditaruh sembarangan. Awalnya terlihat oke, namun setelah dipakai sebentar langsung bermasalah",negative,0
+210,"Barang asli, fungsi normal, dan tidak mengecewakan. Detail produk jelas dan sesuai foto. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+211,"Proses klaim garansi cepat dan jelas. Bonus kecilnya berguna. Awalnya ragu karena ulasan lama, tapi ternyata barangnya asli dan performanya bagus",positive,2
+212,"Aplikasi cukup lancar, kadang agak lambat",neutral,1
+213,"Pengiriman terlambat jauh dari estimasi. Biaya tambahan tidak dijelaskan di awal. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+214,"Kurir tidak profesional dan paket ditaruh sembarangan. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+215,"Pengiriman biasa saja, tidak cepat tidak lambat. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+216,"Barang asli, fungsi normal, dan tidak mengecewakan. Pengalaman belanjanya enak dan simpel",positive,2
+217,"CS lambat merespons dan solusi tidak jelas. Saya merasa rugi dan kapok belanja di sini. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+218,"Pengalaman belanja cukup, tidak buruk tidak istimewa",neutral,1
+219,"Fitur bekerja, tapi masih bisa ditingkatkan. Tidak kecewa, tapi juga tidak puas banget",neutral,1
+220,"Packing cukup rapi, ada sedikit penyok. Tidak kecewa, tapi juga tidak puas banget. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+221,"Kurir tepat waktu, sikapnya biasa saja",neutral,1
+222,"Barang palsu, kualitas jauh di bawah ekspektasi. Saya merasa rugi dan kapok belanja di sini. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+223,Harga wajar untuk kualitas seperti ini. Kalau ada promo mungkin akan repeat order,neutral,1
+224,"Harga wajar untuk kualitas seperti ini. Secara umum oke, perlu sedikit perbaikan. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+225,"Aplikasi sering error saat checkout. Komunikasi toko sulit dan lama dibalas. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+226,"Produk oke namun tidak ada yang spesial. Secara umum oke, perlu sedikit perbaikan",neutral,1
+227,Kurir tidak profesional dan paket ditaruh sembarangan,negative,0
+228,Pengiriman terlambat jauh dari estimasi,negative,0
+229,"Fitur bekerja, tapi masih bisa ditingkatkan. Ada minus kecil tapi tidak terlalu mengganggu. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+230,Kurir ramah dan pengiriman tepat waktu. Pengalaman belanjanya enak dan simpel,positive,2
+231,"Refund terlalu lama dan proses berbelit. Foto produk menyesatkan. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+232,"Produk sesuai deskripsi dan kualitasnya bagus. Pengiriman bukan yang tercepat, namun barangnya aman dan kualitasnya sangat baik",positive,2
+233,"Kurir ramah dan pengiriman tepat waktu. Respon admin cepat, tidak bertele-tele",positive,2
+234,"CS menjawab, tetapi solusinya biasa saja. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+235,"Pengiriman terlambat jauh dari estimasi. Komunikasi toko sulit dan lama dibalas. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+236,"Barang asli, fungsi normal, dan tidak mengecewakan",positive,2
+237,Proses klaim garansi cepat dan jelas. Detail produk jelas dan sesuai foto,positive,2
+238,"Stok tidak akurat sehingga pesanan dibatalkan. Foto produk menyesatkan. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+239,Barang datang cepat dan packing rapi,positive,2
+240,"Pengalaman belanja cukup, tidak buruk tidak istimewa. Secara umum oke, perlu sedikit perbaikan",neutral,1
+241,Packing buruk sehingga barang rusak,negative,0
+242,Harga sebanding dengan kualitas yang didapat. Bonus kecilnya berguna,positive,2
+243,"Proses klaim garansi cepat dan jelas. Detail produk jelas dan sesuai foto. Awalnya ragu karena ulasan lama, tapi ternyata barangnya asli dan performanya bagus",positive,2
+244,Produk oke namun tidak ada yang spesial. Ada minus kecil tapi tidak terlalu mengganggu,neutral,1
+245,Barang sesuai deskripsi tetapi kualitasnya standar,neutral,1
+246,Barang datang cepat dan packing rapi. Pengalaman belanjanya enak dan simpel,positive,2
+247,Proses klaim garansi cepat dan jelas,positive,2
+248,"Barang datang cepat dan packing rapi. Awalnya ragu karena ulasan lama, tapi ternyata barangnya asli dan performanya bagus",positive,2
+249,"Pengiriman biasa saja, tidak cepat tidak lambat. Ada minus kecil tapi tidak terlalu mengganggu",neutral,1
+250,Produk sesuai deskripsi dan kualitasnya bagus. Bonus kecilnya berguna,positive,2
+251,CS lambat merespons dan solusi tidak jelas. Saya merasa rugi dan kapok belanja di sini,negative,0
+252,Barang datang cepat dan packing rapi. Detail produk jelas dan sesuai foto,positive,2
+253,"Pengiriman biasa saja, tidak cepat tidak lambat. Saya masih mempertimbangkan untuk beli lagi",neutral,1
+254,Pengiriman terlambat jauh dari estimasi,negative,0
+255,Packing buruk sehingga barang rusak. Tracking tidak pernah update,negative,0
+256,Barang cacat dan tidak sesuai deskripsi,negative,0
+257,"Pengiriman biasa saja, tidak cepat tidak lambat",neutral,1
+258,Pengiriman terlambat jauh dari estimasi,negative,0
+259,Harga sebanding dengan kualitas yang didapat,positive,2
+260,"Kurir tepat waktu, sikapnya biasa saja. Kalau ada promo mungkin akan repeat order",neutral,1
+261,"Barang asli, fungsi normal, dan tidak mengecewakan. Detail produk jelas dan sesuai foto. Awalnya ragu karena ulasan lama, tapi ternyata barangnya asli dan performanya bagus",positive,2
+262,"Produk sesuai deskripsi dan kualitasnya bagus. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+263,"Pengiriman biasa saja, tidak cepat tidak lambat. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+264,Proses klaim garansi cepat dan jelas. Saya akan beli lagi di toko ini,positive,2
+265,Refund terlalu lama dan proses berbelit,negative,0
+266,Kurir ramah dan pengiriman tepat waktu. Tracking akurat dan mudah diikuti,positive,2
+267,"Kurir ramah dan pengiriman tepat waktu. Kualitas konsisten dengan pesanan sebelumnya. Sempat ada kendala kecil di pembayaran, tapi CS cepat membantu sampai selesai",positive,2
+268,Barang datang cepat dan packing rapi. Kualitas konsisten dengan pesanan sebelumnya,positive,2
+269,"Kurir ramah dan pengiriman tepat waktu. Respon admin cepat, tidak bertele-tele. Awalnya ragu karena ulasan lama, tapi ternyata barangnya asli dan performanya bagus",positive,2
+270,Packing buruk sehingga barang rusak,negative,0
+271,"Harga sebanding dengan kualitas yang didapat. Respon admin cepat, tidak bertele-tele",positive,2
+272,"Aplikasi cukup lancar, kadang agak lambat. Kualitasnya lumayan, namun pengiriman agak molor, masih bisa dimaklumi",neutral,1
+273,"Pengiriman biasa saja, tidak cepat tidak lambat. Kalau ada promo mungkin akan repeat order",neutral,1
+274,"Kurir tidak profesional dan paket ditaruh sembarangan. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+275,"Barang palsu, kualitas jauh di bawah ekspektasi. Tracking tidak pernah update",negative,0
+276,"Fitur bekerja, tapi masih bisa ditingkatkan. Secara fungsi oke, tapi finishing kurang rapi di beberapa bagian",neutral,1
+277,"Pengemasan aman, barang diterima tanpa cacat. Pengalaman belanjanya enak dan simpel",positive,2
+278,Refund terlalu lama dan proses berbelit. Biaya tambahan tidak dijelaskan di awal,negative,0
+279,Kurir tidak profesional dan paket ditaruh sembarangan. Masalah tidak selesai meski sudah follow up,negative,0
+280,"CS lambat merespons dan solusi tidak jelas. Kondisi paket lembab dan penyok. Barangnya lumayan, tapi layanan purna jualnya buruk dan membuat capek",negative,0
+281,"Aplikasi cukup lancar, kadang agak lambat. Saya masih mempertimbangkan untuk beli lagi",neutral,1
+282,"Barang palsu, kualitas jauh di bawah ekspektasi. Estimasi 2 hari, tapi baru sampai seminggu kemudian tanpa penjelasan",negative,0
+283,"Aplikasi cukup lancar, kadang agak lambat. Kalau ada promo mungkin akan repeat order. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+284,Refund terlalu lama dan proses berbelit. Foto produk menyesatkan,negative,0
+285,"Stok tidak akurat sehingga pesanan dibatalkan. Kondisi paket lembab dan penyok. Awalnya terlihat oke, namun setelah dipakai sebentar langsung bermasalah",negative,0
+286,"CS menjawab, tetapi solusinya biasa saja. Barang datang sesuai, tapi warnanya sedikit berbeda dari foto, jadi biasa saja",neutral,1
+287,Packing buruk sehingga barang rusak. Tracking tidak pernah update,negative,0
+288,"Layanan CS responsif dan membantu. Detail produk jelas dan sesuai foto. Harga tidak paling murah, tetapi layanan dan kualitasnya membuat puas",positive,2
+289,"Barang asli, fungsi normal, dan tidak mengecewakan. Detail produk jelas dan sesuai foto",positive,2
+290,"CS lambat merespons dan solusi tidak jelas. Foto produk menyesatkan. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+291,"Aplikasi sering error saat checkout. Saya sudah kirim bukti, tapi tetap ditolak dan tidak ada kejelasan",negative,0
+292,Refund terlalu lama dan proses berbelit. Foto produk menyesatkan,negative,0
+293,"Kurir tepat waktu, sikapnya biasa saja",neutral,1
+294,Stok tidak akurat sehingga pesanan dibatalkan. Foto produk menyesatkan,negative,0
+295,"Pengalaman belanja cukup, tidak buruk tidak istimewa",neutral,1
+296,"Packing cukup rapi, ada sedikit penyok. Respon CS cepat, tapi solusi hanya standar sehingga tidak terlalu membantu",neutral,1
+297,Refund terlalu lama dan proses berbelit,negative,0
+298,"CS menjawab, tetapi solusinya biasa saja",neutral,1
+299,"Harga sebanding dengan kualitas yang didapat. Kualitas konsisten dengan pesanan sebelumnya. Harga tidak paling murah, tetapi layanan dan kualitasnya membuat puas",positive,2
+300,Aplikasi mudah dipakai dan pembayaran lancar,positive,2

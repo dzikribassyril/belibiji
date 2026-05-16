@@ -33,6 +33,11 @@ const variantMap: Record<string, string> = {
   ADMIN:      'bg-purple-100 text-purple-700',
   CUSTOMER:   'bg-blue-100 text-blue-700',
   PETANI:     'bg-green-100 text-green-700',
+  // Sentiment
+  positive:   'bg-green-100 text-green-700',
+  neutral:    'bg-yellow-100 text-yellow-700',
+  negative:   'bg-red-100 text-red-600',
+  unlabeled:  'bg-gray-100 text-gray-500',
 };
 
 interface Props {
