@@ -31,6 +31,15 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface SignUpResponse {
+  message: string;
+  user: AuthUser;
+}
+
+export interface ResendVerificationResponse {
+  message: string;
+}
+
 // ── Helper fetch internal ─────────────────────────────────
 // kirim POST request dan lempar error kalau gagal.
 
@@ -57,8 +66,12 @@ export function signIn(payload: SignInPayload): Promise<AuthResponse> {
   return post<AuthResponse>('/api/v1/auth/sign-in', payload);
 }
 
-export function signUp(payload: SignUpPayload): Promise<AuthResponse> {
-  return post<AuthResponse>('/api/v1/auth/sign-up', payload);
+export function signUp(payload: SignUpPayload): Promise<SignUpResponse> {
+  return post<SignUpResponse>('/api/v1/auth/sign-up', payload);
+}
+
+export function resendVerification(email: string): Promise<ResendVerificationResponse> {
+  return post<ResendVerificationResponse>('/api/v1/auth/resend-verification', { email });
 }
 
 // ── Manajemen sesi di Cookies ───────────────────────────
