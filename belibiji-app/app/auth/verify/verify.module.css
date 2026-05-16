@@ -1,0 +1,233 @@
+:root {
+  --verify-emerald: #0f766e;
+  --verify-gold: #f59e0b;
+  --verify-cream: #fef3c7;
+  --verify-ink: #0f172a;
+  --verify-muted: #475569;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(900px 420px at 12% 10%, rgba(245, 158, 11, 0.18), transparent 60%),
+    radial-gradient(700px 480px at 90% 20%, rgba(15, 118, 110, 0.18), transparent 65%),
+    linear-gradient(135deg, #fff7ed, #ecfdf5 45%, #f8fafc 100%);
+  color: var(--verify-ink);
+  font-family: var(--font-geist-sans);
+}
+
+.card {
+  width: min(880px, 100%);
+  background: #ffffff;
+  border-radius: 26px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+  animation: floatIn 0.7s ease-out both;
+}
+
+.hero {
+  padding: 28px 32px 30px;
+  background: linear-gradient(120deg, rgba(15, 118, 110, 0.15), rgba(245, 158, 11, 0.25));
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hero h1 {
+  margin: 6px 0 6px;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--verify-muted);
+  font-size: 0.98rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--verify-emerald);
+  font-size: 0.85rem;
+}
+
+.content {
+  padding: 34px 32px 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: fadeUp 0.8s ease-out both;
+  animation-delay: 0.15s;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.badgeSuccess {
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+}
+
+.badgeError {
+  background: rgba(239, 68, 68, 0.15);
+  color: #b91c1c;
+}
+
+.badgePending {
+  background: rgba(15, 118, 110, 0.12);
+  color: var(--verify-emerald);
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  background: #ffffff;
+  border: 1px solid rgba(15, 118, 110, 0.2);
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid rgba(15, 118, 110, 0.2);
+  border-top-color: var(--verify-emerald);
+  animation: spin 0.9s linear infinite;
+}
+
+.statusText {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+.title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--verify-ink);
+}
+
+.detail {
+  margin: 0;
+  color: var(--verify-muted);
+  max-width: 600px;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.primaryBtn {
+  background: var(--verify-emerald);
+  color: #ffffff;
+  box-shadow: 0 10px 20px rgba(15, 118, 110, 0.25);
+}
+
+.primaryBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px rgba(15, 118, 110, 0.3);
+}
+
+.secondaryBtn {
+  background: #ffffff;
+  color: var(--verify-emerald);
+  border: 1px solid rgba(15, 118, 110, 0.35);
+}
+
+.secondaryBtn:hover {
+  transform: translateY(-1px);
+}
+
+.noteBox {
+  background: var(--verify-cream);
+  color: #92400e;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 24px 20px 26px;
+  }
+
+  .content {
+    padding: 28px 20px 32px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .primaryBtn,
+  .secondaryBtn {
+    width: 100%;
+  }
+}
