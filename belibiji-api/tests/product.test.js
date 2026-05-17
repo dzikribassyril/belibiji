@@ -37,7 +37,6 @@ describe('Product API', () => {
     app = appModule.default;
     prisma = prismaModule.default;
 
-    // Create test users
     const customer = await prisma.user.create({
       data: {
         name: `Customer ${testTag}`,
