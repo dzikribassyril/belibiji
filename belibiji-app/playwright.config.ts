@@ -35,18 +35,16 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
+      name: 'setup',
+      testMatch: 'tests/setup/global.setup.ts',
+    },
+
+    {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      use: { ...devices['Desktop Chrome'],
+        storageState: 'tests/playwright/.auth/user.json'
+       },
+       dependencies: ['setup'],
     },
 
     /* Test against mobile viewports. */
@@ -71,9 +69,9 @@ export default defineConfig({
   ],
 
   /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+   webServer: {
+     command: 'npm run dev',
+     url: 'http://localhost:3000',
+     reuseExistingServer: !process.env.CI,
+   },
 });
