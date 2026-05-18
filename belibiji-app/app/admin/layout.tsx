@@ -19,7 +19,8 @@ const PAGE_TITLES: Record<string, string> = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { loading, isAdmin, user } = useAdminAuth();
   const pathname = usePathname();
-  const title = PAGE_TITLES[pathname] ?? 'Admin Dashboard';
+  const title = PAGE_TITLES[pathname]
+    ?? (pathname.startsWith('/admin/products/') ? 'Detail Produk' : 'Admin Dashboard');
 
   if (loading) {
     return (

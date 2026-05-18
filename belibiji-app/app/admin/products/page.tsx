@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getToken } from '@/lib/api/auth';
 import StatusBadge from '../components/StatusBadge';
@@ -211,7 +212,12 @@ export default function AdminProductsPage() {
                         : <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-xl">🌱</div>}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-black text-sm text-slate-900">{p.productName}</div>
+                      <Link
+                        href={`/admin/products/${p.productId}`}
+                        className="font-black text-sm text-slate-900 hover:text-green-700 transition-colors"
+                      >
+                        {p.productName}
+                      </Link>
                       {p.variety && <div className="font-mono text-xs text-slate-400 mt-0.5">{p.variety.name}</div>}
                     </td>
                     <td className="px-6 py-4"><StatusBadge status={p.category} /></td>
@@ -223,6 +229,13 @@ export default function AdminProductsPage() {
                     <td className="px-6 py-4 text-sm text-slate-600 font-medium">{p.supplier?.farmName ?? '—'}</td>
                     <td className="px-6 py-4">
                       <div className="flex gap-2">
+                        <Link
+                          href={`/admin/products/${p.productId}`}
+                          className="w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all active:scale-90"
+                          title="Detail & Ulasan"
+                        >
+                          🧾
+                        </Link>
                         <button onClick={() => openEdit(p)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all active:scale-90" title="Edit">✏️</button>
                         <button onClick={() => setDelConfirm(p)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-all active:scale-90" title="Hapus">🗑️</button>
                       </div>
