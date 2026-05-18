@@ -1,6 +1,6 @@
 import { setCookie, getCookie, deleteCookie } from '@/lib/cookies';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
 
 export interface SignUpPayload {

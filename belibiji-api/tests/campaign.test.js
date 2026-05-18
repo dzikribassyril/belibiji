@@ -157,14 +157,14 @@ describe('Campaign API', () => {
     expect(updateResponse.body.data.title).toContain('Updated');
     debugStep(5, updateResponse.status, 'campaign updated');
 
-    // Step 10: Delete campaign (admin only)
+    // Step 6: Delete campaign (admin only)
     const deleteResponse = await request(app)
       .delete(`/api/v1/campaign/conservations/${created.campaignId}`)
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(deleteResponse.status).toBe(200);
     created.campaignId = null;
-    debugStep(10, deleteResponse.status, 'campaign deleted');
+    debugStep(6, deleteResponse.status, 'campaign deleted');
 
   });
 });
