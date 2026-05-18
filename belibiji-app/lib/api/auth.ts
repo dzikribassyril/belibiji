@@ -84,6 +84,10 @@ export function signUp(payload: SignUpPayload): Promise<AuthResponse> {
   return post<AuthResponse>('/api/v1/auth/sign-up', payload);
 }
 
+export function resendVerification(email: string): Promise<ResendVerificationResponse> {
+  return post<ResendVerificationResponse>('/api/v1/auth/resend-verification', { email });
+}
+
 export function forgotPassword(email: string): Promise<ForgotPasswordResponse> {
   return post<ForgotPasswordResponse>('/api/v1/auth/forgot-password', { email });
 }
