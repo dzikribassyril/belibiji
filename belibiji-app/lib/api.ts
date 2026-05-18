@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
 // ── Helper cookies ────────────────────────────────────
 
@@ -55,15 +55,6 @@ export interface AuthResponse {
   token: string;
 }
 
-export interface SignUpResponse {
-  message: string;
-  user: AuthUser;
-}
-
-export interface ResendVerificationResponse {
-  message: string;
-}
-
 // ── Helper fetch internal ─────────────────────────────────
 // kirim POST request dan lempar error kalau gagal.
 
@@ -90,12 +81,8 @@ export function signIn(payload: SignInPayload): Promise<AuthResponse> {
   return post<AuthResponse>('/api/v1/auth/sign-in', payload);
 }
 
-export function signUp(payload: SignUpPayload): Promise<SignUpResponse> {
-  return post<SignUpResponse>('/api/v1/auth/sign-up', payload);
-}
-
-export function resendVerification(email: string): Promise<ResendVerificationResponse> {
-  return post<ResendVerificationResponse>('/api/v1/auth/resend-verification', { email });
+export function signUp(payload: SignUpPayload): Promise<AuthResponse> {
+  return post<AuthResponse>('/api/v1/auth/sign-up', payload);
 }
 
 // ── Manajemen sesi di Cookies ───────────────────────
