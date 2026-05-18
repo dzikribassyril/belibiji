@@ -162,6 +162,13 @@ export default function UserProfilePage() {
                 <span>→</span>
               </div>
             )}
+            <div
+              onClick={() => router.push('/profile/change-password')}
+              className="mt-3 flex items-center justify-between w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold text-green-700 cursor-pointer hover:bg-green-50 transition-colors"
+            >
+              <span>Ubah Kata Sandi</span>
+              <span>→</span>
+            </div>
             {/* Username / Name */}
             <div className="flex flex-col gap-1.5">
               <span className="font-bold text-gray-800">Username</span>
