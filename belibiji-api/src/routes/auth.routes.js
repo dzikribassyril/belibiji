@@ -51,7 +51,7 @@ const authRouter = Router();
  *               properties:
  *                 message:
  *                   type: string
- *                   example: user created
+ *                   example: User created! Please check your email to verify your account.
  *                 user:
  *                   type: object
  *                   properties:
@@ -64,8 +64,6 @@ const authRouter = Router();
  *                     createdAt:
  *                       type: string
  *                       format: date-time
- *                 token:
- *                   type: string
  *       400:
  *         description: User already exists
  */
@@ -118,6 +116,8 @@ authRouter.post('/sign-up',signUp);
  *                   type: string
  *       401:
  *         description: Password is incorrect
+ *       403:
+ *         description: Email not verified
  *       404:
  *         description: User is not found
  */

@@ -25,6 +25,10 @@ export const signUp = async(req,res,next)=>{
         const salt = await bcrypt.genSalt();
         const hashedPassword = await bcrypt.hash(password,salt);
 
+        // Generate token verifikasi
+        const verificationToken = crypto.randomBytes(32).toString('hex');
+        const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 jam
+
         const user = await prisma.user.create({
             data:{
                 name,
@@ -35,20 +39,18 @@ export const signUp = async(req,res,next)=>{
                 city,
                 province,
                 role:'CUSTOMER',
+                isVerified: false,
+                verificationToken,
+                verificationTokenExpiry,
             }
         });
 
-        const token = jwt.sign(
-            {userId:user.userId, email:user.email},
-            process.env.JWT_SECRET,
-            { expiresIn:process.env.JWT_EXPIRES_IN }
-        );
+        await sendVerificationEmail(email, verificationToken);
 
         res.status(201).json({
-            message:'user created',
+            message: 'User created! Please check your email to verify your account.',
             user: { id: user.userId, email: user.email, createdAt: user.createdAt },
-            token
-        })
+        });
     } catch (error) {
         next(error);
     }
@@ -63,6 +65,13 @@ export const signIn = async(req,res,next)=>{
         if(!user){
             const error = new Error("User is not found");
             error.statusCode = 404;
+            throw error;
+        }
+
+        // ✅ Cek verifikasi email sebelum login
+        if (!user.isVerified) {
+            const error = new Error('Email not verified. Please check your inbox.');
+            error.statusCode = 403;
             throw error;
         }
 

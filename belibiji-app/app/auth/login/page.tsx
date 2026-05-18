@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { signIn, saveSession } from '@/lib/api/auth';
+import { signIn, saveSession, resendVerification } from '@/lib/api/auth';
 import styles from './login.module.css';
 
 export default function LoginPage() {
@@ -14,11 +14,16 @@ export default function LoginPage() {
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [error, setError]       = useState<string | null>(null);
+  const [info, setInfo]         = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [loading, setLoading]   = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
+    setNeedsVerification(false);
     setLoading(true);
 
     try {
@@ -33,9 +38,33 @@ export default function LoginPage() {
     } catch (err: unknown) {
       // Kalau gagal (password salah, user tidak ada, dst),
       // tampilkan pesan error dari backend
-      setError(err instanceof Error ? err.message : 'Login gagal.');
+      const message = err instanceof Error ? err.message : 'Login gagal.';
+      setError(message);
+      if (message.toLowerCase().includes('not verified')) {
+        setNeedsVerification(true);
+      }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleResend() {
+    if (!email) {
+      setError('Masukkan email terlebih dahulu.');
+      return;
+    }
+
+    setResendLoading(true);
+    setError(null);
+    setInfo(null);
+
+    try {
+      const res = await resendVerification(email.trim());
+      setInfo(res.message || 'Email verifikasi berhasil dikirim ulang.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal mengirim ulang verifikasi.');
+    } finally {
+      setResendLoading(false);
     }
   }
 
@@ -88,9 +117,25 @@ export default function LoginPage() {
 
               {/* Tampilkan pesan error kalau ada */}
               {error && (
-                <p style={{ color: '#dc2626', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                <p style={{ color: '#dc2626', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
                   {error}
                 </p>
+              )}
+              {info && (
+                <p style={{ color: '#16a34a', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                  {info}
+                </p>
+              )}
+              {needsVerification && (
+                <button
+                  type="button"
+                  className={styles.btnOutline}
+                  onClick={handleResend}
+                  disabled={resendLoading || !email}
+                  style={{ width: '100%', marginBottom: '0.75rem' }}
+                >
+                  {resendLoading ? 'Mengirim ulang…' : 'Kirim ulang email verifikasi'}
+                </button>
               )}
 
               <button

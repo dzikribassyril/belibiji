@@ -2,9 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ChangeEvent } from 'react';
-import { signUp, saveSession } from '@/lib/api/auth';
+import { signUp } from '@/lib/api/auth';
 import styles from './register.module.css';
 
 // Tipe untuk semua field form
@@ -20,13 +19,12 @@ interface FormData {
 }
 
 export default function RegisterPage() {
-  const router = useRouter();
-
   const [form, setForm]       = useState<FormData>({
     name: '', email: '', password: '', confirmPassword: '',
     phone: '', address: '', city: '', province: '',
   });
   const [error, setError]     = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   // Satu handler untuk semua input — pakai atribut "name" sebagai kunci
@@ -38,6 +36,7 @@ export default function RegisterPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setSuccess(null);
 
     // Validasi sederhana di frontend sebelum kirim ke backend
     if (form.password !== form.confirmPassword) {
@@ -50,7 +49,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       // Kirim semua field ke backend — minus confirmPassword
-      const { token, user } = await signUp({
+      const res = await signUp({
         name:     form.name.trim(),
         email:    form.email.trim(),
         password: form.password,
@@ -60,8 +59,12 @@ export default function RegisterPage() {
         province: form.province.trim(),
       });
 
-      saveSession(token, user);
-      router.push('/');
+      setSuccess(res.message || 'Pendaftaran berhasil. Silakan cek email untuk verifikasi.');
+      setForm((prev) => ({
+        ...prev,
+        password: '',
+        confirmPassword: '',
+      }));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Pendaftaran gagal.');
     } finally {
@@ -147,15 +150,20 @@ export default function RegisterPage() {
               </div>
 
               {error && (
-                <p style={{ color: '#dc2626', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                <p style={{ color: '#dc2626', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
                   {error}
+                </p>
+              )}
+              {success && (
+                <p style={{ color: '#16a34a', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                  {success}
                 </p>
               )}
 
               <button
                 type="submit"
                 className={styles.submitBtn}
-                disabled={loading}
+                disabled={loading || !!success}
               >
                 {loading ? 'Mendaftarkan…' : 'Daftar'}
               </button>
