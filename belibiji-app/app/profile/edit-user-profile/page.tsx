@@ -212,27 +212,27 @@ export default function EditUserProfilePage() {
   // ── Render ───────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
         <Header />
         <div className="flex items-center justify-center py-24">
-          <p className="text-gray-500 text-sm">Memuat profil…</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Memuat profil…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
       <Header />
 
       <main className="max-w-3xl mx-auto px-4 py-10">
-        <div className="bg-white rounded-2xl shadow-sm p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-8">
 
           {/* ── Top section: avatar + name/role (no Edit Profil link) ── */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
             {/* Avatar */}
             <div className="flex-shrink-0 flex flex-col items-center gap-2">
-              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 shadow">
+              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 dark:border-gray-700 shadow">
                 {profile?.imageUrl ? (
                   <img src={profile.imageUrl} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -245,11 +245,11 @@ export default function EditUserProfilePage() {
 
             {/* Welcome text */}
             <div className="flex flex-col justify-center">
-              <h1 className="text-2xl font-extrabold text-gray-800">
+              <h1 className="text-2xl font-extrabold text-gray-800 dark:text-gray-100">
                 {profile?.name ?? 'Pengguna'}
               </h1>
-              <p className="text-sm text-gray-500 mt-1">{profile?.email}</p>
-              <span className="mt-2 inline-block bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full w-fit">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{profile?.email}</p>
+              <span className="mt-2 inline-block bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-semibold px-3 py-1 rounded-full w-fit">
                 {profile?.role ?? 'User'}
               </span>
             </div>
@@ -257,12 +257,12 @@ export default function EditUserProfilePage() {
 
           {/* ── Feedback banners ── */}
           {error && (
-            <div className="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            <div className="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400">
               {error}
             </div>
           )}
           {success && (
-            <div className="mb-5 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
+            <div className="mb-5 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400">
               {success}
             </div>
           )}
@@ -272,7 +272,7 @@ export default function EditUserProfilePage() {
 
             {/* Foto Profil */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="imageFile" className="font-bold text-gray-800">
+              <label htmlFor="imageFile" className="font-bold text-gray-800 dark:text-gray-200">
                 Ubah Foto Profil
               </label>
               <input
@@ -285,13 +285,13 @@ export default function EditUserProfilePage() {
                     setImageFile(e.target.files[0]);
                   }
                 }}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300 dark:bg-gray-700 dark:text-gray-200 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 dark:file:bg-yellow-900/30 file:text-yellow-700 dark:file:text-yellow-500 hover:file:bg-yellow-100 dark:hover:file:bg-yellow-900/50"
               />
             </div>
 
             {/* Username / Name */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="name" className="font-bold text-gray-800">
+              <label htmlFor="name" className="font-bold text-gray-800 dark:text-gray-200">
                 Username
               </label>
               <input
@@ -301,13 +301,13 @@ export default function EditUserProfilePage() {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Nama pengguna"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
             {/* E-Mail */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="email" className="font-bold text-gray-800">
+              <label htmlFor="email" className="font-bold text-gray-800 dark:text-gray-200">
                 E-Mail
               </label>
               <input
@@ -317,13 +317,13 @@ export default function EditUserProfilePage() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="email@contoh.com"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
             {/* Password */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="font-bold text-gray-800">
+              <label htmlFor="password" className="font-bold text-gray-800 dark:text-gray-200">
                 Password
               </label>
               <input
@@ -333,11 +333,11 @@ export default function EditUserProfilePage() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Kosongkan jika tidak ingin mengubah"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="confirmPassword" className="font-bold text-gray-800">
+              <label htmlFor="confirmPassword" className="font-bold text-gray-800 dark:text-gray-200">
                 Konfirmasi Password
               </label>
               <input
@@ -347,12 +347,12 @@ export default function EditUserProfilePage() {
                 value={form.confirmPassword}
                 onChange={handleChange}
                 placeholder="Ulangi password baru"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
             {/* Nomor Telpon */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="phone" className="font-bold text-gray-800">
+              <label htmlFor="phone" className="font-bold text-gray-800 dark:text-gray-200">
                 Nomor Telpon
               </label>
               <input
@@ -362,13 +362,13 @@ export default function EditUserProfilePage() {
                 value={form.phone}
                 onChange={handleChange}
                 placeholder="081234567890"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
             {/* Alamat */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="address" className="font-bold text-gray-800">
+              <label htmlFor="address" className="font-bold text-gray-800 dark:text-gray-200">
                 Alamat
               </label>
               <input
@@ -378,7 +378,7 @@ export default function EditUserProfilePage() {
                 value={form.address}
                 onChange={handleChange}
                 placeholder="Jl. Merdeka No. 10"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
@@ -409,14 +409,14 @@ export default function EditUserProfilePage() {
             </div>
 
             {/* Delete Account */}
-            <div className="pt-8 border-t border-gray-100 mt-8">
-              <h3 className="text-red-600 font-bold mb-2">HAPUS AKUN</h3>
-              <p className="text-sm text-gray-500 mb-4">Menghapus akun akan menghilangkan semua data profil dan histori transaksimu secara permanen.</p>
+            <div className="pt-8 border-t border-gray-100 dark:border-gray-700 mt-8">
+              <h3 className="text-red-600 dark:text-red-500 font-bold mb-2">HAPUS AKUN</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Menghapus akun akan menghilangkan semua data profil dan histori transaksimu secara permanen.</p>
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={deleting}
-                className="w-full sm:w-auto border-2 border-red-500 text-red-600 px-6 py-2 rounded-full font-bold hover:bg-red-50 transition text-sm disabled:opacity-50"
+                className="w-full sm:w-auto border-2 border-red-500 text-red-600 dark:text-red-500 px-6 py-2 rounded-full font-bold hover:bg-red-50 dark:hover:bg-red-900/20 transition text-sm disabled:opacity-50"
               >
                 {deleting ? 'Menghapus...' : 'Hapus Akun Saya'}
               </button>
