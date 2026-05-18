@@ -133,14 +133,14 @@ describe('Supply API', () => {
     debugStep(2, createBeforeVerifyResponse.status, 'create blocked before verify');
 
     const pendingDeniedResponse = await request(app)
-      .get('/api/v1/supply/admin/suppliers/pending')
+      .get('/api/v1/supply/admin/suppliers')
       .set('Authorization', `Bearer ${customerToken}`);
 
     expect(pendingDeniedResponse.status).toBe(403);
     debugStep(3, pendingDeniedResponse.status, 'customer denied admin endpoint');
 
     const pendingResponse = await request(app)
-      .get('/api/v1/supply/admin/suppliers/pending')
+      .get('/api/v1/supply/admin/suppliers')
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(pendingResponse.status).toBe(200);

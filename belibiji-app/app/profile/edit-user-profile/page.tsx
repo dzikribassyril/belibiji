@@ -178,6 +178,11 @@ export default function EditUserProfilePage() {
       setProfile(json.data);
       setForm((prev) => ({ ...prev, password: '', confirmPassword: '' }));
       setSuccess('Profil berhasil diperbarui!');
+
+      setTimeout(() => {
+        router.push('/profile/user-profile');
+      }, 1000);
+
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan.');
     } finally {
