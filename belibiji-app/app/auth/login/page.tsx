@@ -80,6 +80,12 @@ export default function LoginPage() {
                 />
               </div>
 
+              <div className={styles.helpLink}>
+                <Link href="/auth/forgot" className={styles.greenLink}>
+                  Lupa kata sandi?
+                </Link>
+              </div>
+
               {/* Tampilkan pesan error kalau ada */}
               {error && (
                 <p style={{ color: '#dc2626', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
