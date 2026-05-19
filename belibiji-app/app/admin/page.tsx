@@ -89,10 +89,10 @@ export default function AdminDashboardPage() {
   }
 
   const quickActions = [
-    { href: '/admin/suppliers', icon: '🌾', label: 'Verifikasi Supplier', desc: 'Tinjau pengajuan baru', bg: 'bg-green-50', text: 'text-green-700' },
-    { href: '/admin/products', icon: '➕', label: 'Tambah Produk', desc: 'Buat produk di katalog', bg: 'bg-blue-50', text: 'text-blue-700' },
-    { href: '/admin/campaigns', icon: '📣', label: 'Buat Campaign', desc: 'Tambah campaign konservasi', bg: 'bg-purple-50', text: 'text-purple-700' },
-    { href: '/admin/orders', icon: '📦', label: 'Kelola Pesanan', desc: 'Update status pesanan', bg: 'bg-yellow-50', text: 'text-yellow-700' },
+    { href: '/admin/suppliers', icon: '🌾', label: 'Verifikasi Supplier', desc: 'Tinjau pengajuan baru', bg: 'bg-green-50 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400' },
+    { href: '/admin/products', icon: '➕', label: 'Tambah Produk', desc: 'Buat produk di katalog', bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-400' },
+    { href: '/admin/campaigns', icon: '📣', label: 'Buat Campaign', desc: 'Tambah campaign konservasi', bg: 'bg-purple-50 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400' },
+    { href: '/admin/orders', icon: '📦', label: 'Kelola Pesanan', desc: 'Update status pesanan', bg: 'bg-yellow-50 dark:bg-yellow-900/30', text: 'text-yellow-700 dark:text-yellow-400' },
   ];
 
   return (
@@ -113,18 +113,18 @@ export default function AdminDashboardPage() {
       {/* Bottom grid */}
       <div className="grid lg:grid-cols-5 gap-6">
         {/* Recent orders */}
-        <div className="lg:col-span-3 bg-white text-slate-900 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="font-black text-green-900 text-lg">Pesanan Terbaru</h2>
-            <a href="/admin/orders" className="text-xs text-green-600 font-black hover:underline bg-green-50 px-3 py-1.5 rounded-lg">Lihat Semua →</a>
+        <div className="lg:col-span-3 bg-white dark:bg-gray-800 text-slate-900 dark:text-white rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+            <h2 className="font-black text-green-900 dark:text-green-400 text-lg">Pesanan Terbaru</h2>
+            <a href="/admin/orders" className="text-xs text-green-600 dark:text-green-400 font-black hover:underline bg-green-50 dark:bg-green-900/30 px-3 py-1.5 rounded-lg">Lihat Semua →</a>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 text-left">
-                  <th className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">Pelanggan</th>
-                  <th className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">Total</th>
-                  <th className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">Status</th>
+                <tr className="bg-gray-50 dark:bg-gray-800/50 text-left">
+                  <th className="px-6 py-4 text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest">Pelanggan</th>
+                  <th className="px-6 py-4 text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest">Total</th>
+                  <th className="px-6 py-4 text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -134,12 +134,12 @@ export default function AdminDashboardPage() {
                   </td></tr>
                 ) : (
                   recentOrders.map(o => (
-                    <tr key={o.orderId} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
+                    <tr key={o.orderId} className="border-t border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                       <td className="px-6 py-4">
-                        <div className="font-black text-sm text-slate-900">{o.customer?.name ?? '—'}</div>
-                        <div className="text-xs text-slate-400 font-mono mt-0.5">{o.customer?.email}</div>
+                        <div className="font-black text-sm text-slate-900 dark:text-white">{o.customer?.name ?? '—'}</div>
+                        <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">{o.customer?.email}</div>
                       </td>
-                      <td className="px-6 py-4 font-black text-green-700 text-sm">{fmt(Number(o.totalPrice))}</td>
+                      <td className="px-6 py-4 font-black text-green-700 dark:text-green-400 text-sm">{fmt(Number(o.totalPrice))}</td>
                       <td className="px-6 py-4"><StatusBadge status={o.orderStatus} /></td>
                     </tr>
                   ))
@@ -150,21 +150,21 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Quick actions */}
-        <div className="lg:col-span-2 bg-white text-slate-900 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-100">
-            <h2 className="font-black text-green-900 text-lg">Aksi Cepat</h2>
+        <div className="lg:col-span-2 bg-white dark:bg-gray-800 text-slate-900 dark:text-white rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+            <h2 className="font-black text-green-900 dark:text-green-400 text-lg">Aksi Cepat</h2>
           </div>
           <div className="p-5 flex flex-col gap-4">
             {quickActions.map(a => (
               <a
                 key={a.href}
                 href={a.href}
-                className={`flex items-center gap-4 p-4 rounded-2xl ${a.bg} hover:shadow-lg hover:shadow-slate-100 hover:translate-x-1 transition-all group`}
+                className={`flex items-center gap-4 p-4 rounded-2xl ${a.bg} hover:shadow-lg dark:hover:shadow-black/20 hover:translate-x-1 transition-all group`}
               >
                 <span className="text-3xl filter drop-shadow-sm">{a.icon}</span>
                 <div className="flex-1 min-w-0">
                   <div className={`font-black text-sm ${a.text}`}>{a.label}</div>
-                  <div className="text-xs text-slate-400 font-medium mt-0.5">{a.desc}</div>
+                  <div className="text-xs text-slate-400 dark:text-slate-500 font-medium mt-0.5">{a.desc}</div>
                 </div>
                 <span className={`${a.text} font-black text-sm group-hover:translate-x-1 transition-transform`}>→</span>
               </a>

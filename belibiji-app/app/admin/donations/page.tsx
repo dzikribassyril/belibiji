@@ -99,20 +99,20 @@ export default function AdminDonationsPage() {
       )}
 
       {/* Table */}
-      <div className="bg-white text-slate-900 rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-black text-green-900 text-lg">Daftar Transaksi Donasi</h2>
-          <span className="text-sm text-gray-400 font-bold bg-gray-100 px-3 py-1.5 rounded-xl">{filtered.length} Transaksi</span>
+      <div className="bg-white dark:bg-gray-800 text-slate-900 dark:text-white rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden mb-8">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+          <h2 className="font-black text-green-900 dark:text-green-400 text-lg">Daftar Transaksi Donasi</h2>
+          <span className="text-sm text-gray-400 dark:text-gray-500 font-bold bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-xl">{filtered.length} Transaksi</span>
         </div>
-        <div className="flex gap-3 px-6 py-4 bg-slate-50 border-b border-slate-200 flex-wrap">
+        <div className="flex gap-3 px-6 py-4 bg-slate-50 dark:bg-gray-800/50 border-b border-slate-200 dark:border-gray-700 flex-wrap">
           <input
-            className="flex-1 px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 placeholder-slate-400 min-w-64"
+            className="flex-1 px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400 min-w-64"
             placeholder="Cari ID transaksi, nama donatur, email, atau judul campaign..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
           <select 
-            className="px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 cursor-pointer font-bold min-w-40" 
+            className="px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white cursor-pointer font-bold min-w-40" 
             value={statusFilter} 
             onChange={e => setStatusFilter(e.target.value)}
           >
@@ -132,38 +132,38 @@ export default function AdminDonationsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 text-left">
+                <tr className="bg-gray-50 dark:bg-gray-800/50 text-left">
                   {['Tgl Transaksi', 'ID / Ref', 'Donatur', 'Campaign', 'Nominal', 'Metode', 'Status'].map(h => (
-                    <th key={h} className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-6 py-4 text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
-                  <tr><td colSpan={7} className="py-24 text-center text-gray-400">
+                  <tr><td colSpan={7} className="py-24 text-center text-gray-400 dark:text-gray-500">
                     <div className="text-4xl mb-3">💸</div>
                     <p className="text-lg font-bold">Tidak ada transaksi donasi ditemukan.</p>
                   </td></tr>
                 ) : filtered.map(d => (
-                  <tr key={d.donationId} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-slate-500">
-                      <div className="font-bold text-slate-800">{new Date(d.createdAt).toLocaleDateString('id-ID')}</div>
-                      <div className="text-xs">{new Date(d.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div>
+                  <tr key={d.donationId} className="border-t border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                      <div className="font-bold text-slate-800 dark:text-slate-200">{new Date(d.createdAt).toLocaleDateString('id-ID')}</div>
+                      <div className="text-xs dark:text-slate-500">{new Date(d.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-mono text-xs text-slate-500">{d.transactionReference || d.donationId.split('-')[0]}</div>
+                      <div className="font-mono text-xs text-slate-500 dark:text-slate-400">{d.transactionReference || d.donationId.split('-')[0]}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-black text-sm text-slate-900">{d.user?.name || 'Anonim'}</div>
-                      <div className="text-xs text-slate-500">{d.user?.email || '—'}</div>
+                      <div className="font-black text-sm text-slate-900 dark:text-white">{d.user?.name || 'Anonim'}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{d.user?.email || '—'}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-medium text-sm text-slate-800 max-w-[200px] truncate" title={d.campaign?.title}>
+                      <div className="font-medium text-sm text-slate-800 dark:text-slate-200 max-w-[200px] truncate" title={d.campaign?.title}>
                         {d.campaign?.title || 'Unknown Campaign'}
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-black text-sm text-green-700 whitespace-nowrap">{fmt(Number(d.amount))}</td>
-                    <td className="px-6 py-4 uppercase text-xs font-bold text-slate-500">{d.paymentMethod === 'snap' ? 'Midtrans' : d.paymentMethod}</td>
+                    <td className="px-6 py-4 font-black text-sm text-green-700 dark:text-green-400 whitespace-nowrap">{fmt(Number(d.amount))}</td>
+                    <td className="px-6 py-4 uppercase text-xs font-bold text-slate-500 dark:text-slate-400">{d.paymentMethod === 'snap' ? 'Midtrans' : d.paymentMethod}</td>
                     <td className="px-6 py-4"><StatusBadge status={d.paymentStatus} /></td>
                   </tr>
                 ))}

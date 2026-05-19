@@ -27,19 +27,19 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
       className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
       onClick={(e) => { if (e.target === backdropRef.current) onClose(); }}
     >
-      <div className={`bg-white rounded-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col shadow-2xl overflow-hidden`}>
+      <div className={`bg-white dark:bg-gray-800 rounded-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col shadow-2xl overflow-hidden`}>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-gray-50 flex-shrink-0">
-          <h3 className="font-black text-green-900 text-base">{title}</h3>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/80 flex-shrink-0">
+          <h3 className="font-black text-green-900 dark:text-green-400 text-base">{title}</h3>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg bg-gray-100 text-gray-400 flex items-center justify-center hover:bg-red-100 hover:text-red-500 transition-colors text-sm"
+            className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-300 flex items-center justify-center hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-500 dark:hover:text-red-400 transition-colors text-sm"
           >
             ✕
           </button>
         </div>
         {/* Body */}
-        <div className="p-5 overflow-y-auto flex-1">{children}</div>
+        <div className="p-5 overflow-y-auto flex-1 text-slate-900 dark:text-slate-100">{children}</div>
       </div>
     </div>
   );

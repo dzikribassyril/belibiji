@@ -38,7 +38,18 @@ export default function CheckoutPage() {
   // Load cart from cookies
   useEffect(() => {
     try {
-      const cart = getCart();
+      let cart: CartItem[] = [];
+      if (mode === 'buynow') {
+        const cookies = document.cookie.split(';');
+        const buynowCookie = cookies.find(c => c.trim().startsWith(`belibiji_buynow=`));
+        if (buynowCookie) {
+          const cartData = decodeURIComponent(buynowCookie.trim().substring('belibiji_buynow='.length));
+          cart = JSON.parse(cartData);
+        }
+      } else {
+        cart = getCart();
+      }
+
       if (cart.length === 0) {
         router.push('/cart');
         return;
@@ -50,7 +61,7 @@ export default function CheckoutPage() {
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [router, mode]);
 
   const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
   const total = subtotal + SHIPPING_COST;
@@ -104,7 +115,11 @@ export default function CheckoutPage() {
       }
 
       // Clear cart after successful order
-      clearCart();
+      if (mode === 'buynow') {
+        document.cookie = `belibiji_buynow=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+      } else {
+        clearCart();
+      }
 
       // Redirect to Midtrans
       if (result.data?.payment?.redirectUrl) {
