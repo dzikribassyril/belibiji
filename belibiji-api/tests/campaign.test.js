@@ -11,7 +11,7 @@ const created = {
   donationId: null,
 };
 
-const testTag = `test-${Date.now()}`;
+let testTag;
 let app;
 let prisma;
 
@@ -28,6 +28,8 @@ describe('Campaign API', () => {
   let adminToken;
 
   beforeAll(async () => {
+    testTag = `test-${Date.now()}`;
+    
     const appModule = await import('../src/app.js');
     const prismaModule = await import('../src/config/db.js');
     app = appModule.default;

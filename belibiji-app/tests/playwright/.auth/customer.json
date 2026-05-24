@@ -2,10 +2,10 @@
   "cookies": [
     {
       "name": "belibiji_token",
-      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ZmZiODA1Zi1hNmI0LTQ4MWYtOTBhOS0zOWZlNjlkNzRiYjIiLCJlbWFpbCI6ImhhbXVkMTIzQGV4YW1wbGUuY29tIiwiaWF0IjoxNzc5MDEyMjExLCJleHAiOjE3NzkwOTg2MTF9.Um1EHhK70--mVrnOceop2jbt_DN-dY99H5zGsT8GQL0",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ZmZiODA1Zi1hNmI0LTQ4MWYtOTBhOS0zOWZlNjlkNzRiYjIiLCJlbWFpbCI6ImhhbXVkMTIzQGV4YW1wbGUuY29tIiwiaWF0IjoxNzc5NjEyODQ2LCJleHAiOjE3Nzk2OTkyNDZ9.lvy3iU7xt5qGOCC0Q8yeyvDSciSg1h2g-9eIcmwLsv8",
       "domain": "localhost",
       "path": "/",
-      "expires": 1779617011,
+      "expires": 1780217646,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"

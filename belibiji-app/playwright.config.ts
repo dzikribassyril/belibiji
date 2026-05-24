@@ -36,13 +36,13 @@ export default defineConfig({
   projects: [
     {
       name: 'setup',
-      testMatch: 'tests/setup/global.setup.ts',
+      testMatch: '**/*.setup.ts',
     },
-
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'],
-        storageState: 'tests/playwright/.auth/user.json'
+        storageState: 'tests/playwright/.auth/customer.json',
+        viewport: { width: 1920, height: 1080 }
        },
        dependencies: ['setup'],
     },
