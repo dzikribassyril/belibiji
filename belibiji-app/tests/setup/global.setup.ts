@@ -1,6 +1,6 @@
 import { test as setup, expect } from '@playwright/test';
 
-const authFile = 'tests/playwright/.auth/user.json';
+const authFile = 'tests/playwright/.auth/customer.json';
 
 setup('Global Setup: Login Sekali', async ({ page }) => {
     await page.goto('/'); 
