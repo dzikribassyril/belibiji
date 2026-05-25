@@ -108,6 +108,10 @@ export default function AdminProductsPage() {
   };
 
   const handleSave = async () => {
+    if (Number(form.quantity) < 0) {
+      showToast('error', 'Stok (kuantitas) tidak boleh bernilai negatif.');
+      return;
+    }
     setSaving(true);
     try {
       const fd = new FormData();

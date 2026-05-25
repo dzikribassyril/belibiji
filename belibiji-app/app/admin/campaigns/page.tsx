@@ -106,6 +106,15 @@ export default function AdminCampaignsPage() {
   };
 
   const handleSave = async () => {
+    if (Number(form.targetAmount) < 0) {
+      showToast('error', 'Target Donasi tidak boleh bernilai negatif.');
+      return;
+    }
+    if (form.startDate && form.endDate && new Date(form.endDate) < new Date(form.startDate)) {
+      showToast('error', 'Tanggal Selesai tidak boleh mendahului Tanggal Mulai.');
+      return;
+    }
+
     setSaving(true);
     try {
       const fd = new FormData();
