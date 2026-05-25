@@ -99,10 +99,10 @@ export default function AdminUsersPage() {
       {/* Summary Pills */}
       <div className="flex gap-3 mb-6 flex-wrap">
         {[
-          { label: 'Total', count: counts.total, cls: 'bg-slate-100 text-slate-600 border-slate-200', val: '' },
-          { label: 'Admin', count: counts.admin, cls: 'bg-purple-100 text-purple-700 border-purple-200', val: 'ADMIN' },
-          { label: 'Customer', count: counts.customer, cls: 'bg-blue-100 text-blue-700 border-blue-200', val: 'CUSTOMER' },
-          { label: 'Petani', count: counts.petani, cls: 'bg-green-100 text-green-700 border-green-200', val: 'PETANI' },
+          { label: 'Total', count: counts.total, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700', val: '' },
+          { label: 'Admin', count: counts.admin, cls: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800', val: 'ADMIN' },
+          { label: 'Customer', count: counts.customer, cls: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800', val: 'CUSTOMER' },
+          { label: 'Petani', count: counts.petani, cls: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800', val: 'PETANI' },
         ].map(p => (
           <button
             key={p.val}
