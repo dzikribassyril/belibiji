@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { Suspense, useState, type FormEvent } from 'react';
 import { resetPassword } from '@/lib/api/auth';
 import styles from './reset.module.css';
 
-export default function ResetPasswordPage() {
+function ResetPasswordPageContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token') ?? '';
   const hasToken = token.length > 0;
@@ -120,5 +120,13 @@ export default function ResetPasswordPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<main className={styles.page}>Memuat...</main>}>
+      <ResetPasswordPageContent />
+    </Suspense>
   );
 }
