@@ -19,7 +19,8 @@ const PAGE_TITLES: Record<string, string> = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { loading, isAdmin, user } = useAdminAuth();
   const pathname = usePathname();
-  const title = PAGE_TITLES[pathname] ?? 'Admin Dashboard';
+  const title = PAGE_TITLES[pathname]
+    ?? (pathname.startsWith('/admin/products/') ? 'Detail Produk' : 'Admin Dashboard');
 
   if (loading) {
     return (
@@ -35,9 +36,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!isAdmin) return null;
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
       <AdminSidebar />
-      <div className="flex-1 flex flex-col ml-60">
+      <div className="flex-1 flex flex-col ml-60 min-w-0">
         <AdminHeader user={user} title={title} />
         <main className="flex-1 p-7">{children}</main>
       </div>

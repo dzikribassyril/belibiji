@@ -48,7 +48,7 @@ export default function Campaign() {
   };
 
   return (
-    <div className="bg-green-50 min-h-screen font-sans">
+    <div className="bg-green-50 dark:bg-gray-900 min-h-screen font-sans transition-colors">
       <Header />
 
       {/* Hero Banner */}
@@ -70,15 +70,15 @@ export default function Campaign() {
       {/* Main Content */}
       <main className="px-5 py-10">
         <div className="mb-8">
-          <h2 className="text-3xl font-bold text-black">Kampanye Aktif</h2>
+          <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide">Kampanye Aktif</h2>
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-gray-500">
+          <div className="text-center py-20 text-gray-500 dark:text-gray-400">
             Memuat kampanye...
           </div>
         ) : campaigns.length === 0 ? (
-          <div className="text-center py-20 text-gray-500">
+          <div className="text-center py-20 text-gray-500 dark:text-gray-400">
             Tidak ada kampanye tersedia
           </div>
         ) : (

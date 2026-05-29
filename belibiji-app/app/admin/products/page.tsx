@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getToken } from '@/lib/api/auth';
 import StatusBadge from '../components/StatusBadge';
@@ -145,8 +146,8 @@ export default function AdminProductsPage() {
 
   const fmt = (n: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 
-  const inputCls = "w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all bg-white text-slate-900 placeholder-slate-400";
-  const labelCls = "block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 ml-1";
+  const inputCls = "w-full px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all bg-white dark:bg-gray-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400";
+  const labelCls = "block text-xs font-black text-slate-500 dark:text-gray-400 uppercase tracking-widest mb-2 ml-1";
 
   return (
     <>
@@ -154,20 +155,20 @@ export default function AdminProductsPage() {
 
       {toast && <div className={`mb-5 px-5 py-4 rounded-xl text-sm font-bold border animate-in slide-in-from-top-2 duration-300 ${toast.type === 'success' ? 'bg-green-50 text-green-700 border-green-100' : 'bg-red-50 text-red-600 border-red-100'}`}>{toast.msg}</div>}
 
-      <div className="bg-white text-slate-900 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-black text-green-900 text-lg">Katalog Produk</h2>
-          <button onClick={openCreate} className="px-4 py-2 rounded-xl bg-green-600 text-white text-xs font-black hover:bg-green-700 transition-all active:scale-95 shadow-lg shadow-green-100">＋ Tambah Produk</button>
+      <div className="bg-white dark:bg-gray-800 text-slate-900 dark:text-white rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+          <h2 className="font-black text-green-900 dark:text-green-400 text-lg">Katalog Produk</h2>
+          <button onClick={openCreate} className="px-4 py-2 rounded-xl bg-green-600 text-white text-xs font-black hover:bg-green-700 transition-all active:scale-95 shadow-lg shadow-green-100 dark:shadow-green-900/20">＋ Tambah Produk</button>
         </div>
-        <div className="flex gap-3 px-6 py-4 bg-slate-50 border-b border-slate-200 flex-wrap">
+        <div className="flex gap-3 px-6 py-4 bg-slate-50 dark:bg-gray-800/50 border-b border-slate-200 dark:border-gray-700 flex-wrap">
           <input
-            className="flex-1 min-w-56 px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 placeholder-slate-400"
+            className="flex-1 min-w-56 px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400"
             placeholder="Cari nama produk..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
           <select
-            className="px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 cursor-pointer font-bold"
+            className="px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white cursor-pointer font-bold"
             value={catFilter}
             onChange={e => setCatFilter(e.target.value)}
           >
@@ -175,7 +176,7 @@ export default function AdminProductsPage() {
             {CATS.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
           <select
-            className="px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 cursor-pointer font-bold"
+            className="px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white cursor-pointer font-bold"
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
           >
@@ -190,41 +191,53 @@ export default function AdminProductsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 text-left">
+                <tr className="bg-gray-50 dark:bg-gray-800/50 text-left">
                   {['#', 'Gambar', 'Nama Produk', 'Kategori', 'Status', 'Harga', 'Stok', 'Supplier', 'Aksi'].map(h => (
-                    <th key={h} className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">{h}</th>
+                    <th key={h} className="px-6 py-4 text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
-                  <tr><td colSpan={9} className="py-24 text-center text-gray-400">
+                  <tr><td colSpan={9} className="py-24 text-center text-gray-400 dark:text-gray-500">
                     <div className="text-4xl mb-3">🌱</div>
                     <p className="text-lg font-bold">Tidak ada produk ditemukan.</p>
                   </td></tr>
                 ) : filtered.map((p, i) => (
-                  <tr key={p.productId} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 text-slate-400 font-mono text-sm">{i + 1}</td>
+                  <tr key={p.productId} className="border-t border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <td className="px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-sm">{i + 1}</td>
                     <td className="px-6 py-4">
                       {p.imageUrl
-                        ? <img src={p.imageUrl} alt={p.productName} className="w-12 h-12 rounded-xl object-cover border border-gray-100 shadow-sm" />
-                        : <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-xl">🌱</div>}
+                        ? <img src={p.imageUrl} alt={p.productName} className="w-12 h-12 rounded-xl object-cover border border-gray-100 dark:border-gray-600 shadow-sm" />
+                        : <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xl">🌱</div>}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-black text-sm text-slate-900">{p.productName}</div>
-                      {p.variety && <div className="font-mono text-xs text-slate-400 mt-0.5">{p.variety.name}</div>}
+                      <Link
+                        href={`/admin/products/${p.productId}`}
+                        className="font-black text-sm text-slate-900 dark:text-white hover:text-green-700 dark:hover:text-green-400 transition-colors"
+                      >
+                        {p.productName}
+                      </Link>
+                      {p.variety && <div className="font-mono text-xs text-slate-400 dark:text-slate-500 mt-0.5">{p.variety.name}</div>}
                     </td>
                     <td className="px-6 py-4"><StatusBadge status={p.category} /></td>
                     <td className="px-6 py-4"><StatusBadge status={p.status} /></td>
-                    <td className="px-6 py-4 font-black text-sm text-green-700">{fmt(Number(p.price))}</td>
+                    <td className="px-6 py-4 font-black text-sm text-green-700 dark:text-green-400">{fmt(Number(p.price))}</td>
                     <td className="px-6 py-4">
-                      <span className={`font-black text-sm ${p.quantity < 10 ? 'text-red-500' : 'text-slate-700'}`}>{p.quantity}</span>
+                      <span className={`font-black text-sm ${p.quantity < 10 ? 'text-red-500 dark:text-red-400' : 'text-slate-700 dark:text-slate-300'}`}>{p.quantity}</span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-600 font-medium">{p.supplier?.farmName ?? '—'}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 font-medium">{p.supplier?.farmName ?? '—'}</td>
                     <td className="px-6 py-4">
                       <div className="flex gap-2">
-                        <button onClick={() => openEdit(p)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all active:scale-90" title="Edit">✏️</button>
-                        <button onClick={() => setDelConfirm(p)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-all active:scale-90" title="Hapus">🗑️</button>
+                        <Link
+                          href={`/admin/products/${p.productId}`}
+                          className="w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-all active:scale-90"
+                          title="Detail & Ulasan"
+                        >
+                          🧾
+                        </Link>
+                        <button onClick={() => openEdit(p)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-all active:scale-90" title="Edit">✏️</button>
+                        <button onClick={() => setDelConfirm(p)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all active:scale-90" title="Hapus">🗑️</button>
                       </div>
                     </td>
                   </tr>
@@ -237,7 +250,7 @@ export default function AdminProductsPage() {
 
       {/* Create/Edit Modal */}
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editProduct ? `📝 Edit Product` : '🌱 Tambah Produk Baru'} maxWidth="max-w-2xl">
-        <div className="grid grid-cols-2 gap-5 text-slate-900">
+        <div className="grid grid-cols-2 gap-5">
           <div className="col-span-2"><label className={labelCls}>Nama Produk *</label><input className={inputCls} value={form.productName} onChange={e => setForm({ ...form, productName: e.target.value })} placeholder="Contoh: Benih Padi Ciherang" /></div>
           <div><label className={labelCls}>Kategori *</label><select className={inputCls} value={form.category} onChange={e => setForm({ ...form, category: e.target.value as Cat })}>{CATS.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
           <div><label className={labelCls}>Status *</label><select className={inputCls} value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>{STATUSES.map(s => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}</select></div>
@@ -247,20 +260,20 @@ export default function AdminProductsPage() {
             <label className={labelCls}>Upload Gambar Product</label>
             <div className="mt-1 flex items-center gap-4">
               <label className="flex-1 cursor-pointer">
-                <div className="px-5 py-4 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50 hover:bg-white hover:border-green-500 hover:shadow-lg hover:shadow-green-50/50 transition-all text-center">
-                  <span className="text-sm font-black text-slate-500">
+                <div className="px-5 py-4 border-2 border-dashed border-slate-200 dark:border-gray-600 rounded-2xl bg-slate-50 dark:bg-gray-700/50 hover:bg-white dark:hover:bg-gray-700 hover:border-green-500 hover:shadow-lg hover:shadow-green-50/50 transition-all text-center">
+                  <span className="text-sm font-black text-slate-500 dark:text-gray-400">
                     {selectedFile ? `📄 ${selectedFile.name}` : '📁 Klik untuk pilih gambar...'}
                   </span>
                   <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
                 </div>
               </label>
               {previewUrl && (
-                <div className="w-20 h-20 rounded-2xl border border-slate-100 overflow-hidden flex-shrink-0 shadow-sm">
+                <div className="w-20 h-20 rounded-2xl border border-slate-100 dark:border-gray-600 overflow-hidden flex-shrink-0 shadow-sm">
                   <img src={previewUrl} alt="preview" className="w-full h-full object-cover" />
                 </div>
               )}
             </div>
-            <p className="text-[10px] text-slate-400 mt-2 font-medium">Maks. 5MB (JPG, PNG, WebP, GIF)</p>
+            <p className="text-[10px] text-slate-400 dark:text-gray-500 mt-2 font-medium">Maks. 5MB (JPG, PNG, WebP, GIF)</p>
           </div>
           {!editProduct && (
             <>
@@ -271,9 +284,9 @@ export default function AdminProductsPage() {
           )}
           <div className="col-span-2"><label className={labelCls}>Deskripsi</label><textarea className={`${inputCls} resize-y min-h-[80px]`} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Deskripsi produk..." /></div>
         </div>
-        <div className="flex gap-3 justify-end pt-5 mt-4 border-t border-gray-100">
-          <button onClick={() => setModalOpen(false)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-400 hover:text-gray-600 transition-colors">Batal</button>
-          <button onClick={handleSave} disabled={saving} className="px-6 py-2.5 rounded-xl bg-green-600 text-white text-sm font-black hover:bg-green-700 transition-all active:scale-95 shadow-lg shadow-green-100 disabled:opacity-50">{saving ? 'Menyimpan...' : editProduct ? 'Simpan Perubahan' : 'Buat Produk'}</button>
+        <div className="flex gap-3 justify-end pt-5 mt-4 border-t border-gray-100 dark:border-gray-700">
+          <button onClick={() => setModalOpen(false)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">Batal</button>
+          <button onClick={handleSave} disabled={saving} className="px-6 py-2.5 rounded-xl bg-green-600 text-white text-sm font-black hover:bg-green-700 transition-all active:scale-95 shadow-lg shadow-green-100 dark:shadow-green-900/20 disabled:opacity-50">{saving ? 'Menyimpan...' : editProduct ? 'Simpan Perubahan' : 'Buat Produk'}</button>
         </div>
       </Modal>
 
