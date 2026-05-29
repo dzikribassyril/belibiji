@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/app/components/Header';
@@ -19,7 +19,7 @@ interface CartItem {
 
 const SHIPPING_COST = 30000;
 
-export default function CheckoutPage() {
+function CheckoutPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const mode = searchParams.get('mode');
@@ -283,5 +283,25 @@ export default function CheckoutPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-green-50 flex flex-col">
+          <Header />
+          <main className="flex-grow py-10 px-5">
+            <div className="max-w-6xl mx-auto text-center py-20 text-gray-500">
+              Memuat checkout...
+            </div>
+          </main>
+          <Footer />
+        </div>
+      }
+    >
+      <CheckoutPageContent />
+    </Suspense>
   );
 }
