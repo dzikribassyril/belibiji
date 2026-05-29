@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "belibiji_token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ZmZiODA1Zi1hNmI0LTQ4MWYtOTBhOS0zOWZlNjlkNzRiYjIiLCJlbWFpbCI6ImhhbXVkMTIzQGV4YW1wbGUuY29tIiwiaWF0IjoxNzc5MDEyMjExLCJleHAiOjE3NzkwOTg2MTF9.Um1EHhK70--mVrnOceop2jbt_DN-dY99H5zGsT8GQL0",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1779617011,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "belibiji_user",
+          "value": "{\"id\":\"6ffb805f-a6b4-481f-90a9-39fe69d74bb2\",\"email\":\"hamud123@example.com\",\"name\":\"Hamud\"}"
+        }
+      ]
+    }
+  ]
+}
