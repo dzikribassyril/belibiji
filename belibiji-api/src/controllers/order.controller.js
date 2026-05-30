@@ -188,7 +188,7 @@ export const createOrder = async (req, res, next) => {
 
 		// Generate Midtrans transaction (outside transaction)
 		const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
-		const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+		const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 		const midtransParameter = {
 			transaction_details: {
 				order_id: `ORDER-${result.order.orderId}`,
