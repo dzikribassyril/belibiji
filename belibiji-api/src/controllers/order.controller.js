@@ -187,6 +187,7 @@ export const createOrder = async (req, res, next) => {
 		});
 
 		// Generate Midtrans transaction (outside transaction)
+		const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
 		const midtransParameter = {
 			transaction_details: {
 				order_id: `ORDER-${result.order.orderId}`,
@@ -197,6 +198,7 @@ export const createOrder = async (req, res, next) => {
 				email: customer.email || '',
 				phone: customer.phone || '',
 			},
+			notification_url: `${baseUrl}/api/v1/midtrans/notification`,
 			item_details: [
 				...result.order.orderItems.map((item) => ({
 					id: item.productId,

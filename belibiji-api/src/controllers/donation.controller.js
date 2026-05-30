@@ -263,6 +263,7 @@ export const createDonation = async (req, res, next) => {
 
         const orderId = `DONATION-${donation.donationId}`;
 
+        const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
         const midtransParameter = {
             transaction_details: {
                 order_id : orderId,
@@ -273,6 +274,7 @@ export const createDonation = async (req, res, next) => {
                 email: user?.email || '',
                 phone: user?.phone || '',
             },
+            notification_url: `${baseUrl}/api/v1/midtrans/notification`,
             item_details:[
                 {
                     id: campaignId,
