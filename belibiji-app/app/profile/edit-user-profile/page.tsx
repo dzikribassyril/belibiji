@@ -135,6 +135,11 @@ export default function EditUserProfilePage() {
   // ── Handlers ────────────────────────────────────────────
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
+    if (name === 'phone') {
+      const onlyNums = value.replace(/[^0-9]/g, '');
+      setForm((prev) => ({ ...prev, [name]: onlyNums }));
+      return;
+    }
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -394,8 +399,14 @@ export default function EditUserProfilePage() {
               <button
                 type="button"
                 onClick={() => {
+                  if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.address.trim()) {
+                    setError('Nama, Email, Nomor Telpon, dan Alamat tidak boleh kosong.');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                  }
                   if (form.password && form.password !== form.confirmPassword) {
                     setError('Password dan konfirmasi password tidak sama.');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                     return;
                   }
                   setError(null);
