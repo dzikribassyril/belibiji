@@ -81,8 +81,8 @@ export default function AdminDashboardPage() {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-green-700 text-sm font-black uppercase tracking-widest">Memuat Dashboard...</p>
+          <div className="w-12 h-12 border-4 border-green-200 dark:border-green-900/50 border-t-green-500 dark:border-t-green-400 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-green-700 dark:text-green-400 text-sm font-black uppercase tracking-widest">Memuat Dashboard...</p>
         </div>
       </div>
     );
@@ -97,7 +97,7 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-400 mb-8 font-medium">Selamat datang di panel admin BeliBiji. Berikut ringkasan data terkini.</p>
+      <p className="text-sm text-gray-400 dark:text-gray-500 mb-8 font-medium">Selamat datang di panel admin BeliBiji. Berikut ringkasan data terkini.</p>
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">

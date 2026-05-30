@@ -203,7 +203,15 @@ export default function EditKebunProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowConfirm(true)}
+                onClick={() => {
+                  if (!form.farmName.trim() || !form.farmLocation.trim()) {
+                    setError('Nama Kebun dan Lokasi tidak boleh kosong.');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                  }
+                  setError(null);
+                  setShowConfirm(true);
+                }}
                 disabled={saving}
                 className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
