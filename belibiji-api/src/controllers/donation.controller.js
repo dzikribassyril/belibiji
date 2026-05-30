@@ -288,6 +288,13 @@ export const createDonation = async (req, res, next) => {
                 }
             ],
         }
+
+        console.log('🔗 Midtrans Redirect URLs (Donation):', {
+            finish_redirect_url: midtransParameter.finish_redirect_url,
+            unfinish_redirect_url: midtransParameter.unfinish_redirect_url,
+            error_redirect_url: midtransParameter.error_redirect_url,
+            notification_url: midtransParameter.notification_url,
+        });
         const midtransTransaction = await snap.createTransaction(midtransParameter);
 
         const updatedDonation = await prisma.donation.update({
