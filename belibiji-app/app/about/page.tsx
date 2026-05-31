@@ -6,14 +6,14 @@ import Header from '@/app/components/Header';
 
 export default function AboutPage() {
   return (
-    <div className="bg-green-50 min-h-screen font-sans">
+    <div className="bg-green-50 dark:bg-gray-900 min-h-screen font-sans">
       <Header />
 
       {/* Hero Section */}
       <section className="relative h-[300px] md:h-[450px] w-full flex items-center justify-center overflow-hidden">
         {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
-          <Image 
+          <Image
             src="/asset/about-us.png" // Ganti dengan path gambar tangan melingkar kamu
             alt="Team Collaboration"
             fill
@@ -30,19 +30,15 @@ export default function AboutPage() {
 
       {/* Content Section */}
       <section className="max-w-4xl mx-auto px-6 py-16 text-center">
-        <p className="text-lg md:text-xl leading-relaxed font-semibold text-gray-800">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod 
-          tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim 
-          veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex 
-          ea commodo consequat. Duis aute irure dolor in reprehenderit in 
-          voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+        <p className="text-lg md:text-xl leading-relaxed font-semibold text-gray-800 dark:text-gray-200">
+          BeliBiji adalah platform e-commerce agrikultur modern yang lahir dari sebuah misi sederhana: menghubungkan para petani dan penyedia benih berkualitas dengan para pembudidaya. Kami percaya bahwa hasil panen yang luar biasa selalu dimulai dari satu benih yang baik dan rasa saling percaya antara produsen dan pembeli.
         </p>
-        
+
         {/* Dekorasi Garis bawah biru seperti di gambar (opsional jika itu bagian dari desain) */}
         <div className="mt-8 space-y-1">
-            <div className="h-[2px] w-full bg-blue-500 opacity-20"></div>
-            <div className="h-[2px] w-full bg-blue-500 opacity-20"></div>
-            <div className="h-[2px] w-full bg-blue-500 opacity-20"></div>
+          <div className="h-[2px] w-full bg-blue-500 opacity-20"></div>
+          <div className="h-[2px] w-full bg-blue-500 opacity-20"></div>
+          <div className="h-[2px] w-full bg-blue-500 opacity-20"></div>
         </div>
       </section>
 

@@ -94,27 +94,27 @@ export default function UserProfilePage() {
   // ── Render ───────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
         <Header />
         <div className="flex items-center justify-center py-24">
-          <p className="text-gray-500 text-sm">Memuat profil…</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Memuat profil…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
       <Header />
 
       <main className="max-w-3xl mx-auto px-4 py-10">
-        <div className="bg-white rounded-2xl shadow-sm p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-8">
 
           {/* ── Top section: avatar + label ── */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
             {/* Avatar */}
             <div className="flex-shrink-0 flex flex-col items-center gap-2">
-              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 shadow">
+              <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 dark:border-gray-700 shadow">
                 {profile?.imageUrl ? (
                   <img src={profile.imageUrl} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -133,11 +133,11 @@ export default function UserProfilePage() {
 
             {/* Welcome text */}
             <div className="flex flex-col justify-center">
-              <h1 className="text-2xl font-extrabold text-gray-800">
+              <h1 className="text-2xl font-extrabold text-gray-800 dark:text-gray-100">
                 {profile?.name ?? 'Pengguna'}
               </h1>
-              <p className="text-sm text-gray-500 mt-1">{profile?.email}</p>
-              <span className="mt-2 inline-block bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full w-fit">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{profile?.email}</p>
+              <span className="mt-2 inline-block bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-semibold px-3 py-1 rounded-full w-fit">
                 {profile?.role ?? 'User'}
               </span>
             </div>
@@ -145,7 +145,7 @@ export default function UserProfilePage() {
 
           {/* ── Error banner ── */}
           {error && (
-            <div className="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            <div className="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400">
               {error}
             </div>
           )}
@@ -156,7 +156,7 @@ export default function UserProfilePage() {
             {profile?.role?.toUpperCase() === 'PETANI' && (
               <div
                 onClick={() => router.push('/profile/kebun-profile')}
-                className="mt-6 flex items-center justify-between w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold text-yellow-600 cursor-pointer hover:bg-yellow-50 transition-colors"
+                className="mt-6 flex items-center justify-between w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm font-bold text-yellow-600 dark:text-yellow-500 cursor-pointer hover:bg-yellow-50 dark:hover:bg-yellow-900/20 transition-colors"
               >
                 <span>Profil Kebun</span>
                 <span>→</span>
@@ -164,39 +164,39 @@ export default function UserProfilePage() {
             )}
             <div
               onClick={() => router.push('/profile/change-password')}
-              className="mt-3 flex items-center justify-between w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold text-green-700 cursor-pointer hover:bg-green-50 transition-colors"
+              className="mt-3 flex items-center justify-between w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm font-bold text-green-700 dark:text-green-500 cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
             >
               <span>Ubah Kata Sandi</span>
               <span>→</span>
             </div>
             {/* Username / Name */}
             <div className="flex flex-col gap-1.5">
-              <span className="font-bold text-gray-800">Username</span>
-              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+              <span className="font-bold text-gray-800 dark:text-gray-200">Username</span>
+              <p className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
                 {profile?.name || '—'}
               </p>
             </div>
 
             {/* E-Mail */}
             <div className="flex flex-col gap-1.5">
-              <span className="font-bold text-gray-800">E-Mail</span>
-              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+              <span className="font-bold text-gray-800 dark:text-gray-200">E-Mail</span>
+              <p className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
                 {profile?.email || '—'}
               </p>
             </div>
 
             {/* Nomor Telpon */}
             <div className="flex flex-col gap-1.5">
-              <span className="font-bold text-gray-800">Nomor Telpon</span>
-              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+              <span className="font-bold text-gray-800 dark:text-gray-200">Nomor Telpon</span>
+              <p className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
                 {profile?.phone || '—'}
               </p>
             </div>
 
             {/* Alamat */}
             <div className="flex flex-col gap-1.5">
-              <span className="font-bold text-gray-800">Alamat</span>
-              <p className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+              <span className="font-bold text-gray-800 dark:text-gray-200">Alamat</span>
+              <p className="w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
                 {profile?.address || '—'}
               </p>
             </div>
