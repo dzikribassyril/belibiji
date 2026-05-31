@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { midtransNotification } from "../controllers/midtrans.controller.js";
+import { midtransNotification, midtransRedirectAfterPayment } from "../controllers/midtrans.controller.js";
 
 const midtransNotifRoute = Router();
 
@@ -27,5 +27,7 @@ const midtransNotifRoute = Router();
  *        description: OK
  */
 midtransNotifRoute.post('/notification', midtransNotification)
+
+midtransNotifRoute.get('/finish', midtransRedirectAfterPayment)
 
 export default midtransNotifRoute;
