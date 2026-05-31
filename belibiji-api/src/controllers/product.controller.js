@@ -72,6 +72,11 @@ const deleteImageFromSupabase = async (imageUrl) => {
     }
 };
 
+const parseInteger = (value, fallback) => {
+	const parsed = Number.parseInt(value, 10);
+	return Number.isFinite(parsed) ? parsed : fallback;
+};
+
 
 export const getProducts = async (req, res , next) => {
     try {
@@ -304,3 +309,54 @@ export const deleteProduct = async(req,res,next)=>{
         next(error)
     }
 }
+
+export const getPopularProducts = async (req, res, next) => {
+	try {
+		const minRatingRaw = req.query.minRating;
+		const limitRaw = req.query.limit;
+		const offsetRaw = req.query.offset;
+
+		const minRating = minRatingRaw === undefined ? 0 : Number(minRatingRaw);
+		if (!Number.isFinite(minRating) || minRating < 0 || minRating > 5) {
+			return res.status(400).json({ message: 'minRating must be between 0 and 5' });
+		}
+
+		const limit = parseInteger(limitRaw, 10);
+		if (!Number.isFinite(limit) || limit < 1 || limit > 100) {
+			return res.status(400).json({ message: 'limit must be between 1 and 100' });
+		}
+
+		const offset = parseInteger(offsetRaw, 0);
+		if (!Number.isFinite(offset) || offset < 0) {
+			return res.status(400).json({ message: 'offset must be 0 or greater' });
+		}
+
+		const popularProducts = await prisma.$queryRaw`
+			SELECT
+				product_id AS "productId",
+				product_name AS "productName",
+				image_url AS "imageUrl",
+				category,
+				price,
+				total_bought AS "totalBought",
+				avg_rating AS "avgRating",
+				review_count AS "reviewCount"
+			FROM popular_products
+			WHERE avg_rating >= ${minRating}
+			ORDER BY total_bought DESC, avg_rating DESC
+			LIMIT ${limit} OFFSET ${offset};
+		`;
+
+		const normalizedProducts = popularProducts.map((product) => ({
+			...product,
+			totalBought: typeof product.totalBought === 'bigint' ? Number(product.totalBought) : product.totalBought,
+			reviewCount: typeof product.reviewCount === 'bigint' ? Number(product.reviewCount) : product.reviewCount,
+		}));
+
+		return res.status(200).json({
+			data: normalizedProducts,
+		});
+	} catch (error) {
+		next(error);
+	}
+};

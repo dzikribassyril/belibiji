@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createProduct, deleteProduct, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
+import { createProduct, deleteProduct, getPopularProducts, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import upload from "../middleware/upload.middleware.js";
 import { analyzeProductReviewSentiment, createProductReview, deleteProductReview, getAllProductReviewsAdmin, getProductReviews, getProductReviewsForAi, getReview, updateProductReview } from "../controllers/productReview.controller.js";
@@ -70,6 +70,38 @@ const productRoute = Router();
  *         $ref: '#/components/responses/BadRequest'
 */
 productRoute.get('/',getProducts);
+/**
+ * @swagger
+ * /api/v1/product/popular:
+ *   get:
+ *     tags: [Products]
+ *     summary: Get popular products by total bought, filterable by rating
+ *     parameters:
+ *       - in: query
+ *         name: minRating
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *           maximum: 5
+ *         description: Minimum average rating
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *         description: Max results
+ *       - in: query
+ *         name: offset
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *         description: Offset for pagination
+ *     responses:
+ *       200:
+ *         description: Popular products
+ */
+productRoute.get('/popular', getPopularProducts);
 productRoute.post('/',authenticate,authorizeAdmin,upload.single('imageFile'),createProduct);
 
 /**
