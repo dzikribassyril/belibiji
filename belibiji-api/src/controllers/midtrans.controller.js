@@ -134,3 +134,14 @@ export const midtransNotification = async (req, res, next) => {
     next(error);
   }
 };
+
+export const midtransRedirectAfterPayment = async (req,res,next)=>{
+  const { order_id, transaction_status, status_code } = req.query;
+
+  // Lu bisa tambahin logic tambahan di sini kalo mau (misal console.log)
+  console.log(`[Redirect UI] User selesai bayar order: ${order_id}`);
+
+  const baseUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+  const frontendUrl = `${baseUrl}/order/finish?order_id=${order_id}&transaction_status=${transaction_status}&status_code=${status_code}`;
+  return res.redirect(frontendUrl);
+}
