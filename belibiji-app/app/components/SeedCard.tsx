@@ -110,7 +110,7 @@ export default function SeedCard({
 
         {/* Content Section */}
         <div className="flex flex-col flex-grow p-5 text-left">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-600 dark:text-green-400 mb-1">Benih Populer</p>
+          {/* <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-600 dark:text-green-400 mb-1">Benih Populer</p> */}
           <h3 className="text-lg font-extrabold text-gray-900 dark:text-white leading-tight">{title}</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">{subtitle}</p>
 
