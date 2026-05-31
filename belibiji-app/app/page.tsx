@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import SeedCard from '@/app/components/SeedCard';
+import PopularProductCard from '@/app/components/PopularProductCard';
 import { addToCart } from '@/lib/cartCookie';
 
 interface Product {
@@ -19,6 +20,17 @@ interface Product {
     name: string;
     plantType: string;
   };
+}
+
+interface PopularProduct {
+  productId: string;
+  productName: string;
+  category: string;
+  price: number;
+  imageUrl: string;
+  totalBought?: number;
+  avgRating?: number;
+  reviewCount?: number;
 }
 
 interface Campaign {
@@ -89,13 +101,13 @@ const HOW_IT_WORKS = [
 ];
 
 export default function MainPage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [categorizedProducts, setCategorizedProducts] = useState<{ [key: string]: Product[] }>({});
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedSeed, setSelectedSeed] = useState<Product | null>(null);
   const [buyQty, setBuyQty] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [popularLoading, setPopularLoading] = useState(true);
   const [campaignLoading, setCampaignLoading] = useState(true);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successItemName, setSuccessItemName] = useState("");
@@ -103,28 +115,31 @@ export default function MainPage() {
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
-  // REMINDER: Update this with your actual ID from your database
-  const MY_SUPPLIER_ID = "isi-id-supplier-kamu-di-sini";
-
   // Fetch Popular Seeds
   useEffect(() => {
     const fetchPopularSeeds = async () => {
-      if (MY_SUPPLIER_ID === "isi-id-supplier-kamu-di-sini") {
-        setLoading(false);
-        return;
-      }
-
       try {
-        const response = await fetch(`${apiBaseUrl}/api/v1/product`);
+        const response = await fetch(`${apiBaseUrl}/api/v1/product/popular?minRating=4&limit=6&offset=0`);
         const json = await response.json();
 
-        if (json.data) {
-          setProducts(json.data.slice(0, 6));
+        if (json.data && Array.isArray(json.data)) {
+          const normalized = json.data.map((item: any) => ({
+            productId: item.productId,
+            productName: item.productName,
+            category: item.category,
+            price: Number(item.price) || 0,
+            imageUrl: item.imageUrl,
+            totalBought: typeof item.totalBought === 'number' ? item.totalBought : Number(item.totalBought),
+            avgRating: typeof item.avgRating === 'number' ? item.avgRating : Number(item.avgRating),
+            reviewCount: typeof item.reviewCount === 'number' ? item.reviewCount : Number(item.reviewCount),
+          }));
+
+          setPopularProducts(normalized.slice(0, 6));
         }
       } catch (error) {
         console.error("Gagal mengambil data produk populer:", error);
       } finally {
-        setLoading(false);
+        setPopularLoading(false);
       }
     };
 
@@ -185,6 +200,19 @@ export default function MainPage() {
 
     fetchProductsByCategory();
   }, [apiBaseUrl]);
+
+  const handleSelectPopular = async (productId: string) => {
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/v1/product/${productId}`);
+      const json = await response.json();
+      if (json.data) {
+        setSelectedSeed(json.data);
+        setBuyQty(1);
+      }
+    } catch (error) {
+      console.error('Gagal mengambil detail produk:', error);
+    }
+  };
 
   const handleAddToCart = () => {
     if (selectedSeed) {
@@ -258,18 +286,21 @@ export default function MainPage() {
             </button>
           </div>
 
-          {loading ? (
+          {popularLoading ? (
             <div className="text-center py-10 text-gray-400 italic">Memuat benih unggul...</div>
-          ) : products.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {products.slice(0, 3).map((seed) => (
-                <SeedCard
+          ) : popularProducts.length > 0 ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {popularProducts.slice(0, 4).map((seed) => (
+                <PopularProductCard
                   key={seed.productId}
                   title={seed.productName}
-                  subtitle={seed.variety?.name || seed.category}
+                  subtitle={CATEGORY_MAP[seed.category] || seed.category}
                   image={seed.imageUrl ?? '/asset/placeholder.jpg'}
                   price={`Rp ${seed.price.toLocaleString('id-ID')}`}
-                  onClick={() => { setSelectedSeed(seed); setBuyQty(1); }}
+                  avgRating={seed.avgRating}
+                  reviewCount={seed.reviewCount}
+                  totalBought={seed.totalBought}
+                  onClick={() => handleSelectPopular(seed.productId)}
                 />
               ))}
             </div>
