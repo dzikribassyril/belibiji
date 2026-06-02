@@ -30,7 +30,7 @@ const orderInclude = {
 		},
 	},
 };
-
+const baseUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 export const getOrders = async (req, res, next) => {
 	try {
 		const orders = await prisma.order.findMany({
@@ -211,6 +211,11 @@ export const createOrder = async (req, res, next) => {
 					name: 'Shipping Cost',
 				},
 			],
+			callbacks: {
+				finish: `${baseUrl}/order/finish`,
+				error: `${baseUrl}/order/finish`,
+				pending: `${baseUrl}/order/finish`,
+			}
 		};
 
 		const midtransTransaction = await snap.createTransaction(midtransParameter);
