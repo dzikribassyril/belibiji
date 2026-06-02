@@ -5,6 +5,15 @@ import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import { getCookie } from '@/lib/cookies';
 
+declare global {
+  interface Window {
+    snap: {
+      pay: (token: string, options: any) => void;
+    };
+  }
+}
+
+
 interface Campaign {
   campaignId: string;
   title: string;
@@ -37,6 +46,23 @@ export default function CampaignDetail() {
   const [donationAmount, setDonationAmount] = useState('');
   const [donationMessage, setDonationMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+
+  // Inside component, with other useEffects:
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+    script.async = true;
+    script.setAttribute('data-client-key', process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || '');
+    document.body.appendChild(script);
+
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const fetchCampaign = async () => {
@@ -110,11 +136,25 @@ export default function CampaignDetail() {
         return;
       }
 
-      // Redirect to Midtrans payment page
-      if (result.payment?.redirect_url) {
-        window.location.href = result.payment.redirect_url;
+      const snapToken = result.payment?.token;
+
+      if (snapToken && window.snap) {
+        window.snap.pay(snapToken, {
+          onSuccess: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=${res.transaction_status}&transaction_id=${res.transaction_id}&payment_type=${res.payment_type}`);
+          },
+          onPending: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=${res.transaction_status}&transaction_id=${res.transaction_id}&payment_type=${res.payment_type}`);
+          },
+          onError: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=failed&payment_type=${res.payment_type}`);
+          },
+          onClose: () => {
+            // user closed without paying
+          }
+        });
       } else {
-        alert('Gagal mendapatkan halaman pembayaran');
+        alert('Gagal memuat halaman pembayaran');
       }
     } catch (error) {
       console.error("Gagal melakukan donasi:", error);
