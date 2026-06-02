@@ -8,6 +8,14 @@ import Footer from '@/app/components/Footer';
 import { getCart, clearCart } from '@/lib/cartCookie';
 import { getCookie } from '@/lib/cookies';
 
+declare global {
+  interface Window {
+    snap: {
+      pay: (token: string, options: any) => void;
+    };
+  }
+}
+
 interface CartItem {
   productId: string;
   name: string;
@@ -34,6 +42,35 @@ function CheckoutPageContent() {
   const [address, setAddress] = useState('');
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+
+  // Load Midtrans Snap script
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+    script.async = true;
+    
+    // Set data-client-key BEFORE appending to DOM
+    const clientKey = process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || '';
+    script.setAttribute('data-client-key', clientKey);
+    
+    script.onload = () => {
+      console.log('Midtrans Snap script loaded successfully');
+      console.log('window.snap:', window.snap);
+    };
+    
+    script.onerror = () => {
+      console.error('Failed to load Midtrans Snap script');
+    };
+    
+    document.body.appendChild(script); 
+
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
 
   // Load cart from cookies
   useEffect(() => {
@@ -121,11 +158,30 @@ function CheckoutPageContent() {
         clearCart();
       }
 
-      // Redirect to Midtrans
-      if (result.data?.payment?.redirectUrl) {
-        window.location.href = result.data.payment.redirectUrl;
+      // ✅ This opens the Snap popup
+      const snapToken = result.data?.payment?.token; // or result.data?.snapToken — match your API response key
+
+      if (snapToken && window.snap) {
+        window.snap.pay(snapToken, {
+          onSuccess: (result: any) => {
+            console.log('Payment success:', result);
+            router.push(`/order/finish?order_id=${result.order_id}&transaction_status=${result.transaction_status}&transaction_id=${result.transaction_id}&payment_type=${result.payment_type}`);
+          },
+          onPending: (result: any) => {
+            console.log('Payment pending:', result);
+            router.push(`/order/finish?order_id=${result.order_id}&transaction_status=${result.transaction_status}&transaction_id=${result.transaction_id}&payment_type=${result.payment_type}`);
+          },
+          onError: (result: any) => {
+            console.error('Payment error:', result);
+            router.push(`/order/finish?order_id=${result.order_id}&transaction_status=failed&payment_type=${result.payment_type}`);
+          },
+          onClose: () => {
+            setSubmitting(false);
+          }
+        });
       } else {
-        alert('Gagal mendapatkan halaman pembayaran');
+        alert('Gagal memuat halaman pembayaran');
+        setSubmitting(false);
       }
     } catch (error) {
       console.error('Checkout error:', error);
