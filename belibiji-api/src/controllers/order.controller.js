@@ -217,11 +217,6 @@ export const createOrder = async (req, res, next) => {
 					name: 'Shipping Cost',
 				},
 			],
-			callbacks: {
-				finish: `${baseUrl}/order/finish`,
-				error: `${baseUrl}/order/finish`,
-				pending: `${baseUrl}/order/finish`,
-			}
 		};
 
 		console.log('🔗 Midtrans Redirect URLs:', {
