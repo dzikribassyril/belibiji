@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
@@ -76,7 +76,9 @@ const ORDER_STAGE_CONFIG: Record<OrderStage, { color: string; label: string; ico
 export default function OrderDetail() {
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
   const orderId = params.order_id as string;
+  const statusFromUrl = searchParams.get('status');
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -84,8 +86,29 @@ export default function OrderDetail() {
   const [reviewingProductId, setReviewingProductId] = useState<string | null>(null);
   const [reviewData, setReviewData] = useState<Record<string, { rating: number; comment: string }>>({});
   const [submittingReviewId, setSubmittingReviewId] = useState<string | null>(null);
+  const [paymentStatusMessage, setPaymentStatusMessage] = useState<{ type: 'success' | 'pending' | 'error'; message: string } | null>(null);
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+
+  // Handle payment status from Midtrans redirect
+  useEffect(() => {
+    if (statusFromUrl === 'success') {
+      setPaymentStatusMessage({
+        type: 'success',
+        message: '✓ Pembayaran berhasil diterima! Status akan diupdate dalam beberapa detik.'
+      });
+    } else if (statusFromUrl === 'pending') {
+      setPaymentStatusMessage({
+        type: 'pending',
+        message: '⏳ Pembayaran sedang diproses. Silakan tunggu konfirmasi.'
+      });
+    } else if (statusFromUrl === 'error') {
+      setPaymentStatusMessage({
+        type: 'error',
+        message: '✕ Pembayaran gagal. Silakan coba lagi.'
+      });
+    }
+  }, [statusFromUrl]);
 
   useEffect(() => {
     // Get user from localStorage (client-side only)
@@ -386,6 +409,17 @@ export default function OrderDetail() {
         >
           ← Kembali ke Riwayat Pesanan
         </button>
+
+        {/* Payment Status Message */}
+        {paymentStatusMessage && (
+          <div className={`mb-6 p-4 rounded-2xl font-semibold text-lg ${
+            paymentStatusMessage.type === 'success' ? 'bg-green-100 text-green-800 border-2 border-green-400' :
+            paymentStatusMessage.type === 'pending' ? 'bg-yellow-100 text-yellow-800 border-2 border-yellow-400' :
+            'bg-red-100 text-red-800 border-2 border-red-400'
+          }`}>
+            {paymentStatusMessage.message}
+          </div>
+        )}
 
         {/* Order Header */}
         <div className="bg-white rounded-2xl p-6 shadow-sm mb-6">

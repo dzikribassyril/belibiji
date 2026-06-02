@@ -9,6 +9,14 @@ import swaggerSpec from './config/swagger.js';
 import productRoute from './routes/product.routes.js';
 import orderRoute from './routes/order.routes.js';
 import midtransNotifRoute from './routes/midtrans.routes.js';
+
+// Log environment variables for debugging
+console.log('⚙️  Environment Configuration:');
+console.log('  BASE_URL:', process.env.BASE_URL || 'NOT SET');
+console.log('  BASE_URL_NGROK:', process.env.BASE_URL_NGROK || 'NOT SET');
+console.log('  FRONTEND_URL:', process.env.FRONTEND_URL || 'NOT SET');
+console.log('  MIDTRANS_IS_PRODUCTION:', process.env.MIDTRANS_IS_PRODUCTION || 'NOT SET');
+
 const app = express();
 
 const swaggerUiOptions = {

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import SeedCard from '@/app/components/SeedCard';
+import PopularProductCard from '@/app/components/PopularProductCard';
 import { getToken } from '@/lib/api/auth';
 import { CATEGORY_MAP } from '@/lib/categories';
 
@@ -21,6 +22,17 @@ interface Product {
     name: string;
     plantType: string;
   };
+}
+
+interface PopularProduct {
+  productId: string;
+  productName: string;
+  category: string;
+  price: number;
+  imageUrl: string | null;
+  totalBought?: number;
+  avgRating?: number;
+  reviewCount?: number;
 }
 
 // FIX 1: Define static seed data so marketplaceSeeds is not undefined
@@ -69,23 +81,25 @@ const marketplaceSeeds = [
 
 export default function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [popularLoading, setPopularLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [supplierStatus, setSupplierStatus] = useState<'none' | 'pending' | 'verified' | 'rejected'>('none');
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
   const router = useRouter();
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
   useEffect(() => {
     const fetchProductsAndStatus = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
         const token = getToken();
 
         // Fetch Supplier Status
         if (token) {
           try {
-            const suppRes = await fetch(`${apiUrl}/api/v1/supply/suppliers/me`, {
+            const suppRes = await fetch(`${apiBaseUrl}/api/v1/supply/suppliers/me`, {
               headers: { Authorization: `Bearer ${token}` },
               cache: 'no-store'
             });
@@ -107,7 +121,7 @@ export default function Marketplace() {
         }
 
         // Fetch Products
-        const endpoint = `${apiUrl}/api/v1/product`;        
+        const endpoint = `${apiBaseUrl}/api/v1/product`;        
         const response = await fetch(endpoint);
         const json = await response.json();
         
@@ -129,7 +143,37 @@ export default function Marketplace() {
 
     fetchProductsAndStatus();
     
-  }, []);
+  }, [apiBaseUrl]);
+
+  useEffect(() => {
+    const fetchPopularProducts = async () => {
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/v1/product/popular?minRating=4&limit=8&offset=0`);
+        const json = await response.json();
+
+        if (json.data && Array.isArray(json.data)) {
+          const normalized = json.data.map((item: any) => ({
+            productId: item.productId,
+            productName: item.productName,
+            category: item.category,
+            price: Number(item.price) || 0,
+            imageUrl: item.imageUrl ?? null,
+            totalBought: typeof item.totalBought === 'number' ? item.totalBought : Number(item.totalBought),
+            avgRating: typeof item.avgRating === 'number' ? item.avgRating : Number(item.avgRating),
+            reviewCount: typeof item.reviewCount === 'number' ? item.reviewCount : Number(item.reviewCount),
+          }));
+
+          setPopularProducts(normalized);
+        }
+      } catch (error) {
+        console.error('❌ Gagal mengambil produk populer:', error);
+      } finally {
+        setPopularLoading(false);
+      }
+    };
+
+    fetchPopularProducts();
+  }, [apiBaseUrl]);
 
   const handleSellProduct = () => {
     const token = getToken();
@@ -203,13 +247,35 @@ export default function Marketplace() {
 
       {/* Main Content */}
       <main className="px-5 py-10 max-w-7xl mx-auto">
-        {/* Popular Section (Placeholder) */}
+        {/* Popular Section */}
         <div className="mb-12">
           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide mb-6">Populer</h2>
-          <div className="text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
-            <p className="font-semibold text-lg">Belum ada produk populer saat ini.</p>
-            <p className="text-sm mt-1">Produk dengan penjualan tertinggi akan muncul di sini.</p>
-          </div>
+          {popularLoading ? (
+            <div className="text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+              Memuat produk populer...
+            </div>
+          ) : popularProducts.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {popularProducts.slice(0, 4).map((seed) => (
+                <PopularProductCard
+                  key={seed.productId}
+                  title={seed.productName}
+                  subtitle={CATEGORY_MAP[seed.category] || seed.category}
+                  image={seed.imageUrl ?? '/asset/placeholder.jpg'}
+                  price={`Rp ${seed.price.toLocaleString('id-ID')}`}
+                  avgRating={seed.avgRating}
+                  reviewCount={seed.reviewCount}
+                  totalBought={seed.totalBought}
+                  onClick={() => router.push(`/marketplace/${seed.productId}`)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <p className="font-semibold text-lg">Belum ada produk populer saat ini.</p>
+              <p className="text-sm mt-1">Produk dengan penjualan tertinggi akan muncul di sini.</p>
+            </div>
+          )}
         </div>
 
         {/* Semua Produk Section */}

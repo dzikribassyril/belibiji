@@ -226,6 +226,7 @@ export default function ProductDetail() {
                   src={product.imageUrl}
                   alt={product.productName}
                   fill
+                  priority
                   className="object-contain"
                 />
               </div>
