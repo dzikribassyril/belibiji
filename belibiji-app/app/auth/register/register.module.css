@@ -53,6 +53,30 @@
   text-align: center;
 }
 
+.topLinks {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+.backLink,
+.greenLink {
+  color: #03ac0e;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.backLink::before {
+  content: '← ';
+}
+
+.backLink:hover,
+.greenLink:hover {
+  text-decoration: underline;
+}
+
 .registerCard h2 {
   margin-top: 0;
   margin-bottom: 8px;

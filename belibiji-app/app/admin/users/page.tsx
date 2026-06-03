@@ -64,7 +64,7 @@ export default function AdminUsersPage() {
     if (!delConfirm) return;
     setSaving(true);
     try {
-      const res = await fetch(`${API}/api/v1/user/${delConfirm.userId}`, {
+      const res = await fetch(`${API}/api/v1/user/admin/${delConfirm.userId}`, {
         method: 'DELETE',
         headers: authH(),
       });
