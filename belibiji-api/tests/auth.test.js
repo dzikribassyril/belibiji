@@ -7,30 +7,25 @@ vi.mock('../src/services/emailService.js', () => {
   };
 });
 
-const created = {
-  userId: null,
-};
-
-const testTag = `test-${Date.now()}`;
-const testUser = {
-  name: `User ${testTag}`,
-  email: `user-${testTag}@example.com`,
-  password: 'password123',
-  phone: '081234567890',
-  address: 'Jl. Merdeka No. 10',
-  city: 'Bandung',
-  province: 'Jawa Barat'
-};
-
+let testTag;
 let app;
 let prisma;
+let createdUserId;
+let verifyToken;
 
-const debugStep = (step, status, note) => {
-  console.info(`[AUTH][${step}] ${status} ${note}`);
-};
+const testUser = {};
 
 describe('Auth API', () => {
   beforeAll(async () => {
+    testTag = `test-${Date.now()}`;
+    testUser.name = `User ${testTag}`;
+    testUser.email = `user-${testTag}@example.com`;
+    testUser.password = 'password123';
+    testUser.phone = '081234567890';
+    testUser.address = 'Jl. Merdeka No. 10';
+    testUser.city = 'Bandung';
+    testUser.province = 'Jawa Barat';
+
     const appModule = await import('../src/app.js');
     const prismaModule = await import('../src/config/db.js');
     app = appModule.default;
@@ -38,96 +33,78 @@ describe('Auth API', () => {
   });
 
   afterAll(async () => {
-    if (created.userId) {
-      await prisma.user.deleteMany({ where: { userId: created.userId } });
-    }
+    await prisma.user.deleteMany({
+      where: { email: { contains: testTag } }
+    });
+    
     await prisma.$disconnect();
     vi.restoreAllMocks(); 
   });
 
-  it('runs complete authentication flow with email verification', async () => {
-    
-    // Step 1: Sign Up Success (User is unverified)
-    const signUpResponse = await request(app)
-      .post('/api/v1/auth/sign-up')
-      .send(testUser);
+  describe('Sign Up Flow', () => {
+    it('harus berhasil mendaftarkan akun baru dengan status unverified', async () => {
+      const res = await request(app).post('/api/v1/auth/sign-up').send(testUser);
+      expect(res.status).toBe(201);
+      expect(res.body.message).toContain('Please check your email');
+      
+      createdUserId = res.body.user.id;
+    });
 
-    expect(signUpResponse.status).toBe(201);
-    expect(signUpResponse.body.message).toContain('Please check your email');
-    expect(signUpResponse.body.user).toHaveProperty('id');
-    
-    created.userId = signUpResponse.body.user.id; 
-    debugStep(1, signUpResponse.status, 'user signed up successfully (unverified)');
+    it('harus menolak pendaftaran jika menggunakan email yang sudah ada', async () => {
+      const res = await request(app).post('/api/v1/auth/sign-up').send(testUser);
+      expect(res.status).toBe(400);
+    });
+  });
 
-    // Step 2: Sign Up Failed - Email Already Exists
-    const signUpDuplicateResponse = await request(app)
-      .post('/api/v1/auth/sign-up')
-      .send(testUser);
-
-    expect(signUpDuplicateResponse.status).toBe(400);
-    debugStep(2, signUpDuplicateResponse.status, 'prevented duplicate user sign up');
-
-    // Step 3: Sign In (BLOCKED because unverified)
-    const signInBlockedResponse = await request(app)
-      .post('/api/v1/auth/sign-in')
-      .send({
+  describe('Pre-Verification Restrictions', () => {
+    it('harus memblokir percobaan login pada akun yang belum diverifikasi', async () => {
+      const res = await request(app).post('/api/v1/auth/sign-in').send({
         email: testUser.email,
         password: testUser.password,
       });
+      expect(res.status).toBe(403); 
+    });
 
-    expect(signInBlockedResponse.status).toBe(403); 
-    debugStep(3, signInBlockedResponse.status, 'prevented login for unverified user');
+    it('harus berhasil mengirim ulang link verifikasi email ke pengguna', async () => {
+      const res = await request(app).post('/api/v1/auth/resend-verification').send({ email: testUser.email });
+      expect(res.status).toBe(200);
+    });
+  });
 
-    // Step 4: Resend Verification Email
-    const resendResponse = await request(app)
-      .post('/api/v1/auth/resend-verification')
-      .send({ email: testUser.email });
+  describe('Verification & Authentication', () => {
+    it('harus berhasil memverifikasi akun pengguna via token link email', async () => {
+      const dbUser = await prisma.user.findUnique({ where: { userId: createdUserId } });
+      verifyToken = dbUser.verificationToken;
 
-    expect(resendResponse.status).toBe(200);
-    debugStep(4, resendResponse.status, 'verification email resent');
+      const res = await request(app).get(`/api/v1/auth/verify-email?token=${verifyToken}`);
+      expect(res.status).toBe(302);
+    });
 
-    // Step 5: Verify Email (Simulate clicking the link in email)
-    const dbUser = await prisma.user.findUnique({ where: { userId: created.userId } });
-    const verifyToken = dbUser.verificationToken;
-
-    const verifyResponse = await request(app)
-      .get(`/api/v1/auth/verify-email?token=${verifyToken}`);
-
-    expect(verifyResponse.status).toBe(302); 
-    debugStep(5, verifyResponse.status, 'email verified successfully');
-
-    // Step 6: Sign In (SUCCESS because now verified)
-    const signInSuccessResponse = await request(app)
-      .post('/api/v1/auth/sign-in')
-      .send({
+    it('harus mengizinkan login dan mengembalikan token JWT setelah akun aktif', async () => {
+      const res = await request(app).post('/api/v1/auth/sign-in').send({
         email: testUser.email,
         password: testUser.password,
       });
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveProperty('token');
+    });
+  });
 
-    expect(signInSuccessResponse.status).toBe(200);
-    expect(signInSuccessResponse.body).toHaveProperty('token');
-    debugStep(6, signInSuccessResponse.status, 'user signed in successfully');
-
-    // Step 7: Sign In Failed - Incorrect Password
-    const signInWrongPasswordResponse = await request(app)
-      .post('/api/v1/auth/sign-in')
-      .send({
+  describe('Negative Login Scenarios', () => {
+    it('harus menolak akses jika pengguna salah memasukkan password', async () => {
+      const res = await request(app).post('/api/v1/auth/sign-in').send({
         email: testUser.email,
         password: 'wrongpassword456',
       });
+      expect(res.status).toBe(401); 
+    });
 
-    expect(signInWrongPasswordResponse.status).toBe(401); 
-    debugStep(7, signInWrongPasswordResponse.status, 'prevented login with wrong password');
-
-    // Step 8: Sign In Failed - User Not Found
-    const signInNotFoundResponse = await request(app)
-      .post('/api/v1/auth/sign-in')
-      .send({
+    it('harus mengembalikan error 404 jika email tidak ditemukan di sistem', async () => {
+      const res = await request(app).post('/api/v1/auth/sign-in').send({
         email: `notfound-${testTag}@example.com`,
         password: 'password123',
       });
-
-    expect(signInNotFoundResponse.status).toBe(404);
-    debugStep(8, signInNotFoundResponse.status, 'handled user not found properly');
+      expect(res.status).toBe(404);
+    });
   });
 });

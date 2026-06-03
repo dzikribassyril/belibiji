@@ -24,13 +24,10 @@ const created = {
   orderIds: [],
 };
 
-const testTag = `test-${Date.now()}`;
+let testTag;
 let app;
 let prisma;
-
-const debugStep = (step, status, note) => {
-  console.info(`[ORDER][${step}] ${status} ${note}`);
-};
+let newOrderId;
 
 const buildToken = (payload) => {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' });
@@ -39,8 +36,11 @@ const buildToken = (payload) => {
 describe('Order API', () => {
   let customerToken;
   let adminToken;
+  let invalidToken;
 
   beforeAll(async () => {
+    testTag = `test-${Date.now()}`;
+
     const appModule = await import('../src/app.js');
     const prismaModule = await import('../src/config/db.js');
     app = appModule.default;
@@ -88,14 +88,25 @@ describe('Order API', () => {
 
     customerToken = buildToken({ userId: customer.userId, email: customer.email, role: 'CUSTOMER' });
     adminToken = buildToken({ userId: admin.userId, email: admin.email, role: 'ADMIN' });
+    invalidToken = buildToken({ userId: 9999, email: 'fake@test.com', role: 'CUSTOMER' });
   });
 
   afterAll(async () => {
-    if (created.orderIds.length > 0) {
-      await prisma.orderItem.deleteMany({ where: { orderId: { in: created.orderIds } } });
-      await prisma.payment.deleteMany({ where: { orderId: { in: created.orderIds } } });
-      await prisma.order.deleteMany({ where: { orderId: { in: created.orderIds } } });
+    if (created.customerUserId) {
+      const testOrders = await prisma.order.findMany({ 
+        where: { customerId: created.customerUserId } 
+      });
+      
+      const orderIds = testOrders.map(o => o.orderId);
+
+      if (orderIds.length > 0) {
+        await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
+        await prisma.payment.deleteMany({ where: { orderId: { in: orderIds } } });
+        await prisma.order.deleteMany({ where: { orderId: { in: orderIds } } });
+      }
     }
+
+    // Sisa cleanup standar
     if (created.productId) await prisma.product.deleteMany({ where: { productId: created.productId } });
     if (created.supplierId) await prisma.supplier.deleteMany({ where: { supplierId: created.supplierId } });
     if (created.warehouseId) await prisma.warehouse.deleteMany({ where: { warehouseId: created.warehouseId } });
@@ -108,67 +119,119 @@ describe('Order API', () => {
     vi.restoreAllMocks();
   });
 
-  it('runs complete order flow with structured debug', async () => {
-    
-    const createResponse = await request(app)
-      .post('/api/v1/order')
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({
-        items: [
-          { productId: created.productId, quantity: 2 }
-        ],
-        shippingAddress: 'Jl. Testing No 1',
-        shippingCost: 15000
-      });
+  describe('Negative Scenarios (Validasi & Keamanan)', () => {
+    it('harus menolak pembuatan order jika token tidak disediakan', async () => {
+      const res = await request(app).post('/api/v1/order').send({});
+      expect(res.status).toBe(401);
+    });
 
-    expect(createResponse.status).toBe(201);
-    expect(createResponse.body.data.payment.token).toBe('mock-midtrans-token-123');
-    
-    const newOrderId = createResponse.body.data.order.orderId;
-    created.orderIds.push(newOrderId);
-    debugStep(1, createResponse.status, 'order created & midtrans mocked successfully');
+    it('harus menolak pembuatan order jika keranjang kosong (items array kosong)', async () => {
+      const res = await request(app)
+        .post('/api/v1/order')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ items: [], shippingAddress: 'Jl. Testing', shippingCost: 15000 });
+      expect(res.status).toBe(400);
+    });
 
-    const checkProduct = await prisma.product.findUnique({ where: { productId: created.productId } });
-    expect(checkProduct.quantity).toBe(48);
-    debugStep(2, 200, 'stock decremented automatically via transaction');
+    it('harus menolak order jika kuantitas melebihi stok gudang', async () => {
+      const res = await request(app)
+        .post('/api/v1/order')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({
+          items: [{ productId: created.productId, quantity: 100 }], 
+          shippingAddress: 'Jl. Testing',
+          shippingCost: 15000
+        });
 
-    const getByIdResponse = await request(app)
-      .get(`/api/v1/order/${newOrderId}`)
-      .set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(500); 
+    });
 
-    expect(getByIdResponse.status).toBe(200);
-    expect(getByIdResponse.body.data.orderId).toBe(newOrderId);
-    debugStep(3, getByIdResponse.status, 'fetched order by ID');
+    it('harus menolak order jika ID produk tidak ditemukan di database', async () => {
+      const res = await request(app)
+        .post('/api/v1/order')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({
+          items: [{ productId: 'id-bodong-123', quantity: 1 }],
+          shippingAddress: 'Jl. Testing',
+          shippingCost: 15000
+        });
+      expect(res.status).toBe(500);
+    });
 
-    const tokenResponse = await request(app)
-      .get(`/api/v1/order/${newOrderId}/payment-token`)
-      .set('Authorization', `Bearer ${customerToken}`);
-
-    expect(tokenResponse.status).toBe(200);
-    expect(tokenResponse.body.data.token).toBe('mock-midtrans-token-123');
-    debugStep(4, tokenResponse.status, 'payment token retrieved again');
-
-    const cancelResponse = await request(app)
-      .patch(`/api/v1/order/${newOrderId}/cancel`)
-      .set('Authorization', `Bearer ${customerToken}`);
-
-    expect(cancelResponse.status).toBe(200);
-    expect(cancelResponse.body.data.orderStatus).toBe('cancelled');
-    debugStep(5, cancelResponse.status, 'order cancelled successfully');
-
-    const getAllResponse = await request(app)
-      .get('/api/v1/order')
-      .set('Authorization', `Bearer ${adminToken}`);
-
-    expect(getAllResponse.status).toBe(200);
-    expect(Array.isArray(getAllResponse.body.data)).toBe(true);
-    debugStep(6, getAllResponse.status, 'admin fetched all orders');
-
-    const deleteResponse = await request(app)
-      .delete(`/api/v1/order/${newOrderId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
-
-    expect(deleteResponse.status).toBe(200);
-    debugStep(7, deleteResponse.status, 'admin deleted the order');
+    it('harus memblokir customer dari mengakses data seluruh order (Role Admin Only)', async () => {
+      const res = await request(app)
+        .get('/api/v1/order')
+        .set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(403);
+    });
   });
+
+  describe('Happy Path (Alur Sukses Utama)', () => {
+    it('harus berhasil membuat order baru dan merespons token Midtrans', async () => {
+      const res = await request(app)
+        .post('/api/v1/order')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({
+          items: [{ productId: created.productId, quantity: 2 }],
+          shippingAddress: 'Jl. Buah Batu, Bandung',
+          shippingCost: 15000
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.payment.token).toBe('mock-midtrans-token-123');
+      
+      newOrderId = res.body.data.order.orderId;
+      created.orderIds.push(newOrderId);
+    });
+
+    it('harus mengurangi stok produk secara otomatis setelah order berhasil (Trigger Database)', async () => {
+      const checkProduct = await prisma.product.findUnique({ where: { productId: created.productId } });
+      expect(checkProduct.quantity).toBe(48);
+    });
+
+    it('harus bisa mengambil detail order berdasarkan ID yang valid', async () => {
+      const res = await request(app)
+        .get(`/api/v1/order/${newOrderId}`)
+        .set('Authorization', `Bearer ${customerToken}`);
+      
+      expect(res.status).toBe(200);
+      expect(res.body.data.orderId).toBe(newOrderId);
+    });
+
+    it('harus bisa mengambil ulang token pembayaran Midtrans jika user ingin bayar nanti', async () => {
+      const res = await request(app)
+        .get(`/api/v1/order/${newOrderId}/payment-token`)
+        .set('Authorization', `Bearer ${customerToken}`);
+        
+      expect(res.status).toBe(200);
+      expect(res.body.data.token).toBe('mock-midtrans-token-123');
+    });
+
+    it('harus membiarkan Admin melihat seluruh daftar order di sistem', async () => {
+      const res = await request(app)
+        .get('/api/v1/order')
+        .set('Authorization', `Bearer ${adminToken}`);
+        
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body.data)).toBe(true);
+    });
+
+    it('harus mengizinkan Customer membatalkan pesanannya sendiri', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/order/${newOrderId}/cancel`)
+        .set('Authorization', `Bearer ${customerToken}`);
+        
+      expect(res.status).toBe(200);
+      expect(res.body.data.orderStatus).toBe('cancelled');
+    });
+
+    it('harus mengizinkan Admin menghapus data order secara permanen', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/order/${newOrderId}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+        
+      expect(res.status).toBe(200);
+    });
+  });
+  
 });

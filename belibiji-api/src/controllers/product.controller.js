@@ -146,6 +146,10 @@ export const createProduct = async (req, res, next)=>{
         if(price<=0){
             return res.status(400).json({message:'price cannot be 0 or less'})
         }
+
+		if(parseInt(quantity) < 0){
+            return res.status(400).json({message:'quantity cannot be negative'})
+        }
         const supplier = await prisma.supplier.findUnique({ where: { supplierId } });
 		const variety = await prisma.seedVariety.findUnique({ where: { varietyId } });
 		const warehouse = await prisma.warehouse.findUnique({ where: { warehouseId } });
