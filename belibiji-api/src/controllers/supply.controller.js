@@ -375,6 +375,14 @@ export const createSupplyProduct = async (req, res, next) => {
 			});
 		}
 
+		if (parseFloat(price) <= 0) {
+			return res.status(400).json({ message: 'price must be greater than 0' });
+		}
+
+		if (parseInt(quantity) < 0) {
+			return res.status(400).json({ message: 'quantity cannot be negative' });
+		}
+
 		const supplier = await prisma.supplier.findUnique({ where: { supplierId } });
 		if (!supplier) {
 			return res.status(404).json({ message: 'supplier not found' });
@@ -446,6 +454,14 @@ export const updateSupplyProduct = async (req, res, next) => {
 			if (!warehouse) {
 				return res.status(400).json({ message: 'invalid warehouseId: warehouse not found' });
 			}
+		}
+
+		if (price !== undefined && parseFloat(price) <= 0) {
+			return res.status(400).json({ message: 'price must be greater than 0' });
+		}
+
+		if (quantity !== undefined && parseInt(quantity) < 0) {
+			return res.status(400).json({ message: 'quantity cannot be negative' });
 		}
 
 		const updatedProduct = await prisma.product.update({
