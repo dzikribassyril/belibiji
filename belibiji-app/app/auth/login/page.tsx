@@ -73,13 +73,18 @@ export default function LoginPage() {
       <div className={styles.pageWrapper}>
         <header className={styles.header}>
           <div className={styles.brand}>
-            <Image src="/globe.svg" alt="BeliBiji" width={28} height={28} />
+            <Image src="/asset/belibiji-logo.png" alt="BeliBiji" width={28} height={28} />
             <span>BeliBiji</span>
           </div>
         </header>
 
         <section className={styles.loginContainer}>
           <div className={styles.loginCard}>
+            <div className={styles.cardTop}>
+              <Link href="/" className={styles.backLink}>
+                Kembali ke Beranda
+              </Link>
+            </div>
             <div className={styles.cardHeader}>
               <h2>Masuk ke BeliBiji</h2>
               <Link href="/auth/register" className={styles.greenLink}>
