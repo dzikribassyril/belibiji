@@ -50,10 +50,31 @@
     margin-bottom: 25px;
 }
 
+.cardTop {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
 .cardHeader h2 {
     font-size: 20px;
     margin: 0;
     color: #31353b;
+}
+
+.backLink {
+    color: #03ac0e;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.backLink::before {
+    content: '← ';
+}
+
+.backLink:hover {
+    text-decoration: underline;
 }
 
 .greenLink {

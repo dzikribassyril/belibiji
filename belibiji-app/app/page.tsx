@@ -262,6 +262,8 @@ export default function MainPage() {
       <section className="flex flex-col items-center justify-center text-center py-20 px-5 bg-white" style={{
         backgroundImage:
           "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/home.png')",
+        backgroundPosition: 'right 60%',
+        backgroundSize: 'cover',
       }}>
         <h1 className="text-6xl font-black m-0 bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent italic">BeliBiji</h1>
         <p className="text-xl font-bold text-black my-2.5 mx-0 text-white">Solusi Benih Unggul dalam Satu Genggaman.</p>

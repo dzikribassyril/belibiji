@@ -74,6 +74,21 @@ export const createConservationCampaign = async (req, res, next) => {
             });
         }
 
+        if (parseFloat(targetAmount) <= 0) {
+            return res.status(400).json({
+                message: 'Target amount must be greater than 0'
+            });
+        }
+
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        if (end < start) {
+            return res.status(400).json({
+                message: 'End date cannot be earlier than start date'
+            });
+        }
+
         let uploadImageUrl = null;
 
         if (imageFile) {
