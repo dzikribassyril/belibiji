@@ -4,8 +4,8 @@ const smtpHost = process.env.EMAIL_HOST;
 const smtpPort = Number(process.env.EMAIL_PORT || 587);
 const smtpUser = process.env.EMAIL_USER;
 const smtpPass = process.env.EMAIL_PASS;
-const appBaseUrl = 'http://localhost:5000';
-const frontendBaseUrl = process.env.FRONTEND_BASE_URL || 'http://localhost:3000';
+const appBaseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
+const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 const transporter = nodemailer.createTransport({
 	host: smtpHost,
