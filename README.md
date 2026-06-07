@@ -75,7 +75,7 @@ Pembeli yang sudah melakukan pembelian dapat memberikan ulasan terhadap produk y
 
 | Halaman | Deskripsi |
 |---|---|
-| Homepage / Beranda | Menampilkan katalog produk, rekomendasi AI, dan informasi kampanye konservasi |
+| Homepage / Beranda | Menampilkan katalog produk, Review Product , dan informasi kampanye konservasi |
 | Login | Halaman masuk pengguna dengan email dan password |
 | Register | Halaman pembuatan akun baru dengan validasi lengkap |
 | Marketplace | Daftar produk agrikultur dan benih lokal yang aktif dijual |
@@ -221,8 +221,4 @@ cd backend
 npm run build
 npm start
 ```
-
-### Cara Menjalankan Aplikasi
-
-Setelah environment variables dan database sudah terkonfigurasi, jalankan server pengembangan:
 
