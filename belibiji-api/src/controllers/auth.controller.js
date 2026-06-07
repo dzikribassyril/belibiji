@@ -4,7 +4,7 @@ import prisma from '../config/db.js';
 import crypto from 'crypto';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../services/emailService.js';
 
-const frontendBaseUrl ='http://localhost:3000';
+const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 const buildVerifyRedirectUrl = (status, message, detail) => {
     const redirectUrl = new URL('/auth/verify', frontendBaseUrl);
