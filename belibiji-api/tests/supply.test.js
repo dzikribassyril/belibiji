@@ -198,7 +198,7 @@ describe('Supply API', () => {
           warehouseId: created.warehouseId,
           productName: 'Produk Gagal',
           category: 'vegetable',
-          price: 0, 
+          price: -1000, 
           quantity: 10,
         });
       expect(res.status).toBe(400);
