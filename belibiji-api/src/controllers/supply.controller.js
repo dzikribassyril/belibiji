@@ -375,7 +375,7 @@ export const createSupplyProduct = async (req, res, next) => {
 			});
 		}
 
-		if (parseFloat(price) <= 0) {
+		if (parseFloat(price) < 0) {
 			return res.status(400).json({ message: 'price must be greater than 0' });
 		}
 
@@ -456,7 +456,7 @@ export const updateSupplyProduct = async (req, res, next) => {
 			}
 		}
 
-		if (price !== undefined && parseFloat(price) <= 0) {
+		if (price !== undefined && parseFloat(price) < 0) {
 			return res.status(400).json({ message: 'price must be greater than 0' });
 		}
 
