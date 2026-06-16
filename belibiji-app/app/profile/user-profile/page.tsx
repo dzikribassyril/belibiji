@@ -94,7 +94,7 @@ export default function UserProfilePage() {
   // ── Render ───────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-sans">
         <Header />
         <div className="flex items-center justify-center py-24">
           <p className="text-gray-500 dark:text-gray-400 text-sm">Memuat profil…</p>
@@ -104,7 +104,7 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-sans">
       <Header />
 
       <main className="max-w-3xl mx-auto px-4 py-10">
@@ -152,16 +152,14 @@ export default function UserProfilePage() {
 
           {/* ── Read-only profile fields ── */}
           <div className="space-y-5">
-            {/* ── Kebun Profile Link (supplier only) ── */}
-            {profile?.role?.toUpperCase() === 'PETANI' && (
-              <div
-                onClick={() => router.push('/profile/kebun-profile')}
-                className="mt-6 flex items-center justify-between w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm font-bold text-yellow-600 dark:text-yellow-500 cursor-pointer hover:bg-yellow-50 dark:hover:bg-yellow-900/20 transition-colors"
-              >
-                <span>Profil Kebun</span>
-                <span>→</span>
-              </div>
-            )}
+            {/* ── Kebun Profile / Daftar Supplier Link ── */}
+            <div
+              onClick={() => router.push(profile?.role?.toUpperCase() === 'PETANI' ? '/profile/kebun-profile' : '/supplier/supplier-data')}
+              className="mt-6 flex items-center justify-between w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm font-bold text-yellow-600 dark:text-yellow-500 cursor-pointer hover:bg-yellow-50 dark:hover:bg-yellow-900/20 transition-colors"
+            >
+              <span>{profile?.role?.toUpperCase() === 'PETANI' ? 'Profil Kebun' : 'Daftar Jadi Supplier / Profil Kebun'}</span>
+              <span>→</span>
+            </div>
             <div
               onClick={() => router.push('/profile/change-password')}
               className="mt-3 flex items-center justify-between w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-3 py-2 text-sm font-bold text-green-700 dark:text-green-500 cursor-pointer hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"

@@ -103,19 +103,22 @@ export default function SeedCard({
             onError={(e) => { e.currentTarget.src = '/asset/placeholder.jpg'; }}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
-          <div className="absolute top-3 right-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm px-3 py-1 rounded-full shadow-sm">
-            <p className="text-xs font-bold text-green-700 dark:text-green-400 font-mono">{price}</p>
-          </div>
         </div>
 
         {/* Content Section */}
         <div className="flex flex-col flex-grow p-5 text-left">
           {/* <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-600 dark:text-green-400 mb-1">Benih Populer</p> */}
           <h3 className="text-lg font-extrabold text-gray-900 dark:text-white leading-tight">{title}</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">{subtitle}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 line-clamp-2">{subtitle}</p>
+
+          <div className="mt-auto mb-4">
+            <span className="text-[22px] font-black text-green-600 dark:text-green-400">
+              {price.toString().toLowerCase().includes('rp') ? price : `Rp ${(priceNumber || parseInt(price.replace(/[^0-9]/g, '')) || 0).toLocaleString('id-ID')}`}
+            </span>
+          </div>
 
           {/* Action Buttons */}
-          <div className="mt-auto flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             <button
               onClick={handleAddToCartClick}
               className="w-full rounded-xl border-2 border-green-500 bg-transparent py-2 text-xs font-bold text-green-600 dark:text-green-400 transition hover:bg-green-50 dark:hover:bg-green-900/20 active:scale-95"

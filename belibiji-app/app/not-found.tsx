@@ -9,7 +9,7 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-green-50 flex flex-col">
+    <div className="min-h-screen bg-green-50 dark:bg-gray-900 flex flex-col font-sans transition-colors">
       <Header />
 
       <main className="flex-grow flex items-center justify-center px-5 py-20">
@@ -20,12 +20,12 @@ export default function NotFound() {
           </div>
 
           {/* Title */}
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3">
             Halaman Tidak Ditemukan
           </h1>
 
           {/* Description */}
-          <p className="text-lg text-gray-600 mb-8">
+          <p className="text-lg text-gray-600 dark:text-gray-300 mb-8">
             Maaf, halaman yang Anda cari tidak ada atau telah dipindahkan. Mari kembali ke halaman utama.
           </p>
 
@@ -44,32 +44,32 @@ export default function NotFound() {
             </button>
             <button
               onClick={() => router.back()}
-              className="px-8 py-4 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition"
+              className="px-8 py-4 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition"
             >
               Kembali
             </button>
           </div>
 
           {/* Helpful Links */}
-          <div className="mt-12 pt-8 border-t border-gray-200">
-            <p className="text-gray-600 mb-6">Atau kunjungi halaman lain:</p>
+          <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800">
+            <p className="text-gray-600 dark:text-gray-400 mb-6">Atau kunjungi halaman lain:</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              <Link href="/" className="text-green-600 hover:text-green-700 font-semibold">
+              <Link href="/" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold">
                 🏠 Beranda
               </Link>
-              <Link href="/marketplace" className="text-green-600 hover:text-green-700 font-semibold">
+              <Link href="/marketplace" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold">
                 🛒 Marketplace
               </Link>
-              <Link href="/campaign" className="text-green-600 hover:text-green-700 font-semibold">
+              <Link href="/campaign" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold">
                 ♻️ Kampanye
               </Link>
-              <Link href="/order/order-history" className="text-green-600 hover:text-green-700 font-semibold">
+              <Link href="/order/order-history" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold">
                 📦 Pesanan
               </Link>
-              <Link href="/donation-history" className="text-green-600 hover:text-green-700 font-semibold">
+              <Link href="/donation-history" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold">
                 ❤️ Donasi
               </Link>
-              <Link href="/about" className="text-green-600 hover:text-green-700 font-semibold">
+              <Link href="/about" className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold">
                 ℹ️ Tentang
               </Link>
             </div>

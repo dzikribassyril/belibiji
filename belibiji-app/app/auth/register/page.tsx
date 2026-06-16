@@ -76,9 +76,14 @@ export default function RegisterPage() {
     <main className={styles.page}>
       <div className={styles.mainContainer}>
         <section className={styles.heroSection}>
-          <Image src="/asset/belibiji-logo.png" alt="BeliBiji" width={220} height={220}
+          <Image src="/asset/belibiji-logo.png" alt="BeliBiji" width={48} height={48}
             className={styles.heroImage} priority />
-          <h1>Mari bekerja sama dengan BeliBiji</h1>
+          <h1 className="mt-4">
+            Mari bekerja sama dengan{' '}
+            <span className="text-2xl font-extrabold text-yellow-400">
+              Beli<span className="text-green-400">Biji</span>
+            </span>
+          </h1>
           <p>Menyimpan, Menyebarkan, dan Melestarikan Benih Tumbuhan</p>
         </section>
 

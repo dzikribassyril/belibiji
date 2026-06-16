@@ -59,7 +59,7 @@ export default function SupplierProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-sans">
         <Header />
         <div className="flex items-center justify-center py-24">
           <p className="text-gray-500 dark:text-gray-400 text-sm">Memuat profil supplier…</p>
@@ -69,7 +69,7 @@ export default function SupplierProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-sans">
       <Header />
 
       <main className="max-w-3xl mx-auto px-4 py-10">
