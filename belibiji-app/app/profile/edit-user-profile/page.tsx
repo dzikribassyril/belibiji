@@ -7,15 +7,9 @@ import Header from '@/app/components/Header';
 import { getToken, getUser, clearSession } from '@/lib/api/auth';
 import ConfirmDialog from '@/app/components/ConfirmDialog';
 
-
-
-
-// Decode a JWT payload without verifying the signature (verification is backend-only).
-// The token is base64url-encoded; we only need the middle "payload" segment.
 function decodeJwtPayload(token: string): Record<string, unknown> {
   try {
     const payloadSegment = token.split('.')[1];
-    // base64url → base64 → JSON
     const base64 = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
     const json = atob(base64);
     return JSON.parse(json);
@@ -67,6 +61,7 @@ export default function EditUserProfilePage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [passwordMismatch, setPasswordMismatch] = useState(false);
 
   // ── Fetch profile on mount ──────────────────────────────
   useEffect(() => {
@@ -76,16 +71,9 @@ export default function EditUserProfilePage() {
       return;
     }
 
-    // Decode the JWT payload client-side (no verification needed here)
-    // so we can immediately pre-fill the form with whatever we already know
-    // (userId, email) while the full API fetch is in-flight.
     const decoded = decodeJwtPayload(token);
-
-    // Also pull the richer user object that was stored at login time.
     const storedUser = getUser();
 
-    // Seed the form with the best data we have right now so inputs are
-    // never blank while loading.
     const seedName = storedUser?.name ?? (decoded.name as string | undefined) ?? '';
     const seedEmail = storedUser?.email ?? (decoded.email as string | undefined) ?? '';
 
@@ -115,8 +103,6 @@ export default function EditUserProfilePage() {
         });
       })
       .catch((err) => {
-        // If the API call fails, fall back to the data we decoded/stored
-        // so the page still renders something meaningful.
         setProfile({
           userId: (decoded.userId as string | undefined) ?? storedUser?.id ?? '',
           name: seedName,
@@ -140,7 +126,15 @@ export default function EditUserProfilePage() {
       setForm((prev) => ({ ...prev, [name]: onlyNums }));
       return;
     }
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => {
+      const updated = { ...prev, [name]: value };
+      if (name === 'confirmPassword' || name === 'password') {
+        const pw = name === 'password' ? value : prev.password;
+        const cpw = name === 'confirmPassword' ? value : prev.confirmPassword;
+        setPasswordMismatch(cpw.length > 0 && pw !== cpw);
+      }
+      return updated;
+    });
   }
 
   async function handleSubmit() {
@@ -151,7 +145,6 @@ export default function EditUserProfilePage() {
     const token = getToken();
     if (!token) { router.replace('/auth/login'); return; }
 
-    // Use FormData for file upload
     const formData = new FormData();
     if (form.name.trim()) formData.append('name', form.name.trim());
     if (form.email.trim()) formData.append('email', form.email.trim());
@@ -171,7 +164,6 @@ export default function EditUserProfilePage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.message ?? 'Gagal menyimpan perubahan.');
 
-      // Refresh the stored user so the profile page reflects the new name/email
       const stored = getUser();
       if (stored) {
         localStorage.setItem(
@@ -233,9 +225,8 @@ export default function EditUserProfilePage() {
       <main className="max-w-3xl mx-auto px-4 py-10">
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-8">
 
-          {/* ── Top section: avatar + name/role (no Edit Profil link) ── */}
+          {/* ── Top section: avatar + name/role ── */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
-            {/* Avatar */}
             <div className="flex-shrink-0 flex flex-col items-center gap-2">
               <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-gray-200 dark:border-gray-700 shadow">
                 {profile?.imageUrl ? (
@@ -248,7 +239,6 @@ export default function EditUserProfilePage() {
               </div>
             </div>
 
-            {/* Welcome text */}
             <div className="flex flex-col justify-center">
               <h1 className="text-2xl font-extrabold text-gray-800 dark:text-gray-100">
                 {profile?.name ?? 'Pengguna'}
@@ -326,35 +316,45 @@ export default function EditUserProfilePage() {
               />
             </div>
 
-            {/* Password */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="font-bold text-gray-800 dark:text-gray-200">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                value={form.password}
-                onChange={handleChange}
-                placeholder="Kosongkan jika tidak ingin mengubah"
-                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-              />
+            {/* Password & Konfirmasi - side by side */}
+            <div className="flex gap-4">
+              <div className="flex flex-col gap-1.5 flex-1">
+                <label htmlFor="password" className="font-bold text-gray-800 dark:text-gray-200">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  value={form.password}
+                  onChange={handleChange}
+                  placeholder="Kosongkan jika tidak ingin mengubah"
+                  className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5 flex-1">
+                <label htmlFor="confirmPassword" className="font-bold text-gray-800 dark:text-gray-200">
+                  Konfirmasi Password
+                </label>
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  value={form.confirmPassword}
+                  onChange={handleChange}
+                  placeholder="Ulangi password baru"
+                  className={`w-full rounded-md border px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300 ${
+                    passwordMismatch
+                      ? 'border-red-400 dark:border-red-500'
+                      : 'border-gray-300 dark:border-gray-600'
+                  }`}
+                />
+                {passwordMismatch && (
+                  <p className="text-xs text-red-500">Password tidak sama.</p>
+                )}
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="confirmPassword" className="font-bold text-gray-800 dark:text-gray-200">
-                Konfirmasi Password
-              </label>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                value={form.confirmPassword}
-                onChange={handleChange}
-                placeholder="Ulangi password baru"
-                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-              />
-            </div>
+
             {/* Nomor Telpon */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="phone" className="font-bold text-gray-800 dark:text-gray-200">
@@ -404,6 +404,17 @@ export default function EditUserProfilePage() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     return;
                   }
+                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                  if (!emailRegex.test(form.email.trim())) {
+                    setError('Format email tidak valid. Contoh: nama@email.com');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                  }
+                  if (form.phone.length < 9) {
+                    setError('Nomor telepon tidak valid. Minimal 9 digit.');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                  }
                   if (form.password && form.password !== form.confirmPassword) {
                     setError('Password dan konfirmasi password tidak sama.');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -412,7 +423,7 @@ export default function EditUserProfilePage() {
                   setError(null);
                   setShowConfirm(true);
                 }}
-                disabled={saving}
+                disabled={saving || passwordMismatch}
                 className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
