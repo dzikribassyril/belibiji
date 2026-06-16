@@ -24,7 +24,7 @@ export default function CampaignCard({ campaign, onClick }: CampaignCardProps) {
       className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:scale-105 overflow-hidden"
     >
       {/* image_url */}
-      <div className="relative h-48 w-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+      <div className="relative h-36 md:h-48 w-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
         {campaign.image_url ? (
           <img
             src={campaign.image_url}
@@ -39,11 +39,11 @@ export default function CampaignCard({ campaign, onClick }: CampaignCardProps) {
       </div>
 
       {/* Content */}
-      <div className="p-5">
-        <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 line-clamp-2 tracking-wider">
+      <div className="p-4 md:p-5">
+        <h3 className="text-base md:text-lg font-black text-gray-900 dark:text-white mb-2 line-clamp-2 tracking-wider min-h-[3rem] md:min-h-[3.5rem]">
           {campaign.title}
         </h3>
-        <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">
+        <p className="text-xs md:text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-2 min-h-[2rem] md:min-h-[2.5rem]">
           {campaign.description}
         </p>
 

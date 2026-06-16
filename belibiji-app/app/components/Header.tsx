@@ -122,15 +122,7 @@ export default function Header() {
           </Link>
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <button 
-          className="lg:hidden p-2 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition"
-          onClick={() => setIsMobileMenuOpen(true)}
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+
 
         {/* Mobile Full Screen Menu */}
         {isMobileMenuOpen && (
@@ -177,7 +169,7 @@ export default function Header() {
         </Link>
 
         {/* Dark Mode Toggle */}
-        <button onClick={toggleDarkMode} className="hidden md:block text-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition">
+        <button onClick={toggleDarkMode} className="text-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition">
           {isDarkMode ? '☀️' : '🌙'}
         </button>
 
@@ -285,6 +277,16 @@ export default function Header() {
             </Link>
           </div>
         )}
+
+        {/* Mobile Hamburger Button */}
+        <button 
+          className="lg:hidden p-2 ml-1 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition"
+          onClick={() => setIsMobileMenuOpen(true)}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </div>
     </nav>
   );
