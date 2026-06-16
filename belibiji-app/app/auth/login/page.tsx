@@ -73,8 +73,10 @@ export default function LoginPage() {
       <div className={styles.pageWrapper}>
         <header className={styles.header}>
           <div className={styles.brand}>
-            <Image src="/asset/belibiji-logo.png" alt="BeliBiji" width={28} height={28} />
-            <span>BeliBiji</span>
+            <Image src="/asset/belibiji-logo.png" alt="BeliBiji" width={48} height={48} />
+            <span className="text-2xl font-extrabold text-yellow-400">
+              Beli<span className="text-green-400">Biji</span>
+            </span>
           </div>
         </header>
 

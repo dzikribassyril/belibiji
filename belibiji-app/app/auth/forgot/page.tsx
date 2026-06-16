@@ -37,7 +37,12 @@ export default function ForgotPasswordPage() {
     <main className={styles.page}>
       <div className={styles.shell}>
         <section className={styles.hero}>
-          <div className={styles.brand}>BeliBiji</div>
+          <div className={`${styles.brand} flex items-center justify-center gap-3`}>
+            <img src="/asset/belibiji-logo.png" alt="BeliBiji" className="w-12 h-12 object-contain" />
+            <span className="text-2xl font-extrabold text-yellow-400">
+              Beli<span className="text-green-400">Biji</span>
+            </span>
+          </div>
           <h1>Atur ulang akses akun</h1>
           <p>
             Masukkan email yang terdaftar. Kami akan kirim tautan reset yang berlaku

@@ -59,7 +59,12 @@ function ResetPasswordPageContent() {
     <main className={styles.page}>
       <div className={styles.shell}>
         <section className={styles.hero}>
-          <div className={styles.brand}>BeliBiji</div>
+          <div className={`${styles.brand} flex items-center justify-center gap-3`}>
+            <img src="/asset/belibiji-logo.png" alt="BeliBiji" className="w-12 h-12 object-contain" />
+            <span className="text-2xl font-extrabold text-yellow-400">
+              Beli<span className="text-green-400">Biji</span>
+            </span>
+          </div>
           <h1>Atur kata sandi baru</h1>
           <p>
             Buat kata sandi baru yang kuat untuk melindungi akun Anda.

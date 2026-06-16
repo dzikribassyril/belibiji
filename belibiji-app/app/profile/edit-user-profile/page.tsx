@@ -35,8 +35,6 @@ interface UserProfile {
 interface FormState {
   name: string;
   email: string;
-  password: string;
-  confirmPassword: string;
   phone: string;
   address: string;
 }
@@ -48,8 +46,6 @@ export default function EditUserProfilePage() {
   const [form, setForm] = useState<FormState>({
     name: '',
     email: '',
-    password: '',
-    confirmPassword: '',
     phone: '',
     address: '',
   });
@@ -61,7 +57,6 @@ export default function EditUserProfilePage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [passwordMismatch, setPasswordMismatch] = useState(false);
 
   // ── Fetch profile on mount ──────────────────────────────
   useEffect(() => {
@@ -96,8 +91,6 @@ export default function EditUserProfilePage() {
         setForm({
           name: data.name ?? '',
           email: data.email ?? '',
-          password: '',
-          confirmPassword: '',
           phone: data.phone ?? '',
           address: data.address ?? '',
         });
@@ -128,11 +121,6 @@ export default function EditUserProfilePage() {
     }
     setForm((prev) => {
       const updated = { ...prev, [name]: value };
-      if (name === 'confirmPassword' || name === 'password') {
-        const pw = name === 'password' ? value : prev.password;
-        const cpw = name === 'confirmPassword' ? value : prev.confirmPassword;
-        setPasswordMismatch(cpw.length > 0 && pw !== cpw);
-      }
       return updated;
     });
   }
@@ -150,7 +138,6 @@ export default function EditUserProfilePage() {
     if (form.email.trim()) formData.append('email', form.email.trim());
     if (form.phone.trim()) formData.append('phone', form.phone.trim());
     if (form.address.trim()) formData.append('address', form.address.trim());
-    if (form.password.trim()) formData.append('password', form.password.trim());
     if (imageFile) formData.append('imageFile', imageFile);
 
     try {
@@ -173,7 +160,6 @@ export default function EditUserProfilePage() {
       }
 
       setProfile(json.data);
-      setForm((prev) => ({ ...prev, password: '', confirmPassword: '' }));
       setSuccess('Profil berhasil diperbarui!');
 
       setTimeout(() => {
@@ -209,7 +195,7 @@ export default function EditUserProfilePage() {
   // ── Render ───────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-sans">
         <Header />
         <div className="flex items-center justify-center py-24">
           <p className="text-gray-500 dark:text-gray-400 text-sm">Memuat profil…</p>
@@ -219,7 +205,7 @@ export default function EditUserProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-sans">
       <Header />
 
       <main className="max-w-3xl mx-auto px-4 py-10">
@@ -316,45 +302,6 @@ export default function EditUserProfilePage() {
               />
             </div>
 
-            {/* Password & Konfirmasi - side by side */}
-            <div className="flex gap-4">
-              <div className="flex flex-col gap-1.5 flex-1">
-                <label htmlFor="password" className="font-bold text-gray-800 dark:text-gray-200">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="Kosongkan jika tidak ingin mengubah"
-                  className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5 flex-1">
-                <label htmlFor="confirmPassword" className="font-bold text-gray-800 dark:text-gray-200">
-                  Konfirmasi Password
-                </label>
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type="password"
-                  value={form.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Ulangi password baru"
-                  className={`w-full rounded-md border px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300 ${
-                    passwordMismatch
-                      ? 'border-red-400 dark:border-red-500'
-                      : 'border-gray-300 dark:border-gray-600'
-                  }`}
-                />
-                {passwordMismatch && (
-                  <p className="text-xs text-red-500">Password tidak sama.</p>
-                )}
-              </div>
-            </div>
-
             {/* Nomor Telpon */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="phone" className="font-bold text-gray-800 dark:text-gray-200">
@@ -415,15 +362,10 @@ export default function EditUserProfilePage() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     return;
                   }
-                  if (form.password && form.password !== form.confirmPassword) {
-                    setError('Password dan konfirmasi password tidak sama.');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    return;
-                  }
                   setError(null);
                   setShowConfirm(true);
                 }}
-                disabled={saving || passwordMismatch}
+                disabled={saving}
                 className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {saving ? 'Menyimpan…' : 'Simpan Perubahan'}

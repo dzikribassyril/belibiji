@@ -91,7 +91,12 @@ function VerifyEmailPageContent() {
     <main className={styles.page}>
       <section className={styles.card}>
         <div className={styles.hero}>
-          <div className={styles.brand}>BeliBiji</div>
+          <div className={`${styles.brand} flex items-center justify-center gap-3`}>
+            <img src="/asset/belibiji-logo.png" alt="BeliBiji" className="w-12 h-12 object-contain" />
+            <span className="text-2xl font-extrabold text-yellow-400">
+              Beli<span className="text-green-400">Biji</span>
+            </span>
+          </div>
           <h1>Verifikasi Email</h1>
           <p>Amankan akun Anda sebelum mulai bertransaksi.</p>
         </div>

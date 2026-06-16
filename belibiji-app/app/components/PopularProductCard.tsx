@@ -49,17 +49,20 @@ export default function PopularProductCard({
           onError={(e) => { e.currentTarget.src = '/asset/placeholder.jpg'; }}
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
-        <div className="absolute top-3 right-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm px-3 py-1 rounded-full shadow-sm">
-          <p className="text-xs font-bold text-green-700 dark:text-green-400 font-mono">{price}</p>
-        </div>
       </div>
 
       <div className="flex flex-col flex-grow p-5 text-left">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-600 dark:text-green-400 mb-1">Populer</p>
         <h3 className="text-lg font-extrabold text-gray-900 dark:text-white leading-tight">{title}</h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">{subtitle}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 line-clamp-2">{subtitle}</p>
 
-        <div className="mt-auto grid grid-cols-2 gap-3">
+        <div className="mt-auto mb-4">
+          <span className="text-[22px] font-black text-green-600 dark:text-green-400">
+            {price.toString().toLowerCase().includes('rp') ? price : `Rp ${(parseInt(price.replace(/[^0-9]/g, '')) || 0).toLocaleString('id-ID')}`}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 px-3 py-2">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Rating</p>
             <p className="text-sm font-bold text-gray-800 dark:text-gray-100">
