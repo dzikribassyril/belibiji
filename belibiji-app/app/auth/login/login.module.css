@@ -1,0 +1,204 @@
+.page {
+    min-height: 100vh;
+    margin: 0;
+    background-color: #ffffff;
+    background-image: radial-gradient(circle at 15% 20%, #e8f8ee 0, transparent 36%),
+        radial-gradient(circle at 90% 10%, #eaf3ff 0, transparent 30%);
+    font-family: "Open Sans", sans-serif;
+}
+
+.pageWrapper {
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.header {
+    text-align: center;
+    padding: 8px 0 20px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #31353b;
+    font-weight: 800;
+    font-size: 24px;
+}
+
+.loginContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.loginCard {
+    background: #fff;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.cardTop {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
+.cardHeader h2 {
+    font-size: 20px;
+    margin: 0;
+    color: #31353b;
+}
+
+.backLink {
+    color: #03ac0e;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.backLink::before {
+    content: '← ';
+}
+
+.backLink:hover {
+    text-decoration: underline;
+}
+
+.greenLink {
+    color: #03ac0e;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.inputGroup {
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+.inputGroup input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e7e9;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+    color: #31353b;
+    font-weight: 500;
+}
+
+.inputGroup input::placeholder {
+    color: #9fa6b0;
+    font-weight: 400;
+}
+
+.inputGroup small {
+    color: #9fa6b0;
+    font-size: 12px;
+}
+
+.helpLink {
+    text-align: right;
+    margin-bottom: 20px;
+}
+
+.btnPrimary {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #fbbc04 0%, #4ade80 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 20px rgba(34, 197, 94, 0.2);
+}
+
+.btnPrimary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px rgba(34, 197, 94, 0.28);
+}
+
+.btnPrimary:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+    box-shadow: 0 8px 16px rgba(34, 197, 94, 0.15);
+}
+
+.btnPrimary:active {
+    transform: scale(0.98);
+}
+
+.divider {
+    margin: 25px 0;
+    border-top: 1px solid #e5e7e9;
+    position: relative;
+}
+
+.divider span {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 0 10px;
+    color: #9fa6b0;
+    font-size: 13px;
+    width: max-content;
+}
+
+.socialLogin {
+    margin-top: 6px;
+}
+
+.btnOutline {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e5e7e9;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.googleIcon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+@media (max-width: 600px) {
+    .pageWrapper {
+        padding: 16px;
+    }
+
+    .loginCard {
+        padding: 24px;
+    }
+
+    .cardHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
