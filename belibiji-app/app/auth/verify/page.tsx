@@ -2,23 +2,14 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-<<<<<<< HEAD
 import { useEffect, useMemo, useState, Suspense } from 'react';
-=======
-import { Suspense, useEffect, useMemo, useState } from 'react';
->>>>>>> develop
 import styles from './verify.module.css';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
 type VerifyState = 'idle' | 'loading' | 'success' | 'error';
 
-<<<<<<< HEAD
-// Inner component that safely uses useSearchParams
-function VerifyEmailContent() {
-=======
 function VerifyEmailPageContent() {
->>>>>>> develop
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const statusParam = searchParams.get('status');
@@ -147,7 +138,6 @@ function VerifyEmailPageContent() {
   );
 }
 
-<<<<<<< HEAD
 // Default export wraps content in Suspense to satisfy Next.js SSR requirements
 export default function VerifyEmailPage() {
   return (
@@ -156,13 +146,7 @@ export default function VerifyEmailPage() {
         <p style={{ color: '#6b7280', fontFamily: 'var(--font-plus-jakarta)' }}>Memuat halaman verifikasi...</p>
       </main>
     }>
-      <VerifyEmailContent />
-=======
-export default function VerifyEmailPage() {
-  return (
-    <Suspense fallback={<main className={styles.page}>Memuat verifikasi...</main>}>
       <VerifyEmailPageContent />
->>>>>>> develop
     </Suspense>
   );
 }

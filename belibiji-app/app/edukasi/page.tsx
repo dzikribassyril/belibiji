@@ -88,14 +88,11 @@ function EdukasiContent() {
     });
   }, [searchTerm, selectedCategory, selectedLevel, sortBy]);
 
-  // Featured article (first item or most popular)
-  const featuredArticle = educationArticles[0];
-
   return (
     <div className="bg-green-50 min-h-screen font-sans flex flex-col justify-between">
       <Header />
 
-      {/* Hero Banner (mirip campaign tapi unique & fokus edukasi tani) */}
+      {/* Hero Banner */}
       <section
         className="relative h-96 bg-cover bg-center flex flex-col justify-center px-6 md:px-12 text-white"
         style={{
@@ -105,35 +102,35 @@ function EdukasiContent() {
       >
         <div className="max-w-4xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full bg-yellow-400/90 text-gray-900 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
-            <span>🌱</span> Pusat Literasi & Edukasi Pertanian
+            <span>🌱</span> Pusat Literasi &amp; Edukasi Pertanian
           </div>
           <h1 className="text-4xl md:text-6xl mb-4 font-black tracking-tight leading-tight">
             Edukasi Beli<span className="text-green-400">Biji</span>
           </h1>
           <p className="text-base md:text-xl text-gray-100 max-w-2xl leading-relaxed">
-            Tingkatkan produktivitas panen Anda dengan panduan budidaya benih unggul, teknologi modern, dan tips praktis langsung dari para ahli agribisnis.
+            Kuasai cara menanam biji, manajemen kelembapan tanah, suhu perkecambahan, dan pemilihan jenis media tanam dari para ahli agribisnis.
           </p>
         </div>
       </section>
 
       {/* Main Content Area */}
       <main className="px-5 md:px-12 py-10 max-w-7xl mx-auto w-full flex-1">
-        {/* Top Control Bar: Heading & Search Bar (Mirip Marketplace) */}
+        {/* Top Control Bar: Heading & Search Bar */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
             <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-              Materi Pembelajaran
+              Panduan Cara Menanam Biji
             </h2>
             <p className="text-sm text-gray-500 mt-1">
-              Jelajahi panduan langkah demi langkah untuk setiap fase pertanian
+              Jelajahi panduan suhu, kelembapan tanah, jenis media tanam, dan teknik semai biji dari berbagai komoditas
             </p>
           </div>
 
-          {/* Search Bar (mirip marketplace tapi diperkaya fitur clear & icon) */}
+          {/* Search Bar */}
           <div className="relative w-full md:w-96">
             <input
               type="text"
-              placeholder="Cari materi, benih, hama, pupuk..."
+              placeholder="Cari biji, suhu, kelembapan, media tanam..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleSearchKeyDown}
@@ -205,7 +202,7 @@ function EdukasiContent() {
               <span className="text-gray-500 font-medium">Urutkan:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value as 'newest' | 'popular' | 'time')}
                 className="bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 font-medium text-gray-700 outline-none focus:border-green-500"
               >
                 <option value="newest">Terbaru</option>
@@ -219,7 +216,7 @@ function EdukasiContent() {
         {/* Filter Summary & Total */}
         <div className="flex justify-between items-center mb-6 text-sm text-gray-600">
           <div>
-            Menampilkan <span className="font-bold text-gray-900">{filteredArticles.length}</span> materi edukasi
+            Menampilkan <span className="font-bold text-gray-900">{filteredArticles.length}</span> panduan menanam biji
             {searchTerm && (
               <span> untuk kata kunci &ldquo;<strong className="text-green-700">{searchTerm}</strong>&rdquo;</span>
             )}
@@ -243,7 +240,7 @@ function EdukasiContent() {
         {loading ? (
           <div className="text-center py-24 text-gray-500">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-green-500 border-t-transparent mb-3"></div>
-            <p>Memuat materi edukasi...</p>
+            <p>Memuat panduan menanam biji...</p>
           </div>
         ) : filteredArticles.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center shadow-sm border border-gray-100 my-6 max-w-lg mx-auto">
@@ -251,10 +248,10 @@ function EdukasiContent() {
               🔍
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">
-              Tidak Ada Materi Ditemukan
+              Tidak Ada Panduan Ditemukan
             </h3>
             <p className="text-sm text-gray-500 mb-6">
-              Kami tidak menemukan panduan edukasi yang cocok dengan &ldquo;{searchTerm}&rdquo;. Coba gunakan kata kunci lain atau pilih kategori berbeda.
+              Kami tidak menemukan panduan yang cocok dengan &ldquo;{searchTerm}&rdquo;. Coba gunakan kata kunci lain atau pilih kategori berbeda.
             </p>
             <button
               onClick={() => {
@@ -265,7 +262,7 @@ function EdukasiContent() {
               }}
               className="px-6 py-2.5 bg-gradient-to-r from-yellow-400 to-green-500 text-white font-bold rounded-full shadow-md hover:brightness-105 transition"
             >
-              Tampilkan Semua Materi
+              Tampilkan Semua Panduan
             </button>
           </div>
         ) : (
