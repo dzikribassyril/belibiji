@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
 import styles from './verify.module.css';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
 type VerifyState = 'idle' | 'loading' | 'success' | 'error';
 
-export default function VerifyEmailPage() {
+// Inner component that safely uses useSearchParams
+function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const statusParam = searchParams.get('status');
@@ -91,8 +92,8 @@ export default function VerifyEmailPage() {
     <main className={styles.page}>
       <section className={styles.card}>
         <div className={styles.hero}>
-          <div className={styles.brand}>BeliBiji</div>
-          <h1>Verifikasi Email</h1>
+          <div className={styles.brand} style={{ fontFamily: 'var(--font-dm-serif)', fontStyle: 'italic' }}>BeliBiji</div>
+          <h1 style={{ fontFamily: 'var(--font-dm-serif)' }}>Verifikasi Email</h1>
           <p>Amankan akun Anda sebelum mulai bertransaksi.</p>
         </div>
 
@@ -114,7 +115,7 @@ export default function VerifyEmailPage() {
             </span>
           </div>
 
-          <h2 className={styles.title}>{message}</h2>
+          <h2 className={styles.title} style={{ fontFamily: 'var(--font-dm-serif)' }}>{message}</h2>
           {detail && <p className={styles.detail}>{detail}</p>}
 
           <div className={styles.actions}>
@@ -135,5 +136,18 @@ export default function VerifyEmailPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+// Default export wraps content in Suspense to satisfy Next.js SSR requirements
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={
+      <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ color: '#6b7280', fontFamily: 'var(--font-plus-jakarta)' }}>Memuat halaman verifikasi...</p>
+      </main>
+    }>
+      <VerifyEmailContent />
+    </Suspense>
   );
 }

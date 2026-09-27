@@ -74,14 +74,14 @@ export default function SeedCard({
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
         <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full shadow-sm">
-          <p className="text-xs font-bold text-green-700 font-mono">{price}</p>
+          <p className="text-xs font-bold text-green-700" style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>{price}</p>
         </div>
       </div>
 
       {/* Content Section */}
       <div className="flex flex-col flex-grow p-5 text-left">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-600 mb-1">Benih Populer</p>
-        <h3 className="text-lg font-extrabold text-gray-900 leading-tight">{title}</h3>
+        <h3 className="text-lg font-extrabold text-gray-900 leading-tight" style={{ fontFamily: 'var(--font-dm-serif)' }}>{title}</h3>
         <p className="text-sm text-gray-500 mb-4 line-clamp-2">{subtitle}</p>
 
         {/* Action Buttons */}

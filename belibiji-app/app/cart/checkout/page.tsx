@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/app/components/Header';
@@ -19,7 +19,8 @@ interface CartItem {
 
 const SHIPPING_COST = 30000;
 
-export default function CheckoutPage() {
+// Inner component that safely uses useSearchParams
+function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const mode = searchParams.get('mode');
@@ -140,7 +141,7 @@ export default function CheckoutPage() {
       
       <main className="flex-grow py-10 px-5">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-3xl font-bold text-gray-800 mb-8">Checkout</h1>
+          <h1 className="text-3xl font-bold text-gray-800 mb-8" style={{ fontFamily: 'var(--font-dm-serif)' }}>Checkout</h1>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
@@ -149,7 +150,7 @@ export default function CheckoutPage() {
               <form onSubmit={handleCheckout} className="space-y-6">
                 {/* Shipping Info */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                  <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+                  <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2" style={{ fontFamily: 'var(--font-dm-serif)' }}>
                     <span className="text-green-500">📍</span> Informasi Pengiriman
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -181,7 +182,7 @@ export default function CheckoutPage() {
 
                 {/* Shipping Method */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                  <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+                  <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2" style={{ fontFamily: 'var(--font-dm-serif)' }}>
                     <span className="text-blue-500">🚚</span> Metode Pengiriman
                   </h2>
                   <div className="p-4 border-2 border-green-500 rounded-xl bg-green-50 font-semibold text-green-700">
@@ -191,7 +192,7 @@ export default function CheckoutPage() {
 
                 {/* Cart Items */}
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                  <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+                  <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2" style={{ fontFamily: 'var(--font-dm-serif)' }}>
                     <span className="text-yellow-500">🛒</span> Item Pesanan
                   </h2>
                   <div className="space-y-4">
@@ -207,10 +208,10 @@ export default function CheckoutPage() {
                           </div>
                           <div>
                             <p className="font-bold text-gray-800">{item.name}</p>
-                            <p className="text-sm text-gray-500">{item.qty} x Rp {item.price.toLocaleString('id-ID')}</p>
+                            <p className="text-sm text-gray-500" style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>{item.qty} x Rp {item.price.toLocaleString('id-ID')}</p>
                           </div>
                         </div>
-                        <p className="font-bold text-gray-800">Rp {(item.price * item.qty).toLocaleString('id-ID')}</p>
+                        <p className="font-bold text-gray-800" style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>Rp {(item.price * item.qty).toLocaleString('id-ID')}</p>
                       </div>
                     ))}
                   </div>
@@ -234,20 +235,20 @@ export default function CheckoutPage() {
             {/* Right Side: Order Summary */}
             <div className="lg:col-span-1">
               <div className="bg-white p-6 rounded-2xl shadow-lg border-2 border-green-400 sticky top-5">
-                <h2 className="text-xl font-bold mb-6 text-gray-800">Ringkasan Pesanan</h2>
+                <h2 className="text-xl font-bold mb-6 text-gray-800" style={{ fontFamily: 'var(--font-dm-serif)' }}>Ringkasan Pesanan</h2>
                 
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between text-gray-600">
                     <span>Subtotal ({cartItems.length} item)</span>
-                    <span>Rp {subtotal.toLocaleString('id-ID')}</span>
+                    <span style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>Rp {subtotal.toLocaleString('id-ID')}</span>
                   </div>
                   <div className="flex justify-between text-gray-600">
                     <span>Ongkir</span>
-                    <span>Rp {SHIPPING_COST.toLocaleString('id-ID')}</span>
+                    <span style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>Rp {SHIPPING_COST.toLocaleString('id-ID')}</span>
                   </div>
                   <div className="border-t pt-3 flex justify-between text-xl font-extrabold text-gray-800">
                     <span>Total</span>
-                    <span className="text-green-600">Rp {total.toLocaleString('id-ID')}</span>
+                    <span className="text-green-600" style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>Rp {total.toLocaleString('id-ID')}</span>
                   </div>
                 </div>
 
@@ -268,5 +269,29 @@ export default function CheckoutPage() {
 
       <Footer />
     </div>
+  );
+}
+
+// Loading fallback while Suspense resolves
+function CheckoutFallback() {
+  return (
+    <div className="min-h-screen bg-green-50 flex flex-col">
+      <Header />
+      <main className="flex-grow py-10 px-5">
+        <div className="max-w-6xl mx-auto text-center py-20 text-gray-500">
+          Memuat checkout...
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+// Default export wraps content in Suspense to satisfy Next.js SSR requirements
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<CheckoutFallback />}>
+      <CheckoutContent />
+    </Suspense>
   );
 }

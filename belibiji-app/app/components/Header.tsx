@@ -73,7 +73,7 @@ export default function Header() {
       )}
 
       {/* Logo - SEKARANG BISA DIKLIK UNTUK KE HOME */}
-      <Link href="/" className="text-2xl font-extrabold text-yellow-400 hover:opacity-80 transition cursor-pointer">
+      <Link href="/" className="text-2xl font-extrabold text-yellow-400 hover:opacity-80 transition cursor-pointer" style={{ fontFamily: 'var(--font-dm-serif)', fontStyle: 'italic' }}>
         Beli<span className="text-green-400">Biji</span>
       </Link>
 
@@ -90,6 +90,12 @@ export default function Header() {
           className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
         >
           Marketplace
+        </Link>
+        <Link
+          href="/edukasi"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
+        >
+          Edukasi
         </Link>
         <Link
           href="/campaign"

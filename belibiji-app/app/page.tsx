@@ -180,8 +180,8 @@ export default function MainPage() {
           backgroundImage:
             "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/home.png')",
         }}>
-        <h1 className="text-6xl font-black m-0 bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent italic">BeliBiji</h1>
-        <p className="text-xl font-bold text-black my-2.5 mx-0 text-white">Solusi Benih Unggul dalam Satu Genggaman.</p>
+        <h1 className="text-6xl font-black m-0 bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent" style={{ fontFamily: 'var(--font-dm-serif)', fontStyle: 'italic' }}>BeliBiji</h1>
+        <p className="text-xl my-2.5 mx-0 text-white" style={{ fontFamily: 'var(--font-plus-jakarta)', fontWeight: 500 }}>Solusi Benih Unggul dalam Satu Genggaman.</p>
         <button 
           onClick={() => router.push('/marketplace')}
           className="px-10 py-4 text-lg font-bold text-white rounded-full bg-gradient-to-r from-yellow-400 to-green-400 shadow-lg transition duration-200 hover:scale-105 active:scale-95"
@@ -194,7 +194,7 @@ export default function MainPage() {
       <section className="bg-cover bg-center py-10 px-5 rounded-t-3xl -mt-5" >
         <div className="bg-white rounded-2xl p-8 shadow-lg max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-6 border-b pb-2">
-            <h2 className="text-2xl font-bold text-gray-800">🌱 Benih Populer</h2>
+            <h2 className="text-2xl font-bold text-gray-800" style={{ fontFamily: 'var(--font-dm-serif)' }}>🌱 Benih Populer</h2>
             <button 
               onClick={() => router.push('/marketplace')}
               className="text-green-600 font-bold hover:underline text-sm"
@@ -230,7 +230,7 @@ export default function MainPage() {
       <section className="py-16 px-5 bg-green-50">
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900">💚 Kampanye Aktif</h2>
+            <h2 className="text-3xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-dm-serif)' }}>💚 Kampanye Aktif</h2>
             <button 
               onClick={() => router.push('/campaign')}
               className="text-green-600 font-bold hover:underline text-sm"
@@ -317,7 +317,7 @@ export default function MainPage() {
 
             {/* Right - Mission Content */}
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">Misi Kami</h2>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'var(--font-dm-serif)' }}>Misi Kami</h2>
               <p className="text-gray-700 text-lg leading-relaxed mb-6">
                 BeliBiji berkomitmen untuk menjaga keanekaragaman hayati pertanian dan mendukung ketahanan pangan berkelanjutan di Indonesia. Kami percaya bahwa preservasi varietas benih tradisional dan modern adalah kunci untuk pertanian yang produktif dan sehat.
               </p>
@@ -355,7 +355,7 @@ export default function MainPage() {
       {/* Why Choose BeliBiji Section */}
       <section className="py-16 px-5 bg-green-50">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">Mengapa Memilih BeliBiji?</h2>
+          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12" style={{ fontFamily: 'var(--font-dm-serif)' }}>Mengapa Memilih BeliBiji?</h2>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((feature, index) => (
@@ -372,7 +372,7 @@ export default function MainPage() {
       {/* Featured Seeds by Category Section */}
       <section className="py-16 px-5 bg-white">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8">🌿 Jelajahi Benih Berdasarkan Kategori</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-8" style={{ fontFamily: 'var(--font-dm-serif)' }}>🌿 Jelajahi Benih Berdasarkan Kategori</h2>
 
           {/* Category Tabs */}
           <div className="flex gap-3 mb-8 overflow-x-auto pb-2">
@@ -416,7 +416,7 @@ export default function MainPage() {
       {/* How It Works Section */}
       <section className="py-16 px-5 bg-green-50">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">Cara Kerja BeliBiji</h2>
+          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12" style={{ fontFamily: 'var(--font-dm-serif)' }}>Cara Kerja BeliBiji</h2>
 
           <div className="grid gap-8 md:grid-cols-4">
             {HOW_IT_WORKS.map((item, index) => (
@@ -446,7 +446,7 @@ export default function MainPage() {
             <div className="flex items-start justify-between gap-4 flex-shrink-0 mb-4">
               <div>
                 <p className="text-xs uppercase tracking-[0.3em] text-green-600 font-bold">Detail Produk</p>
-                <h3 className="mt-1 text-2xl font-black text-gray-900">{selectedSeed.productName}</h3>
+                <h3 className="mt-1 text-2xl font-black text-gray-900" style={{ fontFamily: 'var(--font-dm-serif)' }}>{selectedSeed.productName}</h3>
               </div>
               <button onClick={() => setSelectedSeed(null)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:bg-red-100 transition">✕</button>
             </div>
@@ -462,7 +462,7 @@ export default function MainPage() {
                 </div>
                 <div className="rounded-xl bg-yellow-50 p-3 border border-yellow-100">
                   <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Harga</p>
-                  <p className="font-bold text-yellow-700">Rp {selectedSeed.price.toLocaleString('id-ID')}</p>
+                  <p className="font-bold text-yellow-700" style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>Rp {selectedSeed.price.toLocaleString('id-ID')}</p>
                 </div>
                 <div className="rounded-xl bg-green-50 p-3 border border-green-100">
                   <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Kuantitas</p>

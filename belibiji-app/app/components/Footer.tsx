@@ -11,7 +11,7 @@ const Footer = () => {
           
           {/* Logo Section */}
           <div className="flex items-start">
-            <h1 className="text-5xl font-bold text-white tracking-tight">BeliBiji</h1>
+            <h1 className="text-5xl font-bold text-white" style={{ fontFamily: 'var(--font-dm-serif)', fontStyle: 'italic' }}>BeliBiji</h1>
           </div>
 
           {/* Navigasi */}
@@ -21,7 +21,8 @@ const Footer = () => {
               <li><Link href="/" className="hover:text-white transition-colors">Home</Link></li>
               <li><Link href="/about" className="hover:text-white transition-colors">Tentang Kami</Link></li>
               <li><Link href="/marketplace" className="hover:text-white transition-colors">Marketplace</Link></li>
-              <li><Link href="/donate" className="hover:text-white transition-colors">Donasi</Link></li>
+              <li><Link href="/edukasi" className="hover:text-white transition-colors">Edukasi</Link></li>
+              <li><Link href="/campaign" className="hover:text-white transition-colors">Donasi</Link></li>
             </ul>
           </div>
 
