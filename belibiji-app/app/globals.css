@@ -1,14 +1,5 @@
 @import "tailwindcss";
-
-/* ======================================================
-   BeliBiji — Typography & Design Token System
-   
-   Font pairing for an earthy Indonesian agri-marketplace:
-   • DM Serif Display  → headings, brand name, display text
-   • Plus Jakarta Sans → body, UI, buttons, labels
-   • JetBrains Mono    → prices, codes, numeric data
-   ====================================================== */
-
+@custom-variant dark (&:is(.dark *));
 :root {
   --background: #f8fdf5;
   --foreground: #1a2e1a;

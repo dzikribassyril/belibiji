@@ -33,6 +33,13 @@ const STATUS_CONFIG: Record<PaymentStatus, { color: string; label: string; icon:
   cancelled: { color: 'bg-gray-100 text-gray-800', label: 'Dibatalkan', icon: '✕' },
   expired: { color: 'bg-orange-100 text-orange-800', label: 'Expired', icon: '⏱' },
 };
+declare global {
+  interface Window {
+    snap: {
+      pay: (token: string, options: any) => void;
+    };
+  }
+}
 
 export default function DonationHistory() {
   const router = useRouter();
@@ -42,6 +49,22 @@ export default function DonationHistory() {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+
+  // Add this useEffect inside the component
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+    script.async = true;
+    script.setAttribute('data-client-key', process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || '');
+    document.body.appendChild(script);
+
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     // Get user from localStorage (client-side only)
@@ -130,9 +153,25 @@ export default function DonationHistory() {
         return;
       }
 
-      // Redirect to payment
-      if (result.data?.redirect_url) {
-        window.location.href = result.data.redirect_url;
+      const snapToken = result.data?.token;
+
+      if (snapToken && window.snap) {
+        window.snap.pay(snapToken, {
+          onSuccess: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=${res.transaction_status}&transaction_id=${res.transaction_id}&payment_type=${res.payment_type}`);
+          },
+          onPending: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=${res.transaction_status}&transaction_id=${res.transaction_id}&payment_type=${res.payment_type}`);
+          },
+          onError: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=failed&payment_type=${res.payment_type}`);
+          },
+          onClose: () => {
+            // user closed popup without paying, do nothing
+          }
+        });
+      } else {
+        alert('Gagal memuat halaman pembayaran');
       }
     } catch (error) {
       console.error('Error retrying payment:', error);

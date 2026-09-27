@@ -74,6 +74,21 @@ export const createConservationCampaign = async (req, res, next) => {
             });
         }
 
+        if (parseFloat(targetAmount) <= 0) {
+            return res.status(400).json({
+                message: 'Target amount must be greater than 0'
+            });
+        }
+
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        if (end < start) {
+            return res.status(400).json({
+                message: 'End date cannot be earlier than start date'
+            });
+        }
+
         let uploadImageUrl = null;
 
         if (imageFile) {
@@ -263,6 +278,8 @@ export const createDonation = async (req, res, next) => {
 
         const orderId = `DONATION-${donation.donationId}`;
 
+        const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
+        const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
         const midtransParameter = {
             transaction_details: {
                 order_id : orderId,
@@ -273,6 +290,10 @@ export const createDonation = async (req, res, next) => {
                 email: user?.email || '',
                 phone: user?.phone || '',
             },
+            notification_url: `${baseUrl}/api/v1/midtrans/notification`,
+            finish_redirect_url: `${appUrl}/campaign/${campaignId}?status=success&donationId=${donation.donationId}`,
+            unfinish_redirect_url: `${appUrl}/campaign/${campaignId}?status=pending&donationId=${donation.donationId}`,
+            error_redirect_url: `${appUrl}/campaign/${campaignId}?status=error&donationId=${donation.donationId}`,
             item_details:[
                 {
                     id: campaignId,
@@ -282,6 +303,13 @@ export const createDonation = async (req, res, next) => {
                 }
             ],
         }
+
+        console.log('🔗 Midtrans Redirect URLs (Donation):', {
+            finish_redirect_url: midtransParameter.finish_redirect_url,
+            unfinish_redirect_url: midtransParameter.unfinish_redirect_url,
+            error_redirect_url: midtransParameter.error_redirect_url,
+            notification_url: midtransParameter.notification_url,
+        });
         const midtransTransaction = await snap.createTransaction(midtransParameter);
 
         const updatedDonation = await prisma.donation.update({

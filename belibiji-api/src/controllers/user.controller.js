@@ -187,4 +187,80 @@ export const deleteUser = async (req, res, next) => {
   }
 };
 
-export default { getUser, getAllUsers, updateUser, deleteUser };
+export const deleteUserById = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+
+    if (!userId) {
+      return res.status(400).json({ message: 'userId is required' });
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: { userId },
+      select: { userId: true, imageUrl: true },
+    });
+
+    if (!existingUser) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Delete profile image if exists
+    if (existingUser.imageUrl) {
+      await deleteImageFromSupabase(existingUser.imageUrl);
+    }
+
+    // Delete related data first to avoid foreign key constraints
+    // Delete product reviews
+    await prisma.productReview.deleteMany({
+      where: { userId },
+    });
+
+    // Delete donations
+    await prisma.donation.deleteMany({
+      where: { userId },
+    });
+
+    // Delete orders (which will cascade to orderItems and payments)
+    const orders = await prisma.order.findMany({
+      where: { customerId: userId },
+      select: { orderId: true },
+    });
+
+    for (const order of orders) {
+      // Delete payments first
+      await prisma.payment.deleteMany({
+        where: { orderId: order.orderId },
+      });
+
+      // Delete order items
+      await prisma.orderItem.deleteMany({
+        where: { orderId: order.orderId },
+      });
+
+      // Delete order
+      await prisma.order.delete({
+        where: { orderId: order.orderId },
+      });
+    }
+
+    // Delete supplier if exists
+    await prisma.supplier.deleteMany({
+      where: { userId },
+    });
+
+    // Finally delete the user
+    await prisma.user.delete({
+      where: { userId },
+    });
+
+    return res.status(200).json({ message: 'User deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting user:', error);
+    if (error.code === 'P2025') {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    next(error);
+  }
+};
+
+export default { getUser, getAllUsers, updateUser, deleteUser, deleteUserById };

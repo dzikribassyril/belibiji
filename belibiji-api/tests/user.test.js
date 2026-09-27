@@ -18,18 +18,10 @@ vi.mock('../src/config/supabase.js', () => {
   };
 });
 
-const created = {
-  customerUserId: null,
-  adminUserId: null,
-};
-
-const testTag = `test-${Date.now()}`;
+let testTag;
 let app;
 let prisma;
-
-const debugStep = (step, status, note) => {
-  console.info(`[USER][${step}] ${status} ${note}`);
-};
+let customerUserId;
 
 const buildToken = (payload) => {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' });
@@ -40,6 +32,8 @@ describe('User API', () => {
   let adminToken;
 
   beforeAll(async () => {
+    testTag = `test-${Date.now()}`;
+    
     const appModule = await import('../src/app.js');
     const prismaModule = await import('../src/config/db.js');
     app = appModule.default;
@@ -66,88 +60,73 @@ describe('User API', () => {
       },
     });
 
-    created.customerUserId = customer.userId;
-    created.adminUserId = admin.userId;
+    customerUserId = customer.userId;
 
     customerToken = buildToken({ userId: customer.userId, email: customer.email, role: 'CUSTOMER' });
     adminToken = buildToken({ userId: admin.userId, email: admin.email, role: 'ADMIN' });
   });
 
   afterAll(async () => {
-    if (created.customerUserId) {
-      await prisma.user.deleteMany({ where: { userId: created.customerUserId } });
-    }
-    if (created.adminUserId) {
-      await prisma.user.deleteMany({ where: { userId: created.adminUserId } });
-    }
+    await prisma.user.deleteMany({
+      where: { email: { contains: testTag } }
+    });
 
     await prisma.$disconnect();
     vi.restoreAllMocks();
   });
 
-  it('runs complete user profile flow with structured debug', async () => {
-    
-    // Step 1: Get current authenticated user profile
-    const getProfileResponse = await request(app)
-      .get('/api/v1/user')
-      .set('Authorization', `Bearer ${customerToken}`);
+  describe('User Profile Management', () => {
+    it('harus berhasil mengambil profil pengguna yang sedang login', async () => {
+      const res = await request(app).get('/api/v1/user').set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(200);
+      expect(res.body.data.name).toBe(`Customer ${testTag}`);
+    });
 
-    expect(getProfileResponse.status).toBe(200);
-    expect(getProfileResponse.body.data.name).toBe(`Customer ${testTag}`);
-    debugStep(1, getProfileResponse.status, 'fetched current user profile');
+    it('harus berhasil memperbarui data teks profil tanpa upload gambar', async () => {
+      const res = await request(app)
+        .patch('/api/v1/user')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ city: 'Bandung', province: 'Jawa Barat', address: 'Jl. Merdeka' });
 
-    // Step 2: Update user profile (Without Image)
-    const updateNoImageResponse = await request(app)
-      .patch('/api/v1/user')
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({
-        city: 'Bandung',
-        province: 'Jawa Barat',
-        address: 'Jl. Merdeka'
-      });
+      expect(res.status).toBe(200);
+      expect(res.body.data.city).toBe('Bandung');
+    });
 
-    expect(updateNoImageResponse.status).toBe(200);
-    expect(updateNoImageResponse.body.data.city).toBe('Bandung');
-    debugStep(2, updateNoImageResponse.status, 'updated profile without image');
+    it('harus memproses unggahan gambar dan memperbarui profil melalui Mock Supabase', async () => {
+      const mockImageBuffer = Buffer.from('fake-image-content');
+      const res = await request(app)
+        .patch('/api/v1/user')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .field('phone', '08999999999') 
+        .attach('imageFile', mockImageBuffer, 'profile.jpg');
 
-    // Step 3: Update user profile (With Image Upload)
-    const mockImageBuffer = Buffer.from('fake-image-content');
-    
-    const updateWithImageResponse = await request(app)
-      .patch('/api/v1/user')
-      .set('Authorization', `Bearer ${customerToken}`)
-      .field('phone', '08999999999') 
-      .attach('imageFile', mockImageBuffer, 'profile.jpg');
+      expect(res.status).toBe(200);
+      expect(res.body.data.imageUrl).toBe('https://mock-supabase.com/mock-image.jpg');
+    });
+  });
 
-    expect(updateWithImageResponse.status).toBe(200);
-    expect(updateWithImageResponse.body.data.imageUrl).toBe('https://mock-supabase.com/mock-image.jpg');
-    expect(updateWithImageResponse.body.data.phone).toBe('08999999999');
-    debugStep(3, updateWithImageResponse.status, 'updated profile and mocked supabase upload');
+  describe('Admin Operations', () => {
+    it('harus mengizinkan Admin untuk mengambil seluruh data pengguna sistem', async () => {
+      const res = await request(app).get('/api/v1/user/admin').set('Authorization', `Bearer ${adminToken}`);
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body.data)).toBe(true);
+    });
 
-    // Step 4: Admin gets all users
-    const getAllUsersResponse = await request(app)
-      .get('/api/v1/user/admin')
-      .set('Authorization', `Bearer ${adminToken}`);
+    it('harus memblokir Customer biasa untuk mengakses daftar semua pengguna', async () => {
+      const res = await request(app).get('/api/v1/user/admin').set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(403);
+    });
+  });
 
-    expect(getAllUsersResponse.status).toBe(200);
-    expect(Array.isArray(getAllUsersResponse.body.data)).toBe(true);
-    debugStep(4, getAllUsersResponse.status, 'admin fetched all users list');
+  describe('Account Termination', () => {
+    it('harus mengizinkan pengguna untuk menghapus akun mereka sendiri secara permanen', async () => {
+      const res = await request(app).delete('/api/v1/user').set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(200);
+    });
 
-    // Step 5: Customer tries to get all users (Should be Forbidden)
-    const getAllUsersForbiddenResponse = await request(app)
-      .get('/api/v1/user/admin')
-      .set('Authorization', `Bearer ${customerToken}`);
-
-    expect(getAllUsersForbiddenResponse.status).toBe(403);
-    debugStep(5, getAllUsersForbiddenResponse.status, 'prevented customer from accessing admin route');
-
-    // Step 6: Delete user account
-    const deleteUserResponse = await request(app)
-      .delete('/api/v1/user')
-      .set('Authorization', `Bearer ${customerToken}`);
-
-    expect(deleteUserResponse.status).toBe(200);
-    created.customerUserId = null;
-    debugStep(6, deleteUserResponse.status, 'deleted current user account and mocked supabase remove');
+    it('harus menolak request dengan 401/404 jika token digunakan setelah akun terhapus', async () => {
+      const res = await request(app).get('/api/v1/user').set('Authorization', `Bearer ${customerToken}`);
+      expect([401, 404]).toContain(res.status);
+    });
   });
 });

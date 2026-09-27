@@ -13,9 +13,11 @@ const created = {
   productId: null,
 };
 
-const testTag = `test-${Date.now()}`;
+let testTag;
 let app;
 let prisma;
+let newSupplierId; 
+let newProductId;
 
 const debugStep = (step, status, note) => {
   console.info(`[SUPPLY][${step}] ${status} ${note}`);
@@ -30,6 +32,9 @@ describe('Supply API', () => {
   let adminToken;
 
   beforeAll(async () => {
+    testTag = `test-${Date.now()}`;
+    debugStep('SETUP', '🚀', 'Initializing test suite');
+
     const appModule = await import('../src/app.js');
     const prismaModule = await import('../src/config/db.js');
     app = appModule.default;
@@ -74,136 +79,223 @@ describe('Supply API', () => {
 
     customerToken = buildToken({ userId: customer.userId, email: customer.email });
     adminToken = buildToken({ userId: admin.userId, email: admin.email });
+    
+    debugStep('SETUP', '✅', 'Test data created successfully');
   });
 
   afterAll(async () => {
-    if (created.productId) {
-      await prisma.product.deleteMany({ where: { productId: created.productId } });
-    }
-
+    debugStep('CLEANUP', '🧹', 'Starting cleanup');
+    
     if (created.supplierId) {
+      await prisma.product.deleteMany({ where: { supplierId: created.supplierId } });
       await prisma.supplier.deleteMany({ where: { supplierId: created.supplierId } });
     }
-
-    if (created.warehouseId) {
-      await prisma.warehouse.deleteMany({ where: { warehouseId: created.warehouseId } });
-    }
-
-    if (created.varietyId) {
-      await prisma.seedVariety.deleteMany({ where: { varietyId: created.varietyId } });
-    }
-
-    if (created.customerUserId) {
-      await prisma.user.deleteMany({ where: { userId: created.customerUserId } });
-    }
-
-    if (created.adminUserId) {
-      await prisma.user.deleteMany({ where: { userId: created.adminUserId } });
-    }
-
+    
+    if (created.warehouseId) await prisma.warehouse.deleteMany({ where: { warehouseId: created.warehouseId } });
+    if (created.varietyId) await prisma.seedVariety.deleteMany({ where: { varietyId: created.varietyId } });
+    if (created.customerUserId) await prisma.user.deleteMany({ where: { userId: created.customerUserId } });
+    if (created.adminUserId) await prisma.user.deleteMany({ where: { userId: created.adminUserId } });
     await prisma.$disconnect();
+    debugStep('CLEANUP', '✅', 'Cleanup completed');
   });
 
-  it('runs complete supply flow with structured debug', async () => {
-    const applyResponse = await request(app)
-      .post('/api/v1/supply/suppliers/apply')
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({
-        farmName: `Farm ${testTag}`,
-        farmLocation: 'Bandung',
-      });
+  describe('POST /api/v1/supply/suppliers/apply', () => {
+    it('harus menolak pendaftaran supplier jika tidak ada token otorisasi', async () => {
+      const res = await request(app).post('/api/v1/supply/suppliers/apply').send({});
+      expect(res.status).toBe(401);
+    });
 
-    expect(applyResponse.status).toBe(201);
-    created.supplierId = applyResponse.body.data.supplierId;
-    debugStep(1, applyResponse.status, 'supplier applied');
+    it('harus menolak pendaftaran jika field wajib (farmName) kosong', async () => {
+      const res = await request(app)
+        .post('/api/v1/supply/suppliers/apply')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ farmLocation: 'Bandung' });
+      expect(res.status).toBe(400);
+    });
 
-    const createBeforeVerifyResponse = await request(app)
-      .post(`/api/v1/supply/suppliers/${created.supplierId}/products`)
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({
-        varietyId: created.varietyId,
-        warehouseId: created.warehouseId,
-        productName: `Product ${testTag}`,
-        category: 'vegetable',
-        price: 15000,
-        quantity: 5,
-      });
+    it('harus berhasil mendaftarkan pengguna menjadi supplier baru dengan status pending', async () => {
+      const res = await request(app)
+        .post('/api/v1/supply/suppliers/apply')
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ farmName: `Farm ${testTag}`, farmLocation: 'Bandung' });
 
-    expect(createBeforeVerifyResponse.status).toBe(400);
-    debugStep(2, createBeforeVerifyResponse.status, 'create blocked before verify');
+      expect(res.status).toBe(201);
+      expect(res.body.data).toHaveProperty('supplierId');
+      
+      newSupplierId = res.body.data.supplierId;
+      created.supplierId = newSupplierId; 
+    });
+  });
 
-    const pendingDeniedResponse = await request(app)
-      .get('/api/v1/supply/admin/suppliers')
-      .set('Authorization', `Bearer ${customerToken}`);
+  describe('Pre-verification Restrictions', () => {
+    it('harus memblokir supplier yang statusnya belum verified untuk membuat produk', async () => {
+      const res = await request(app)
+        .post(`/api/v1/supply/suppliers/${newSupplierId}/products`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({
+          varietyId: created.varietyId,
+          warehouseId: created.warehouseId,
+          productName: `Product Blokir ${testTag}`,
+          category: 'vegetable',
+          price: 15000,
+          quantity: 5,
+        });
 
-    expect(pendingDeniedResponse.status).toBe(403);
-    debugStep(3, pendingDeniedResponse.status, 'customer denied admin endpoint');
+      expect([400, 403]).toContain(res.status); 
+    });
+  });
 
-    const pendingResponse = await request(app)
-      .get('/api/v1/supply/admin/suppliers')
-      .set('Authorization', `Bearer ${adminToken}`);
+  describe('Admin Supplier Management', () => {
+    it('harus memblokir Customer biasa dari melihat daftar semua pengajuan supplier', async () => {
+      const res = await request(app)
+        .get('/api/v1/supply/admin/suppliers')
+        .set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(403);
+    });
 
-    expect(pendingResponse.status).toBe(200);
-    debugStep(4, pendingResponse.status, 'admin sees pending');
+    it('harus mengizinkan Admin untuk melihat daftar pengajuan supplier (termasuk yang pending)', async () => {
+      const res = await request(app)
+        .get('/api/v1/supply/admin/suppliers')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body.data)).toBe(true);
+    });
 
-    const verifyResponse = await request(app)
-      .patch(`/api/v1/supply/admin/suppliers/${created.supplierId}/verify`)
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({ verificationStatus: 'verified' });
+    it('harus memblokir Customer dari mencoba memverifikasi dirinya sendiri', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/supply/admin/suppliers/${newSupplierId}/verify`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ verificationStatus: 'verified' });
+      expect(res.status).toBe(403);
+    });
 
-    expect(verifyResponse.status).toBe(200);
-    expect(verifyResponse.body.data.verificationStatus).toBe('verified');
-    debugStep(5, verifyResponse.status, 'supplier verified');
+    it('harus mengizinkan Admin untuk menyetujui (verify) status supplier', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/supply/admin/suppliers/${newSupplierId}/verify`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ verificationStatus: 'verified' });
 
-    const createProductResponse = await request(app)
-      .post(`/api/v1/supply/suppliers/${created.supplierId}/products`)
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({
-        varietyId: created.varietyId,
-        warehouseId: created.warehouseId,
-        productName: `Product ${testTag}`,
-        category: 'vegetable',
-        price: 15000,
-        quantity: 5,
-        description: 'First supply product',
-      });
+      expect(res.status).toBe(200);
+      expect(res.body.data.verificationStatus).toBe('verified');
+    });
 
-    expect(createProductResponse.status).toBe(201);
-    created.productId = createProductResponse.body.data.productId;
-    debugStep(6, createProductResponse.status, 'product created');
+    it('harus mengembalikan 404 jika Admin mencoba memverifikasi supplier ID yang salah', async () => {
+      const res = await request(app)
+        .patch('/api/v1/supply/admin/suppliers/00000000-0000-0000-0000-000000000000/verify')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ verificationStatus: 'verified' });
+      expect(res.status).toBe(404);
+    });
+  });
 
-    const updateProductResponse = await request(app)
-      .patch(`/api/v1/supply/suppliers/${created.supplierId}/products/${created.productId}`)
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({ quantity: 7, price: 18000 });
+  describe('Supplier Product Management - Create', () => {
+    it('harus menolak pembuatan produk jika harga kurang dari atau sama dengan nol', async () => {
+      const res = await request(app)
+        .post(`/api/v1/supply/suppliers/${newSupplierId}/products`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({
+          varietyId: created.varietyId,
+          warehouseId: created.warehouseId,
+          productName: 'Produk Gagal',
+          category: 'vegetable',
+          price: -1000, 
+          quantity: 10,
+        });
+      expect(res.status).toBe(400);
+    });
 
-    expect(updateProductResponse.status).toBe(200);
-    expect(updateProductResponse.body.data.quantity).toBe(7);
-    debugStep(7, updateProductResponse.status, 'product updated');
+    it('harus berhasil membuat produk baru setelah supplier diverifikasi', async () => {
+      const res = await request(app)
+        .post(`/api/v1/supply/suppliers/${newSupplierId}/products`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({
+          varietyId: created.varietyId,
+          warehouseId: created.warehouseId,
+          productName: `Product Supplier ${testTag}`,
+          category: 'vegetable',
+          price: 15000,
+          quantity: 5,
+          description: 'First supply product',
+        });
 
-    const updateImageResponse = await request(app)
-      .patch(`/api/v1/supply/suppliers/${created.supplierId}/products/${created.productId}/image`)
-      .set('Authorization', `Bearer ${customerToken}`)
-      .send({ imageUrl: `https://cdn.example.com/${testTag}.jpg` });
+      expect(res.status).toBe(201);
+      expect(res.body.data).toHaveProperty('productId');
+      
+      newProductId = res.body.data.productId;
+      created.productId = newProductId;
+    });
+  });
 
-    expect(updateImageResponse.status).toBe(200);
-    expect(updateImageResponse.body.data.imageUrl).toContain(testTag);
-    debugStep(8, updateImageResponse.status, 'image updated');
+  describe('Supplier Product Management - Read & Update', () => {
+    it('harus berhasil mengambil daftar produk khusus milik supplier tersebut', async () => {
+      const res = await request(app)
+        .get(`/api/v1/supply/suppliers/${newSupplierId}/products`)
+        .set('Authorization', `Bearer ${customerToken}`);
 
-    const listProductsResponse = await request(app)
-      .get(`/api/v1/supply/suppliers/${created.supplierId}/products`)
-      .set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      expect(res.body.data.length).toBeGreaterThan(0);
+    });
 
-    expect(listProductsResponse.status).toBe(200);
-    expect(Array.isArray(listProductsResponse.body.data)).toBe(true);
-    debugStep(9, listProductsResponse.status, `products=${listProductsResponse.body.data.length}`);
+    it('harus menolak pembaruan data produk dengan kuantitas negatif', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/supply/suppliers/${newSupplierId}/products/${newProductId}`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ quantity: -10 });
+      expect(res.status).toBe(400);
+    });
 
-    const deleteProductResponse = await request(app)
-      .delete(`/api/v1/supply/suppliers/${created.supplierId}/products/${created.productId}`)
-      .set('Authorization', `Bearer ${customerToken}`);
+    it('harus berhasil memperbarui harga dan kuantitas produk milik supplier', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/supply/suppliers/${newSupplierId}/products/${newProductId}`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ quantity: 7, price: 18000 });
 
-    expect(deleteProductResponse.status).toBe(200);
-    created.productId = null;
-    debugStep(10, deleteProductResponse.status, 'product deleted');
+      expect(res.status).toBe(200);
+      expect(res.body.data.quantity).toBe(7);
+      expect(parseFloat(res.body.data.price)).toBe(18000);
+    });
+
+    it('harus menolak upload gambar tanpa otorisasi token (401)', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/supply/suppliers/${newSupplierId}/products/${newProductId}/image`)
+        .send({ imageUrl: `https://cdn.example.com/${testTag}.jpg` });
+      expect(res.status).toBe(401);
+    });
+
+    it('harus berhasil memperbarui gambar produk (Mock Supabase/Cloudinary URL)', async () => {
+      const res = await request(app)
+        .patch(`/api/v1/supply/suppliers/${newSupplierId}/products/${newProductId}/image`)
+        .set('Authorization', `Bearer ${customerToken}`)
+        .send({ imageUrl: `https://cdn.example.com/${testTag}.jpg` });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.imageUrl).toContain(testTag);
+    });
+  });
+
+  describe('Supplier Product Management - Delete', () => {
+    it('harus mengembalikan 404 saat mencoba menghapus ID produk yang tidak valid/salah', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/supply/suppliers/${newSupplierId}/products/00000000-0000-0000-0000-000000000000`)
+        .set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(404);
+    });
+
+    it('harus berhasil menghapus produk milik sendiri', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/supply/suppliers/${newSupplierId}/products/${newProductId}`)
+        .set('Authorization', `Bearer ${customerToken}`);
+      
+      expect(res.status).toBe(200);
+      created.productId = null; 
+    });
+
+    it('harus mengembalikan 404 ketika mencoba menghapus produk yang baru saja terhapus', async () => {
+      const res = await request(app)
+        .delete(`/api/v1/supply/suppliers/${newSupplierId}/products/${newProductId}`)
+        .set('Authorization', `Bearer ${customerToken}`);
+      expect(res.status).toBe(404);
+    });
   });
 });

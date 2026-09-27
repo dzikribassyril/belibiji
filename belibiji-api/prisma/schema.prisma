@@ -5,6 +5,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["Views"]
 }
 
 datasource db {
@@ -71,6 +72,8 @@ model User {
   isVerified              Boolean   @default(false) @map("is_verified")
   verificationToken       String?   @map("verification_token")
   verificationTokenExpiry DateTime? @map("verification_token_expiry")
+  resetPasswordToken       String?   @map("reset_password_token")
+  resetPasswordTokenExpiry DateTime? @map("reset_password_token_expiry")
 
   orders          Order[]
   donations       Donation[]

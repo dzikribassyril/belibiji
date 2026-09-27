@@ -76,7 +76,7 @@ export default function RegisterPage() {
     <main className={styles.page}>
       <div className={styles.mainContainer}>
         <section className={styles.heroSection}>
-          <Image src="/globe.svg" alt="BeliBiji" width={220} height={220}
+          <Image src="/asset/belibiji-logo.png" alt="BeliBiji" width={220} height={220}
             className={styles.heroImage} priority />
           <h1>Mari bekerja sama dengan BeliBiji</h1>
           <p>Menyimpan, Menyebarkan, dan Melestarikan Benih Tumbuhan</p>
@@ -84,6 +84,11 @@ export default function RegisterPage() {
 
         <section className={styles.formSection}>
           <div className={styles.registerCard}>
+            <div className={styles.topLinks}>
+              <Link href="/" className={styles.backLink}>
+                Kembali ke Beranda
+              </Link>
+            </div>
             <h2>Daftar Sekarang</h2>
             <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: '1rem' }}>
               Sudah punya akun?{' '}

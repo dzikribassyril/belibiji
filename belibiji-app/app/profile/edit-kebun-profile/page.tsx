@@ -26,13 +26,13 @@ interface FormState {
 function statusBadge(status: string) {
   switch (status?.toUpperCase()) {
     case 'VERIFIED':
-      return 'bg-green-100 text-green-700';
+      return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
     case 'PENDING':
-      return 'bg-yellow-100 text-yellow-700';
+      return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
     case 'REJECTED':
-      return 'bg-red-100 text-red-700';
+      return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
     default:
-      return 'bg-gray-100 text-gray-600';
+      return 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
   }
 }
 
@@ -115,31 +115,31 @@ export default function EditKebunProfilePage() {
   // ── Loading state ────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
         <Header />
         <div className="flex items-center justify-center py-24">
-          <p className="text-gray-500 text-sm">Memuat profil kebun…</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Memuat profil kebun…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
       <Header />
 
       <main className="max-w-3xl mx-auto px-4 py-10">
-        <div className="bg-white rounded-2xl shadow-sm p-8">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-8">
 
           {/* ── Top section: farm name/status ── */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8">
 
 
             <div className="flex flex-col justify-center">
-              <h1 className="text-2xl font-extrabold text-gray-800">
+              <h1 className="text-2xl font-extrabold text-gray-800 dark:text-gray-100">
                 {profile?.farmName || 'Nama Kebun'}
               </h1>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                 {profile?.farmLocation || '—'}
               </p>
               <span className={`mt-2 inline-block text-xs font-semibold px-3 py-1 rounded-full w-fit ${statusBadge(profile?.verificationStatus ?? '')}`}>
@@ -150,12 +150,12 @@ export default function EditKebunProfilePage() {
 
           {/* ── Feedback banners ── */}
           {error && (
-            <div className="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            <div className="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400">
               {error}
             </div>
           )}
           {success && (
-            <div className="mb-5 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
+            <div className="mb-5 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400">
               {success}
             </div>
           )}
@@ -164,7 +164,7 @@ export default function EditKebunProfilePage() {
           <form noValidate className="space-y-5">
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="farmName" className="font-bold text-gray-800">
+              <label htmlFor="farmName" className="font-bold text-gray-800 dark:text-gray-200">
                 Nama Kebun / Petani
               </label>
               <input
@@ -174,12 +174,12 @@ export default function EditKebunProfilePage() {
                 value={form.farmName}
                 onChange={handleChange}
                 placeholder="Contoh: Kebun Berkah Jatinangor"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="farmLocation" className="font-bold text-gray-800">
+              <label htmlFor="farmLocation" className="font-bold text-gray-800 dark:text-gray-200">
                 Lokasi Kebun
               </label>
               <input
@@ -189,7 +189,7 @@ export default function EditKebunProfilePage() {
                 value={form.farmLocation}
                 onChange={handleChange}
                 placeholder="Contoh: Sumedang, Jawa Barat"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
 
@@ -203,7 +203,15 @@ export default function EditKebunProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowConfirm(true)}
+                onClick={() => {
+                  if (!form.farmName.trim() || !form.farmLocation.trim()) {
+                    setError('Nama Kebun dan Lokasi tidak boleh kosong.');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                  }
+                  setError(null);
+                  setShowConfirm(true);
+                }}
                 disabled={saving}
                 className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold px-8 py-2.5 rounded-full hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >

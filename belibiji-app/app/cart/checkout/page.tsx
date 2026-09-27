@@ -1,12 +1,20 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import { getCart, clearCart } from '@/lib/cartCookie';
 import { getCookie } from '@/lib/cookies';
+
+declare global {
+  interface Window {
+    snap: {
+      pay: (token: string, options: any) => void;
+    };
+  }
+}
 
 interface CartItem {
   productId: string;
@@ -19,8 +27,7 @@ interface CartItem {
 
 const SHIPPING_COST = 30000;
 
-// Inner component that safely uses useSearchParams
-function CheckoutContent() {
+function CheckoutPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const mode = searchParams.get('mode');
@@ -36,10 +43,50 @@ function CheckoutContent() {
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
+  // Load Midtrans Snap script
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+    script.async = true;
+    
+    // Set data-client-key BEFORE appending to DOM
+    const clientKey = process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || '';
+    script.setAttribute('data-client-key', clientKey);
+    
+    script.onload = () => {
+      console.log('Midtrans Snap script loaded successfully');
+      console.log('window.snap:', window.snap);
+    };
+    
+    script.onerror = () => {
+      console.error('Failed to load Midtrans Snap script');
+    };
+    
+    document.body.appendChild(script); 
+
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
+
   // Load cart from cookies
   useEffect(() => {
     try {
-      const cart = getCart();
+      let cart: CartItem[] = [];
+      if (mode === 'buynow') {
+        const cookies = document.cookie.split(';');
+        const buynowCookie = cookies.find(c => c.trim().startsWith(`belibiji_buynow=`));
+        if (buynowCookie) {
+          const cartData = decodeURIComponent(buynowCookie.trim().substring('belibiji_buynow='.length));
+          cart = JSON.parse(cartData);
+        }
+      } else {
+        cart = getCart();
+      }
+
       if (cart.length === 0) {
         router.push('/cart');
         return;
@@ -51,7 +98,7 @@ function CheckoutContent() {
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [router, mode]);
 
   const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
   const total = subtotal + SHIPPING_COST;
@@ -105,13 +152,36 @@ function CheckoutContent() {
       }
 
       // Clear cart after successful order
-      clearCart();
-
-      // Redirect to Midtrans
-      if (result.data?.payment?.redirectUrl) {
-        window.location.href = result.data.payment.redirectUrl;
+      if (mode === 'buynow') {
+        document.cookie = `belibiji_buynow=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
       } else {
-        alert('Gagal mendapatkan halaman pembayaran');
+        clearCart();
+      }
+
+      // ✅ This opens the Snap popup
+      const snapToken = result.data?.payment?.token; // or result.data?.snapToken — match your API response key
+
+      if (snapToken && window.snap) {
+        window.snap.pay(snapToken, {
+          onSuccess: (result: any) => {
+            console.log('Payment success:', result);
+            router.push(`/order/finish?order_id=${result.order_id}&transaction_status=${result.transaction_status}&transaction_id=${result.transaction_id}&payment_type=${result.payment_type}`);
+          },
+          onPending: (result: any) => {
+            console.log('Payment pending:', result);
+            router.push(`/order/finish?order_id=${result.order_id}&transaction_status=${result.transaction_status}&transaction_id=${result.transaction_id}&payment_type=${result.payment_type}`);
+          },
+          onError: (result: any) => {
+            console.error('Payment error:', result);
+            router.push(`/order/finish?order_id=${result.order_id}&transaction_status=failed&payment_type=${result.payment_type}`);
+          },
+          onClose: () => {
+            setSubmitting(false);
+          }
+        });
+      } else {
+        alert('Gagal memuat halaman pembayaran');
+        setSubmitting(false);
       }
     } catch (error) {
       console.error('Checkout error:', error);
@@ -272,26 +342,22 @@ function CheckoutContent() {
   );
 }
 
-// Loading fallback while Suspense resolves
-function CheckoutFallback() {
-  return (
-    <div className="min-h-screen bg-green-50 flex flex-col">
-      <Header />
-      <main className="flex-grow py-10 px-5">
-        <div className="max-w-6xl mx-auto text-center py-20 text-gray-500">
-          Memuat checkout...
-        </div>
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
-// Default export wraps content in Suspense to satisfy Next.js SSR requirements
 export default function CheckoutPage() {
   return (
-    <Suspense fallback={<CheckoutFallback />}>
-      <CheckoutContent />
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-green-50 flex flex-col">
+          <Header />
+          <main className="flex-grow py-10 px-5">
+            <div className="max-w-6xl mx-auto text-center py-20 text-gray-500">
+              Memuat checkout...
+            </div>
+          </main>
+          <Footer />
+        </div>
+      }
+    >
+      <CheckoutPageContent />
     </Suspense>
   );
 }

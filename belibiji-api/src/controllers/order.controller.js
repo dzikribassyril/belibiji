@@ -30,7 +30,7 @@ const orderInclude = {
 		},
 	},
 };
-
+const baseUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 export const getOrders = async (req, res, next) => {
 	try {
 		const orders = await prisma.order.findMany({
@@ -187,6 +187,8 @@ export const createOrder = async (req, res, next) => {
 		});
 
 		// Generate Midtrans transaction (outside transaction)
+		const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
+		const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 		const midtransParameter = {
 			transaction_details: {
 				order_id: `ORDER-${result.order.orderId}`,
@@ -197,6 +199,10 @@ export const createOrder = async (req, res, next) => {
 				email: customer.email || '',
 				phone: customer.phone || '',
 			},
+			notification_url: `${baseUrl}/api/v1/midtrans/notification`,
+			finish_redirect_url: `${appUrl}/order/${result.order.orderId}?status=success`,
+			unfinish_redirect_url: `${appUrl}/order/${result.order.orderId}?status=pending`,
+			error_redirect_url: `${appUrl}/order/${result.order.orderId}?status=error`,
 			item_details: [
 				...result.order.orderItems.map((item) => ({
 					id: item.productId,
@@ -211,7 +217,19 @@ export const createOrder = async (req, res, next) => {
 					name: 'Shipping Cost',
 				},
 			],
+			callbacks: {
+				finish: `${baseUrl}/order/finish`,
+				error: `${baseUrl}/order/finish`,
+				pending: `${baseUrl}/order/finish`,
+			}
 		};
+
+		console.log('🔗 Midtrans Redirect URLs:', {
+			finish_redirect_url: midtransParameter.finish_redirect_url,
+			unfinish_redirect_url: midtransParameter.unfinish_redirect_url,
+			error_redirect_url: midtransParameter.error_redirect_url,
+			notification_url: midtransParameter.notification_url,
+		});
 
 		const midtransTransaction = await snap.createTransaction(midtransParameter);
 

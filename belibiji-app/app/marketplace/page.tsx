@@ -4,7 +4,11 @@ import { useRouter } from 'next/navigation';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import SeedCard from '@/app/components/SeedCard';
+import PopularProductCard from '@/app/components/PopularProductCard';
 import { getToken } from '@/lib/api/auth';
+import { CATEGORY_MAP } from '@/lib/categories';
+
+const SEED_CATEGORIES = ['grain', 'vegetable', 'fruit', 'herb', 'flower', 'other'];
 
 interface Product {
   productId: string;
@@ -18,6 +22,17 @@ interface Product {
     name: string;
     plantType: string;
   };
+}
+
+interface PopularProduct {
+  productId: string;
+  productName: string;
+  category: string;
+  price: number;
+  imageUrl: string | null;
+  totalBought?: number;
+  avgRating?: number;
+  reviewCount?: number;
 }
 
 // FIX 1: Define static seed data so marketplaceSeeds is not undefined
@@ -66,22 +81,25 @@ const marketplaceSeeds = [
 
 export default function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [popularLoading, setPopularLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [supplierStatus, setSupplierStatus] = useState<'none' | 'pending' | 'verified' | 'rejected'>('none');
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
   const router = useRouter();
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
   useEffect(() => {
     const fetchProductsAndStatus = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
         const token = getToken();
 
         // Fetch Supplier Status
         if (token) {
           try {
-            const suppRes = await fetch(`${apiUrl}/api/v1/supply/suppliers/me`, {
+            const suppRes = await fetch(`${apiBaseUrl}/api/v1/supply/suppliers/me`, {
               headers: { Authorization: `Bearer ${token}` },
               cache: 'no-store'
             });
@@ -103,7 +121,7 @@ export default function Marketplace() {
         }
 
         // Fetch Products
-        const endpoint = `${apiUrl}/api/v1/product`;        
+        const endpoint = `${apiBaseUrl}/api/v1/product`;        
         const response = await fetch(endpoint);
         const json = await response.json();
         
@@ -125,7 +143,37 @@ export default function Marketplace() {
 
     fetchProductsAndStatus();
     
-  }, []);
+  }, [apiBaseUrl]);
+
+  useEffect(() => {
+    const fetchPopularProducts = async () => {
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/v1/product/popular?minRating=4&limit=8&offset=0`);
+        const json = await response.json();
+
+        if (json.data && Array.isArray(json.data)) {
+          const normalized = json.data.map((item: any) => ({
+            productId: item.productId,
+            productName: item.productName,
+            category: item.category,
+            price: Number(item.price) || 0,
+            imageUrl: item.imageUrl ?? null,
+            totalBought: typeof item.totalBought === 'number' ? item.totalBought : Number(item.totalBought),
+            avgRating: typeof item.avgRating === 'number' ? item.avgRating : Number(item.avgRating),
+            reviewCount: typeof item.reviewCount === 'number' ? item.reviewCount : Number(item.reviewCount),
+          }));
+
+          setPopularProducts(normalized);
+        }
+      } catch (error) {
+        console.error('❌ Gagal mengambil produk populer:', error);
+      } finally {
+        setPopularLoading(false);
+      }
+    };
+
+    fetchPopularProducts();
+  }, [apiBaseUrl]);
 
   const handleSellProduct = () => {
     const token = getToken();
@@ -174,7 +222,7 @@ export default function Marketplace() {
       : marketplaceSeeds;
 
   return (
-    <div className="bg-green-50 min-h-screen font-sans">
+    <div className="bg-green-50 dark:bg-gray-900 min-h-screen font-sans transition-colors">
       <Header />
 
       {/* Hero Banner */}
@@ -198,35 +246,103 @@ export default function Marketplace() {
       </section>
 
       {/* Main Content */}
-      <main className="px-5 py-10">
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold text-black">Populer</h2>
-          {/* FIX 4: value and onKeyDown wired up */}
+      <main className="px-5 py-10 max-w-7xl mx-auto">
+        {/* Popular Section */}
+        <div className="mb-12">
+          <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide mb-6">Populer</h2>
+          {popularLoading ? (
+            <div className="text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+              Memuat produk populer...
+            </div>
+          ) : popularProducts.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {popularProducts.slice(0, 4).map((seed) => (
+                <PopularProductCard
+                  key={seed.productId}
+                  title={seed.productName}
+                  subtitle={CATEGORY_MAP[seed.category] || seed.category}
+                  image={seed.imageUrl ?? '/asset/placeholder.jpg'}
+                  price={`Rp ${seed.price.toLocaleString('id-ID')}`}
+                  avgRating={seed.avgRating}
+                  reviewCount={seed.reviewCount}
+                  totalBought={seed.totalBought}
+                  onClick={() => router.push(`/marketplace/${seed.productId}`)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <p className="font-semibold text-lg">Belum ada produk populer saat ini.</p>
+              <p className="text-sm mt-1">Produk dengan penjualan tertinggi akan muncul di sini.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Semua Produk Section */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+          <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide">Semua Produk</h2>
+          
           <input
             type="text"
-            placeholder="Cari di sini..."
+            placeholder="Cari produk di sini..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onKeyDown={handleSearchRedirect}
-            className="w-96 px-5 py-2 border-2 border-gray-300 rounded-full outline-none text-black placeholder:text-black"
+            className="w-full md:w-96 px-5 py-2.5 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-full outline-none text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-all shadow-sm"
           />
         </div>
 
-        {/* FIX 5: Loading and product grid are now OUTSIDE the modal */}
+        {/* Category Tabs */}
+        <div className="flex gap-3 mb-8 overflow-x-auto pb-2 scrollbar-hide">
+          <button
+            onClick={() => setSelectedCategory('all')}
+            className={`px-6 py-2.5 rounded-full font-bold whitespace-nowrap transition-all shadow-sm ${
+              selectedCategory === 'all'
+                ? 'bg-green-500 text-white shadow-md'
+                : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-100 dark:border-gray-700'
+            }`}
+          >
+            Semua Produk
+          </button>
+          {SEED_CATEGORIES.map((category) => (
+            <button
+              key={category}
+              onClick={() => setSelectedCategory(category)}
+              className={`px-6 py-2.5 rounded-full font-bold whitespace-nowrap transition-all shadow-sm ${
+                selectedCategory === category
+                  ? 'bg-green-500 text-white shadow-md'
+                  : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-100 dark:border-gray-700'
+              }`}
+            >
+              {CATEGORY_MAP[category] || category}
+            </button>
+          ))}
+        </div>
+
+        {/* Product Grid */}
         {loading ? (
-          <div className="text-center py-20 text-gray-500">
+          <div className="text-center py-20 text-gray-500 dark:text-gray-400">
             Memuat produk...
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {displayProducts.map((product) => (
+            {displayProducts
+              .filter(p => {
+                if (selectedCategory === 'all') return true;
+                // local matching for static seeds vs DB categories
+                if (p.category === selectedCategory) return true;
+                if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
+                if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
+                return false;
+              })
+              .map((product) => (
               <SeedCard
                 key={product.productId}
                 productId={product.productId}
                 title={product.productName}
-                subtitle={product.variety?.name || product.category}
+                subtitle={product.variety?.name || CATEGORY_MAP[product.category] || product.category}
                 image={product.imageUrl ?? '/asset/placeholder.jpg'}
-                priceNumber={typeof product.price === 'number' ? product.price : parseInt(String(product.price))}
+                priceNumber={typeof product.price === 'number' ? product.price : parseInt(String(product.price).replace(/[^0-9]/g, ''))}
                 price={
                   typeof product.price === 'number'
                     ? `Rp ${product.price.toLocaleString('id-ID')}`
@@ -236,6 +352,18 @@ export default function Marketplace() {
                 onClick={() => router.push(`/marketplace/${product.productId}`)}
               />
             ))}
+            
+            {displayProducts.filter(p => {
+                if (selectedCategory === 'all') return true;
+                if (p.category === selectedCategory) return true;
+                if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
+                if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
+                return false;
+            }).length === 0 && (
+               <div className="col-span-full text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700">
+                 Belum ada produk di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
+               </div>
+            )}
           </div>
         )}
       </main>

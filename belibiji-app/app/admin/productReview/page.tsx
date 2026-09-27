@@ -128,7 +128,7 @@ export default function AdminProductReviewPage() {
       <p className="text-sm text-gray-400 mb-6 font-medium">Pantau kualitas ulasan produk dan hasil analisis sentimen AI.</p>
 
       {toast && (
-        <div className={`mb-5 px-5 py-4 rounded-xl text-sm font-bold border animate-in slide-in-from-top-2 duration-300 ${toast.type === 'success' ? 'bg-green-50 text-green-700 border-green-100' : 'bg-red-50 text-red-600 border-red-100'}`}>
+        <div className={`mb-5 px-5 py-4 rounded-xl text-sm font-bold border animate-in slide-in-from-top-2 duration-300 ${toast.type === 'success' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800'}`}>
           {toast.msg}
         </div>
       )}
@@ -141,20 +141,20 @@ export default function AdminProductReviewPage() {
         <StatCard icon="🤖" label="Belum Dianalisis" value={stats.unlabeled} color="blue" />
       </div>
 
-      <div className="bg-white text-slate-900 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-black text-green-900 text-lg">Daftar Ulasan Produk</h2>
-          <span className="text-sm text-gray-400 font-bold bg-gray-100 px-3 py-1.5 rounded-xl">{filtered.length} ulasan</span>
+      <div className="bg-white dark:bg-gray-800 text-slate-900 dark:text-white rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+          <h2 className="font-black text-green-900 dark:text-green-400 text-lg">Daftar Ulasan Produk</h2>
+          <span className="text-sm text-gray-400 dark:text-gray-500 font-bold bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-xl">{filtered.length} ulasan</span>
         </div>
-        <div className="flex gap-3 px-6 py-4 bg-slate-50 border-b border-slate-200 flex-wrap">
+        <div className="flex gap-3 px-6 py-4 bg-slate-50 dark:bg-gray-800/50 border-b border-slate-200 dark:border-gray-700 flex-wrap">
           <input
-            className="flex-1 min-w-64 px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 placeholder-slate-400"
+            className="flex-1 min-w-64 px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400"
             placeholder="Cari produk, nama pelanggan, email, atau ulasan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select
-            className="px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 cursor-pointer font-bold"
+            className="px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white cursor-pointer font-bold"
             value={productFilter}
             onChange={(e) => setProductFilter(e.target.value)}
           >
@@ -164,7 +164,7 @@ export default function AdminProductReviewPage() {
             ))}
           </select>
           <select
-            className="px-4 py-2.5 text-sm border border-slate-300 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white text-slate-900 cursor-pointer font-bold"
+            className="px-4 py-2.5 text-sm border border-slate-300 dark:border-gray-600 rounded-xl outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white cursor-pointer font-bold"
             value={sentimentFilter}
             onChange={(e) => setSentimentFilter(e.target.value)}
           >
@@ -185,39 +185,39 @@ export default function AdminProductReviewPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[1100px]">
               <thead>
-                <tr className="bg-gray-50 text-left">
+                <tr className="bg-gray-50 dark:bg-gray-800/50 text-left">
                   {['#', 'Produk', 'Pelanggan', 'Rating', 'Ulasan', 'Sentimen', 'AI Confidence', 'Tanggal', 'AI Update', 'Aksi'].map((h) => (
-                    <th key={h} className="px-6 py-4 text-xs font-black text-gray-500 uppercase tracking-widest">{h}</th>
+                    <th key={h} className="px-6 py-4 text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-24 text-center text-gray-400">
+                    <td colSpan={10} className="py-24 text-center text-gray-400 dark:text-gray-500">
                       <div className="text-4xl mb-3">🧺</div>
                       <p className="text-lg font-bold">Tidak ada ulasan ditemukan.</p>
                     </td>
                   </tr>
                 ) : filtered.map((r, i) => (
-                  <tr key={r.reviewId} className="border-t border-gray-50 hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 text-slate-400 font-mono text-sm">{i + 1}</td>
+                  <tr key={r.reviewId} className="border-t border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <td className="px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-sm">{i + 1}</td>
                     <td className="px-6 py-4">
-                      <div className="font-black text-sm text-slate-900">{r.product?.productName ?? '—'}</div>
-                      <div className="text-xs text-slate-400 font-mono mt-0.5">{r.product?.productId?.slice(0, 8)}...</div>
+                      <div className="font-black text-sm text-slate-900 dark:text-white">{r.product?.productName ?? '—'}</div>
+                      <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">{r.product?.productId?.slice(0, 8)}...</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-black text-sm text-slate-900">{r.user?.name ?? '—'}</div>
-                      <div className="text-xs text-slate-400 font-mono mt-0.5">{r.user?.email ?? '—'}</div>
+                      <div className="font-black text-sm text-slate-900 dark:text-white">{r.user?.name ?? '—'}</div>
+                      <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">{r.user?.email ?? '—'}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-black text-sm text-green-700">{r.rating}/5</div>
+                      <div className="font-black text-sm text-green-700 dark:text-green-400">{r.rating}/5</div>
                     </td>
-                    <td className="px-6 py-4 max-w-[280px]">
+                    <td className="px-6 py-4 max-w-[180px]">
                       {r.comment ? (
-                        <p className="text-sm text-slate-700 line-clamp-2" title={r.comment}>{r.comment}</p>
+                        <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-normal break-words">{r.comment}</p>
                       ) : (
-                        <span className="text-gray-300 font-mono text-xs">—</span>
+                        <span className="text-gray-300 dark:text-gray-600 font-mono text-xs">—</span>
                       )}
                     </td>
                     <td className="px-6 py-4">
@@ -227,19 +227,19 @@ export default function AdminProductReviewPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-sm font-black text-slate-700">{confidencePct(r.sentimentConfidence)}</span>
+                      <span className="text-sm font-black text-slate-700 dark:text-slate-300">{confidencePct(r.sentimentConfidence)}</span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-bold text-slate-700">{formatDate(r.createdAt)}</div>
-                      <div className="text-xs text-slate-400 font-mono">{formatTime(r.createdAt)}</div>
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-300">{formatDate(r.createdAt)}</div>
+                      <div className="text-xs text-slate-400 dark:text-slate-500 font-mono">{formatTime(r.createdAt)}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-bold text-slate-700">{formatDate(r.sentimentUpdatedAt)}</div>
-                      <div className="text-xs text-slate-400 font-mono">{formatTime(r.sentimentUpdatedAt)}</div>
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-300">{formatDate(r.sentimentUpdatedAt)}</div>
+                      <div className="text-xs text-slate-400 dark:text-slate-500 font-mono">{formatTime(r.sentimentUpdatedAt)}</div>
                     </td>
                     <td className="px-6 py-4">
                       {r.sentiment ? (
-                        <span className="text-xs text-slate-300 font-mono">—</span>
+                        <span className="text-xs text-slate-300 dark:text-slate-600 font-mono">—</span>
                       ) : (
                         <button
                           onClick={() => handleAnalyze(r.reviewId)}

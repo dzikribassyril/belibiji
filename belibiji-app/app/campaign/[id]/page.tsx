@@ -5,6 +5,15 @@ import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import { getCookie } from '@/lib/cookies';
 
+declare global {
+  interface Window {
+    snap: {
+      pay: (token: string, options: any) => void;
+    };
+  }
+}
+
+
 interface Campaign {
   campaignId: string;
   title: string;
@@ -37,6 +46,23 @@ export default function CampaignDetail() {
   const [donationAmount, setDonationAmount] = useState('');
   const [donationMessage, setDonationMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+
+  // Inside component, with other useEffects:
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
+    script.async = true;
+    script.setAttribute('data-client-key', process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || '');
+    document.body.appendChild(script);
+
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const fetchCampaign = async () => {
@@ -110,11 +136,25 @@ export default function CampaignDetail() {
         return;
       }
 
-      // Redirect to Midtrans payment page
-      if (result.payment?.redirect_url) {
-        window.location.href = result.payment.redirect_url;
+      const snapToken = result.payment?.token;
+
+      if (snapToken && window.snap) {
+        window.snap.pay(snapToken, {
+          onSuccess: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=${res.transaction_status}&transaction_id=${res.transaction_id}&payment_type=${res.payment_type}`);
+          },
+          onPending: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=${res.transaction_status}&transaction_id=${res.transaction_id}&payment_type=${res.payment_type}`);
+          },
+          onError: (res: any) => {
+            router.push(`/order/finish?order_id=${res.order_id}&transaction_status=failed&payment_type=${res.payment_type}`);
+          },
+          onClose: () => {
+            // user closed without paying
+          }
+        });
       } else {
-        alert('Gagal mendapatkan halaman pembayaran');
+        alert('Gagal memuat halaman pembayaran');
       }
     } catch (error) {
       console.error("Gagal melakukan donasi:", error);
@@ -149,14 +189,14 @@ export default function CampaignDetail() {
   }
 
   return (
-    <div className="bg-green-50 min-h-screen font-sans">
+    <div className="bg-green-50 dark:bg-gray-900 min-h-screen font-sans transition-colors">
       <Header />
 
       <main className="px-5 py-10 max-w-6xl mx-auto">
         {/* Back Button */}
         <button
           onClick={() => router.back()}
-          className="mb-6 px-4 py-2 text-green-600 font-semibold hover:text-green-700 transition"
+          className="mb-6 px-4 py-2 text-green-600 dark:text-green-400 font-semibold hover:text-green-700 dark:hover:text-green-300 transition"
         >
           ← Kembali
         </button>
@@ -165,7 +205,7 @@ export default function CampaignDetail() {
           {/* Left Column - Campaign Info */}
           <div className="lg:col-span-2">
             {/* image_url */}
-            <div className="rounded-3xl overflow-hidden bg-gray-200 mb-6 h-96">
+            <div className="rounded-3xl overflow-hidden bg-gray-200 dark:bg-gray-700 mb-6 h-96 transition-colors">
               {campaign.image_url ? (
                 <img
                   src={campaign.image_url}
@@ -180,14 +220,14 @@ export default function CampaignDetail() {
             </div>
 
             {/* Campaign Title */}
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
               {campaign.title}
             </h1>
 
             {/* Category Badge */}
             {campaign.category && (
               <div className="mb-4">
-                <span className="inline-block px-4 py-2 bg-green-100 text-green-800 rounded-full text-sm font-semibold">
+                <span className="inline-block px-4 py-2 bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 rounded-full text-sm font-semibold">
                   {campaign.category}
                 </span>
               </div>
@@ -195,38 +235,38 @@ export default function CampaignDetail() {
 
             {/* Organizer */}
             {campaign.organizer && (
-              <p className="text-gray-600 mb-6">
-                <span className="font-semibold">Penyelenggara:</span> {campaign.organizer}
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                <span className="font-semibold text-gray-900 dark:text-white">Penyelenggara:</span> {campaign.organizer}
               </p>
             )}
 
             {/* Description */}
-            <div className="bg-white rounded-3xl p-6 mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Tentang Kampanye</h2>
-              <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+            <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 mb-6 transition-colors">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Tentang Kampanye</h2>
+              <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
                 {campaign.description}
               </p>
             </div>
 
             {/* Donation Activity */}
             {donations.length > 0 && (
-              <div className="bg-white rounded-3xl p-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Aktivitas Donasi</h2>
+              <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 transition-colors">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Aktivitas Donasi</h2>
                 <div className="space-y-4">
                   {donations.map((donation) => (
-                    <div key={donation.donationId} className="border-b pb-4">
+                    <div key={donation.donationId} className="border-b dark:border-gray-700 pb-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <p className="font-semibold text-gray-900">{donation.userName}</p>
+                          <p className="font-semibold text-gray-900 dark:text-white">{donation.userName}</p>
                           {donation.message && (
-                            <p className="text-sm text-gray-600 mt-1">{donation.message}</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{donation.message}</p>
                           )}
                         </div>
-                        <p className="font-bold text-green-600">
+                        <p className="font-bold text-green-600 dark:text-green-400">
                           Rp {donation.amount?.toLocaleString('id-ID') || '0'}
                         </p>
                       </div>
-                      <p className="text-xs text-gray-500 mt-2">
+                      <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
                         {new Date(donation.createdAt).toLocaleDateString('id-ID')}
                       </p>
                     </div>
@@ -238,21 +278,21 @@ export default function CampaignDetail() {
 
           {/* Right Column - Donation Box */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-3xl p-6 shadow-lg sticky top-20">
+            <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-lg sticky top-20 transition-colors">
               {/* Progress */}
               <div className="mb-6">
                 <div className="mb-3">
-                  <p className="text-sm text-gray-600 mb-2">Target Terkumpul</p>
-                  <p className="text-3xl font-bold text-gray-900">
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Target Terkumpul</p>
+                  <p className="text-3xl font-bold text-gray-900 dark:text-white">
                     Rp {campaign.collectedAmount?.toLocaleString('id-ID') || '0'}
                   </p>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
                     dari Rp {campaign.targetAmount?.toLocaleString('id-ID') || '0'}
                   </p>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="w-full bg-gray-200 rounded-full h-3">
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
                   <div
                     className="bg-green-500 h-3 rounded-full transition-all duration-300"
                     style={{
@@ -260,7 +300,7 @@ export default function CampaignDetail() {
                     }}
                   />
                 </div>
-                <p className="text-sm text-green-600 font-semibold mt-2">
+                <p className="text-sm text-green-600 dark:text-green-400 font-semibold mt-2">
                   {Math.min(progressPercentage(), 100).toFixed(0)}% Terkumpul
                 </p>
               </div>
@@ -268,7 +308,7 @@ export default function CampaignDetail() {
               {/* Donation Form */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                     Jumlah Donasi (Rp)
                   </label>
                   <input
@@ -276,12 +316,12 @@ export default function CampaignDetail() {
                     value={donationAmount}
                     onChange={(e) => setDonationAmount(e.target.value)}
                     placeholder="Masukkan jumlah donasi"
-                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg outline-none focus:border-green-500 text-gray-900"
+                    className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 bg-transparent rounded-lg outline-none focus:border-green-500 text-gray-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                     Pesan (Opsional)
                   </label>
                   <textarea
@@ -289,19 +329,19 @@ export default function CampaignDetail() {
                     onChange={(e) => setDonationMessage(e.target.value)}
                     placeholder="Tulis pesan atau doa Anda"
                     rows={3}
-                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg outline-none focus:border-green-500 text-gray-900 resize-none"
+                    className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 bg-transparent rounded-lg outline-none focus:border-green-500 text-gray-900 dark:text-white resize-none"
                   />
                 </div>
 
                 {/* Preset Amounts */}
                 <div>
-                  <p className="text-xs text-gray-500 mb-2">Jumlah Preset</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Jumlah Preset</p>
                   <div className="grid grid-cols-2 gap-2">
                     {[10000, 25000, 50000, 100000].map((amount) => (
                       <button
                         key={amount}
                         onClick={() => setDonationAmount(amount.toString())}
-                        className="px-3 py-2 border-2 border-green-500 text-green-600 rounded-lg font-semibold hover:bg-green-50 transition text-sm"
+                        className="px-3 py-2 border-2 border-green-500 text-green-600 dark:text-green-400 rounded-lg font-semibold hover:bg-green-50 dark:hover:bg-green-900/50 transition text-sm"
                       >
                         Rp {(amount / 1000).toFixed(0)}K
                       </button>

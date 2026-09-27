@@ -1,6 +1,6 @@
 import express from 'express';
 import { authenticate, authorizeAdmin } from '../middleware/auth.middleware.js';
-import { getUser, getAllUsers, updateUser, deleteUser } from '../controllers/user.controller.js';
+import { getUser, getAllUsers, updateUser, deleteUser, deleteUserById } from '../controllers/user.controller.js';
 import upload from '../middleware/upload.middleware.js';
 
 const userRouter = express.Router();
@@ -96,5 +96,38 @@ userRouter.delete('/', authenticate, deleteUser);
  *         $ref: '#/components/responses/Forbidden'
  */
 userRouter.get('/admin', authenticate, authorizeAdmin, getAllUsers);
+
+/**
+ * @swagger
+ * /api/v1/user/admin/{userId}:
+ *   delete:
+ *     tags: [Users]
+ *     summary: Delete a user by ID (admin only)
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The ID of the user to delete
+ *     responses:
+ *       200:
+ *         description: User deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiMessage'
+ *       400:
+ *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+userRouter.delete('/admin/:userId', authenticate, authorizeAdmin, deleteUserById);
 
 export default userRouter;
