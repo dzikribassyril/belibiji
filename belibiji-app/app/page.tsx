@@ -8,6 +8,7 @@ import SeedCard from '@/app/components/SeedCard';
 import PopularProductCard from '@/app/components/PopularProductCard';
 import CampaignCard from '@/app/components/CampaignCard';
 import { addToCart } from '@/lib/cartCookie';
+import { getToken } from '@/lib/api/auth';
 import FadeIn from '@/app/components/FadeIn';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -34,6 +35,11 @@ interface PopularProduct {
   totalBought?: number;
   avgRating?: number;
   reviewCount?: number;
+}
+
+interface Recommendation extends PopularProduct {
+  score: number;
+  reason: string;
 }
 
 interface Campaign {
@@ -105,6 +111,7 @@ const HOW_IT_WORKS = [
 
 export default function MainPage() {
   const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [categorizedProducts, setCategorizedProducts] = useState<{ [key: string]: Product[] }>({});
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -147,6 +154,34 @@ export default function MainPage() {
     };
 
     fetchPopularSeeds();
+  }, [apiBaseUrl]);
+
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      const token = getToken();
+      if (!token) return;
+
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/v1/recommendations/me?limit=4`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) return;
+
+        const json = await response.json();
+        if (json.personalized === true && Array.isArray(json.data)) {
+          setRecommendations(json.data.map((item: any) => ({
+            ...item,
+            price: Number(item.price) || 0,
+          })));
+        } else {
+          setRecommendations([]);
+        }
+      } catch (error) {
+        console.error('Gagal mengambil rekomendasi:', error);
+      }
+    };
+
+    fetchRecommendations();
   }, [apiBaseUrl]);
 
   // Fetch Campaigns
@@ -314,6 +349,31 @@ export default function MainPage() {
           )}
         </div>
       </section>
+
+      {recommendations.length > 0 && (
+        <section className="py-12 px-5 bg-green-50 dark:bg-gray-900 transition-colors">
+          <div className="max-w-7xl mx-auto">
+            <div className="mb-6">
+              <p className="text-sm font-bold uppercase tracking-widest text-green-600 dark:text-green-400">Untuk Anda</p>
+              <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-wide">Rekomendasi Benih</h2>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">Pilihan yang disesuaikan dengan riwayat belanja Anda.</p>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {recommendations.map((seed, index) => (
+                <FadeIn key={seed.productId} direction="up" delay={0.1 * index}>
+                  <PopularProductCard
+                    title={seed.productName}
+                    subtitle={CATEGORY_MAP[seed.category] || seed.category}
+                    image={seed.imageUrl ?? '/asset/placeholder.jpg'}
+                    price={`Rp ${seed.price.toLocaleString('id-ID')}`}
+                    onClick={() => handleSelectPopular(seed.productId)}
+                  />
+                </FadeIn>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Active Campaigns Section */}
       <section className="py-16 px-5 bg-green-50 dark:bg-gray-900 transition-colors">

@@ -5,6 +5,7 @@ import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import SeedCard from '@/app/components/SeedCard';
 import PopularProductCard from '@/app/components/PopularProductCard';
+import RecommendationForm from '@/app/components/RecommendationForm';
 import { getToken } from '@/lib/api/auth';
 import { CATEGORY_MAP } from '@/lib/categories';
 import FadeIn from '@/app/components/FadeIn';
@@ -35,6 +36,11 @@ interface PopularProduct {
   totalBought?: number;
   avgRating?: number;
   reviewCount?: number;
+}
+
+interface Recommendation extends PopularProduct {
+  score: number;
+  reason: string;
 }
 
 // FIX 1: Define static seed data so marketplaceSeeds is not undefined
@@ -84,6 +90,8 @@ const marketplaceSeeds = [
 export default function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
   const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [recommendationLoading, setRecommendationLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [popularLoading, setPopularLoading] = useState(true);
@@ -191,6 +199,25 @@ export default function Marketplace() {
     }
   };
 
+  const findAgronomicRecommendations = async (values: { temperature: number; rainfall: number; altitude: number; soilPh: number; category?: string }) => {
+    setRecommendationLoading(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/v1/recommendations/agronomic`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.message || 'Gagal mencari rekomendasi');
+      setRecommendations(json.data || []);
+    } catch (error) {
+      console.error('Gagal mengambil rekomendasi agrikultur:', error);
+      setRecommendations([]);
+    } finally {
+      setRecommendationLoading(false);
+    }
+  };
+
   const getButtonProps = () => {
     if (isLoadingStatus) {
       return { text: "Memeriksa Status ⏳", disabled: true, cls: "from-gray-300 to-gray-400 cursor-wait opacity-70" };
@@ -284,6 +311,18 @@ export default function Marketplace() {
             </div>
           )}
         </div>
+
+        <section className="mb-12 rounded-3xl bg-white dark:bg-gray-800 p-6 md:p-8 shadow-sm border border-green-100 dark:border-gray-700">
+          <div className="mb-5">
+            <p className="text-sm font-bold uppercase tracking-widest text-green-600 dark:text-green-400">Rekomendasi berbasis lahan</p>
+            <h2 className="text-2xl font-black text-gray-900 dark:text-white">Temukan benih yang cocok</h2>
+            <p className="mt-1 text-gray-600 dark:text-gray-400">Masukkan kondisi lahan untuk mendapatkan urutan produk berdasarkan kecocokan iklim dan tanah.</p>
+          </div>
+          <RecommendationForm onSubmit={findAgronomicRecommendations} loading={recommendationLoading} />
+          {recommendations.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {recommendations.slice(0, 4).map((seed) => <PopularProductCard key={seed.productId} title={seed.productName} subtitle={`${CATEGORY_MAP[seed.category] || seed.category} · kecocokan ${seed.score}%`} image={seed.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${seed.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${seed.productId}`)} />)}
+          </div>}
+        </section>
 
         {/* Semua Produk Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">

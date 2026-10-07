@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import { getCookie } from '@/lib/cookies';
+import PopularProductCard from '@/app/components/PopularProductCard';
 
 interface Supplier {
   supplierId: string;
@@ -68,12 +69,22 @@ interface CartItem {
   description?: string | null;
 }
 
+interface SimilarProduct {
+  productId: string;
+  productName: string;
+  category: string;
+  price: number;
+  imageUrl: string | null;
+  score: number;
+}
+
 export default function ProductDetail() {
   const params = useParams();
   const productId = params.productId as string;
   const router = useRouter();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [similarProducts, setSimilarProducts] = useState<SimilarProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [addingToCart, setAddingToCart] = useState(false);
@@ -101,6 +112,14 @@ export default function ProductDetail() {
       fetchProduct();
     }
   }, [productId, apiBaseUrl, router]);
+
+  useEffect(() => {
+    if (!productId) return;
+    fetch(`${apiBaseUrl}/api/v1/recommendations?productId=${encodeURIComponent(productId)}&limit=4`)
+      .then((response) => response.ok ? response.json() : null)
+      .then((json) => setSimilarProducts(json?.data || []))
+      .catch((error) => console.error('Gagal mengambil produk serupa:', error));
+  }, [productId, apiBaseUrl]);
 
   const handleAddToCart = async () => {
     if (!product || quantity <= 0) return;
@@ -341,6 +360,13 @@ export default function ProductDetail() {
             </div>
           </div>
         </div>
+
+        {similarProducts.length > 0 && <section className="mb-8">
+          <h2 className="mb-5 text-2xl font-black text-gray-900 dark:text-white">Produk Serupa</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {similarProducts.map((item) => <PopularProductCard key={item.productId} title={item.productName} subtitle={item.category} image={item.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${item.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${item.productId}`)} />)}
+          </div>
+        </section>}
 
         {/* Product Details Tabs */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm mb-8 transition-colors">
