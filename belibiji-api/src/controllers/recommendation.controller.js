@@ -1,4 +1,7 @@
 import prisma from '../config/db.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const productSelect = {
   productId: true,
@@ -23,6 +26,101 @@ const cropProfiles = {
   herb: { temp: [18, 30], rain: [80, 250], altitude: [0, 1800], ph: [5.5, 7] },
   flower: { temp: [16, 28], rain: [80, 220], altitude: [0, 1600], ph: [5.5, 7] },
   other: { temp: [18, 32], rain: [80, 300], altitude: [0, 1800], ph: [5.5, 7.5] },
+};
+
+const apiDir = path.dirname(fileURLToPath(import.meta.url));
+const ecoCropPath = path.join(apiDir, '../data/ecocrop-products.csv');
+let agronomyReferences;
+
+const parseCsv = (text) => {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    const next = text[index + 1];
+    if (char === '"' && quoted && next === '"') {
+      field += '"';
+      index += 1;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (char === ',' && !quoted) {
+      row.push(field);
+      field = '';
+    } else if ((char === '\n' || char === '\r') && !quoted) {
+      if (char === '\r' && next === '\n') index += 1;
+      row.push(field);
+      if (row.some((value) => value !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += char;
+    }
+  }
+  if (field || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+};
+
+const mapCategory = (category) => {
+  const value = category.toLowerCase();
+  if (value.includes('sayuran')) return 'vegetable';
+  if (value.includes('herbal')) return 'herb';
+  if (value.includes('bunga')) return 'flower';
+  if (value.includes('buah')) return 'fruit';
+  if (value.includes('padi') || value.includes('serealia') || value.includes('kacang')) return 'grain';
+  return 'vegetable';
+};
+
+const loadAgronomyReferences = () => {
+  if (agronomyReferences) return agronomyReferences;
+  try {
+    const rows = parseCsv(fs.readFileSync(ecoCropPath, 'utf8'));
+    const headers = rows.shift();
+    const references = rows.map((row) => Object.fromEntries(headers.map((header, index) => [header, row[index]])))
+      .map((row) => ({
+        ...row,
+        category: mapCategory(row.category),
+        temp: [Number(row.temp_opt_min), Number(row.temp_opt_max)],
+        rain: [Number(row.rain_opt_min), Number(row.rain_opt_max)],
+        altitude: [Number(row.alt_min), Number(row.alt_max)],
+        ph: [Number(row.ph_opt_min), Number(row.ph_opt_max)],
+      }))
+      .filter((row) => [row.temp, row.rain, row.altitude, row.ph].every(([min, max]) => Number.isFinite(min) && Number.isFinite(max)));
+    agronomyReferences = references;
+  } catch (error) {
+    console.warn(`Agronomy reference data unavailable at ${ecoCropPath}; using fallback profiles.`, error.message);
+    agronomyReferences = [];
+  }
+  return agronomyReferences;
+};
+
+const averageProfileByCategory = (references) => {
+  const grouped = new Map();
+  for (const reference of references) {
+    const values = grouped.get(reference.category) ?? [];
+    values.push(reference);
+    grouped.set(reference.category, values);
+  }
+  return new Map([...grouped].map(([category, values]) => [category, ['temp', 'rain', 'altitude', 'ph'].reduce((profile, key) => {
+    profile[key] = [
+      values.reduce((sum, value) => sum + value[key][0], 0) / values.length,
+      values.reduce((sum, value) => sum + value[key][1], 0) / values.length,
+    ];
+    return profile;
+  }, {})]));
+};
+
+const getAgronomyProfile = (candidate, references, profiles) => {
+  const candidateText = `${candidate.productName} ${candidate.variety.name} ${candidate.variety.plantType}`.toLowerCase();
+  const match = references.find((reference) => [reference.commodity, reference.variety, reference.plantType]
+    .filter(Boolean)
+    .some((value) => candidateText.includes(value.toLowerCase())));
+  return match ?? profiles.get(candidate.category) ?? cropProfiles[candidate.category] ?? cropProfiles.other;
 };
 
 const scoreRange = (value, [min, max], tolerance) => {
@@ -189,6 +287,8 @@ export const getAgronomicRecommendations = async (req, res, next) => {
       return res.status(400).json({ message: 'invalid category' });
     }
 
+    const references = loadAgronomyReferences();
+    const referenceProfiles = averageProfileByCategory(references);
     const candidates = await prisma.product.findMany({
       where: {
         status: 'ready',
@@ -201,7 +301,7 @@ export const getAgronomicRecommendations = async (req, res, next) => {
     });
 
     const recommendations = candidates.map((candidate) => {
-      const profile = cropProfiles[candidate.category] ?? cropProfiles.other;
+      const profile = getAgronomyProfile(candidate, references, referenceProfiles);
       const components = [
         scoreRange(values[0], profile.temp, 8),
         scoreRange(values[1], profile.rain, 200),
