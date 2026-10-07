@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import EducationCard from '@/app/components/EducationCard';
-import { educationArticles, educationCategories, EducationArticle } from '@/lib/data/educationData';
+import { educationArticles, educationCategories } from '@/lib/data/educationData';
+import { getArticleViews } from '@/lib/utils/educationStorage';
 
 function EdukasiContent() {
   const router = useRouter();
@@ -16,9 +17,12 @@ function EdukasiContent() {
 
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'popular' | 'time'>('newest');
-  const [loading, setLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Sync state if URL query params change
   useEffect(() => {
@@ -28,7 +32,7 @@ function EdukasiContent() {
     if (cat !== null) setSelectedCategory(cat);
   }, [searchParams]);
 
-  // Handle enter key search redirect/update URL like marketplace
+  // Handle enter key search redirect/update URL
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       applySearchUrl(searchTerm, selectedCategory);
@@ -67,9 +71,6 @@ function EdukasiContent() {
         article.categorySlug === selectedCategory ||
         article.category.toLowerCase() === selectedCategory.toLowerCase();
 
-      // Difficulty level filter
-      const matchLevel = selectedLevel === 'all' || article.level === selectedLevel;
-
       // Search keyword filter (title, summary, tags, category, author)
       const q = searchTerm.toLowerCase().trim();
       const matchSearch =
@@ -80,16 +81,23 @@ function EdukasiContent() {
         article.author.name.toLowerCase().includes(q) ||
         article.tags.some((tag) => tag.toLowerCase().includes(q));
 
-      return matchCategory && matchLevel && matchSearch;
+      return matchCategory && matchSearch;
     }).sort((a, b) => {
-      if (sortBy === 'popular') return b.views - a.views;
+      if (sortBy === 'popular') {
+        const viewsA = mounted ? getArticleViews(a.id, a.views || 0) : (a.views || 0);
+        const viewsB = mounted ? getArticleViews(b.id, b.views || 0) : (b.views || 0);
+        return viewsB - viewsA;
+      }
       if (sortBy === 'time') return parseInt(a.readTime) - parseInt(b.readTime);
       return b.id.localeCompare(a.id); // newest by default
     });
-  }, [searchTerm, selectedCategory, selectedLevel, sortBy]);
+  }, [searchTerm, selectedCategory, sortBy, mounted]);
+
+  // Active category item
+  const activeCategoryObj = educationCategories.find((c) => c.id === selectedCategory) || educationCategories[0];
 
   return (
-    <div className="bg-green-50 min-h-screen font-sans flex flex-col justify-between">
+    <div className="bg-green-50 dark:bg-gray-900 min-h-screen font-sans flex flex-col justify-between transition-colors">
       <Header />
 
       {/* Hero Banner */}
@@ -118,10 +126,10 @@ function EdukasiContent() {
         {/* Top Control Bar: Heading & Search Bar */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-            <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+            <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
               Panduan Cara Menanam Biji
             </h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               Jelajahi panduan suhu, kelembapan tanah, jenis media tanam, dan teknik semai biji dari berbagai komoditas
             </p>
           </div>
@@ -134,7 +142,7 @@ function EdukasiContent() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              className="w-full pl-11 pr-10 py-2.5 border-2 border-gray-300 rounded-full outline-none text-gray-900 placeholder:text-gray-500 focus:border-green-500 focus:ring-4 focus:ring-green-100 transition shadow-sm bg-white"
+              className="w-full pl-11 pr-10 py-2.5 border-2 border-gray-300 dark:border-gray-600 rounded-full outline-none text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-green-500 focus:ring-4 focus:ring-green-100 dark:focus:ring-green-900/30 transition shadow-sm bg-white dark:bg-gray-800"
             />
             {/* Search Icon */}
             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
@@ -147,7 +155,7 @@ function EdukasiContent() {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full p-1 transition"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full p-1 transition"
                 title="Hapus pencarian"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
@@ -158,10 +166,10 @@ function EdukasiContent() {
           </div>
         </div>
 
-        {/* Category Pills & Filters */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-          {/* Scrollable Categories */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
+        {/* Natural Category Icons & Sort Controls (No Slider, No Text) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-3.5 sm:p-4 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+          {/* Natural Icon-Only Buttons */}
+          <div className="flex flex-wrap items-center gap-2">
             {educationCategories.map((cat) => {
               const isActive = selectedCategory === cat.id;
               return (
@@ -169,98 +177,70 @@ function EdukasiContent() {
                   key={cat.id}
                   type="button"
                   onClick={() => handleCategoryChange(cat.id)}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                  title={cat.name}
+                  aria-label={cat.name}
+                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'bg-green-600 text-white shadow-md shadow-green-200'
-                      : 'bg-gray-50 text-gray-700 hover:bg-yellow-100 hover:text-yellow-800'
+                      ? 'bg-green-600 dark:bg-green-500 text-white shadow-md shadow-green-600/30 scale-105 ring-2 ring-green-400/80 dark:ring-green-300'
+                      : 'bg-gray-50 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-950/40 hover:scale-105 border border-gray-200/70 dark:border-gray-600/70'
                   }`}
                 >
-                  <span>{cat.icon}</span>
-                  <span>{cat.name}</span>
+                  <span className="leading-none select-none">{cat.icon}</span>
                 </button>
               );
             })}
+
+            {/* Subtle Active Category Name */}
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 pl-2">
+              {activeCategoryObj.name}
+            </span>
           </div>
 
-          {/* Level & Sort Filters */}
-          <div className="flex items-center gap-3 self-end lg:self-auto text-xs">
-            <div className="flex items-center gap-1">
-              <span className="text-gray-500 font-medium">Tingkat:</span>
-              <select
-                value={selectedLevel}
-                onChange={(e) => setSelectedLevel(e.target.value)}
-                className="bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 font-medium text-gray-700 outline-none focus:border-green-500"
-              >
-                <option value="all">Semua Level</option>
-                <option value="Pemula">Pemula</option>
-                <option value="Menengah">Menengah</option>
-                <option value="Mahir">Mahir</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <span className="text-gray-500 font-medium">Urutkan:</span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as 'newest' | 'popular' | 'time')}
-                className="bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 font-medium text-gray-700 outline-none focus:border-green-500"
-              >
-                <option value="newest">Terbaru</option>
-                <option value="popular">Terpopuler</option>
-                <option value="time">Durasi Singkat</option>
-              </select>
-            </div>
+          {/* Sort Filter */}
+          <div className="flex items-center gap-2 self-end sm:self-auto text-xs shrink-0">
+            <span className="text-gray-500 dark:text-gray-400 font-medium">Urutkan:</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'newest' | 'popular' | 'time')}
+              className="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 font-semibold text-gray-700 dark:text-gray-200 outline-none focus:border-green-500 transition-colors cursor-pointer shadow-xs"
+            >
+              <option value="newest">✨ Terbaru</option>
+              <option value="popular">🔥 Terpopuler</option>
+              <option value="time">⏱️ Durasi Singkat</option>
+            </select>
           </div>
         </div>
 
-        {/* Filter Summary & Total */}
-        <div className="flex justify-between items-center mb-6 text-sm text-gray-600">
-          <div>
-            Menampilkan <span className="font-bold text-gray-900">{filteredArticles.length}</span> panduan menanam biji
-            {searchTerm && (
-              <span> untuk kata kunci &ldquo;<strong className="text-green-700">{searchTerm}</strong>&rdquo;</span>
-            )}
-          </div>
-          {(searchTerm || selectedCategory !== 'all' || selectedLevel !== 'all') && (
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setSelectedCategory('all');
-                setSelectedLevel('all');
-                router.push('/edukasi');
-              }}
-              className="text-xs text-red-600 hover:text-red-700 font-semibold underline"
-            >
-              Reset Semua Filter
-            </button>
+        {/* Summary Info (Without Reset Filter button) */}
+        <div className="mb-6 text-sm text-gray-600 dark:text-gray-400">
+          Menampilkan <span className="font-bold text-gray-900 dark:text-white">{filteredArticles.length}</span> panduan menanam biji
+          {searchTerm && (
+            <span> untuk kata kunci &ldquo;<strong className="text-green-700 dark:text-green-400">{searchTerm}</strong>&rdquo;</span>
+          )}
+          {selectedCategory !== 'all' && !searchTerm && (
+            <span> dalam kategori <strong className="text-green-700 dark:text-green-400">{activeCategoryObj.name}</strong></span>
           )}
         </div>
 
-        {/* Loading / Empty / Grid Results */}
-        {loading ? (
-          <div className="text-center py-24 text-gray-500">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-green-500 border-t-transparent mb-3"></div>
-            <p>Memuat panduan menanam biji...</p>
-          </div>
-        ) : filteredArticles.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center shadow-sm border border-gray-100 my-6 max-w-lg mx-auto">
-            <div className="w-16 h-16 bg-yellow-50 text-yellow-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+        {/* Grid Results / Empty State */}
+        {filteredArticles.length === 0 ? (
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-12 text-center shadow-sm border border-gray-100 dark:border-gray-700 my-6 max-w-lg mx-auto">
+            <div className="w-16 h-16 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
               🔍
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
               Tidak Ada Panduan Ditemukan
             </h3>
-            <p className="text-sm text-gray-500 mb-6">
-              Kami tidak menemukan panduan yang cocok dengan &ldquo;{searchTerm}&rdquo;. Coba gunakan kata kunci lain atau pilih kategori berbeda.
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+              Kami tidak menemukan panduan yang cocok dengan &ldquo;{searchTerm}&rdquo;. Coba gunakan kata kunci lain atau pilih ikon kategori berbeda.
             </p>
             <button
               onClick={() => {
                 setSearchTerm('');
                 setSelectedCategory('all');
-                setSelectedLevel('all');
                 router.push('/edukasi');
               }}
-              className="px-6 py-2.5 bg-gradient-to-r from-yellow-400 to-green-500 text-white font-bold rounded-full shadow-md hover:brightness-105 transition"
+              className="px-6 py-2.5 bg-gradient-to-r from-yellow-400 to-green-500 text-white font-bold rounded-full shadow-md hover:brightness-105 transition cursor-pointer"
             >
               Tampilkan Semua Panduan
             </button>
@@ -287,7 +267,7 @@ export default function Edukasi() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-green-50 flex items-center justify-center">
+        <div className="min-h-screen bg-green-50 dark:bg-gray-900 flex items-center justify-center">
           <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-green-500 border-t-transparent"></div>
         </div>
       }

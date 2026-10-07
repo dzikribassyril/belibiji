@@ -10,6 +10,13 @@ export interface GrowthParameters {
   wateringFrequency: string;
 }
 
+export interface EducationReference {
+  title: string;
+  source: string;
+  type: 'youtube' | 'journal' | 'website';
+  url: string;
+}
+
 export interface EducationArticle {
   id: string;
   slug: string;
@@ -37,15 +44,16 @@ export interface EducationArticle {
     title: string;
     description: string;
   }[];
+  references?: EducationReference[];
 }
 
 export const educationCategories = [
-  { id: 'all', name: 'Semua Panduan', icon: '🌾' },
-  { id: 'benih-biji', name: 'Cara Menanam Biji', icon: '🌱' },
-  { id: 'suhu-kelembapan', name: 'Suhu & Kelembapan Tanah', icon: '🌡️' },
-  { id: 'sayuran-horti', name: 'Sayuran & Hortikultura', icon: '🍅' },
-  { id: 'padi-palawija', name: 'Padi & Palawija', icon: '🌽' },
-  { id: 'tanah-nutrisi', name: 'Media Tanam & Nutrisi', icon: '🍂' },
+  { id: 'all', name: 'Semua', icon: '🌾', label: 'Semua' },
+  { id: 'benih-biji', name: 'Cara Menanam Biji', icon: '🌱', label: 'Benih & Biji' },
+  { id: 'suhu-kelembapan', name: 'Suhu & Kelembapan Tanah', icon: '🌡️', label: 'Suhu & Tanah' },
+  { id: 'sayuran-horti', name: 'Sayuran & Hortikultura', icon: '🍅', label: 'Sayuran' },
+  { id: 'padi-palawija', name: 'Padi & Palawija', icon: '🌽', label: 'Palawija' },
+  { id: 'tanah-nutrisi', name: 'Media Tanam & Nutrisi', icon: '🍂', label: 'Media Tanam' },
 ];
 
 export const quickSeedGuides: Record<string, {
@@ -172,8 +180,8 @@ export const educationArticles: EducationArticle[] = [
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
     },
     publishedAt: "25 Sep 2026",
-    views: 3120,
-    likes: 245,
+    views: 0,
+    likes: 0,
     tags: ["Biji Cabai", "Kelembapan Tanah", "Suhu Semai", "Teknik Tanam", "Persemaian"],
     growthParameters: {
       seedType: "Cabai Rawit / Keriting (Capsicum spp.)",
@@ -252,8 +260,8 @@ Bibit cabai siap dipindahkan ke polybag besar atau bedengan terbuka setelah beru
       avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
     },
     publishedAt: "23 Sep 2026",
-    views: 2480,
-    likes: 198,
+    views: 0,
+    likes: 0,
     tags: ["Biji Tomat", "Suhu Udara", "Kalsium", "Media Tanam", "Hortikultura"],
     growthParameters: {
       seedType: "Tomat Ceri & Tomat Buah (Solanum lycopersicum)",
@@ -322,8 +330,8 @@ Kunci sukses budidaya tomat adalah **kelembapan yang stabil pada 65% – 75%**:
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
     },
     publishedAt: "20 Sep 2026",
-    views: 1980,
-    likes: 167,
+    views: 0,
+    likes: 0,
     tags: ["Biji Jagung", "Palawija", "Suhu Hangat", "Drainase", "Kedalaman Tanam"],
     growthParameters: {
       seedType: "Jagung Manis / Hibrida (Zea mays L.)",
@@ -392,8 +400,8 @@ Meskipun jagung membutuhkan air dalam jumlah signifikan saat fase pembungaan dan
       avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80"
     },
     publishedAt: "19 Sep 2026",
-    views: 4120,
-    likes: 382,
+    views: 0,
+    likes: 0,
     tags: ["Pakcoy", "Selada", "Anti Kutilang", "Persemaian", "Kelembapan Tinggi"],
     growthParameters: {
       seedType: "Pakcoy, Caisim, Selada (Brassicaceae & Asteraceae)",
@@ -458,8 +466,8 @@ Kegagalan nomor satu saat menyemai sayuran daun adalah fenomena **kutilang (kuru
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
     },
     publishedAt: "17 Sep 2026",
-    views: 3200,
-    likes: 289,
+    views: 0,
+    likes: 0,
     tags: ["Benih Padi", "Peraman", "Air Macak-Macak", "Suhu Tropis", "Swasembada"],
     growthParameters: {
       seedType: "Padi Sawah Varietas Unggul (Oryza sativa)",
@@ -529,8 +537,8 @@ Pada fase semai 1–7 hari, bedengan persemaian tidak boleh digenangi air dalam:
       avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80"
     },
     publishedAt: "14 Sep 2026",
-    views: 2890,
-    likes: 231,
+    views: 0,
+    likes: 0,
     tags: ["Biji Semangka", "Melon", "Tanah Berpasir", "Suhu Hangat", "Drainase"],
     growthParameters: {
       seedType: "Semangka & Melon (Cucurbitaceae)",
@@ -599,8 +607,8 @@ Tanah yang terlalu becek (kelembapan di atas 70%) adalah musuh utama tanaman sem
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
     },
     publishedAt: "10 Sep 2026",
-    views: 3950,
-    likes: 342,
+    views: 0,
+    likes: 0,
     tags: ["Kelembapan Tanah", "Suhu Tanah", "pH Tanah", "Sains Pertanian", "Dormansi Biji"],
     growthParameters: {
       seedType: "Prinsip Umum Semua Biji Tanaman",

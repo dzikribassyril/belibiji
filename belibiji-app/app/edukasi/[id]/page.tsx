@@ -1,12 +1,21 @@
 "use client";
 
-import { use, useState } from 'react';
+import { use, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import EducationCard from '@/app/components/EducationCard';
+import ArticleContentRenderer from '@/app/components/ArticleContentRenderer';
+import EducationReferences from '@/app/components/EducationReferences';
 import { educationArticles } from '@/lib/data/educationData';
+import {
+  incrementArticleViews,
+  getArticleViews,
+  getArticleLikes,
+  toggleArticleLike,
+  getLastViewedTime,
+} from '@/lib/utils/educationStorage';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -18,22 +27,76 @@ export default function EducationDetailPage({ params }: PageProps) {
   const articleId = resolvedParams.id;
 
   const [saved, setSaved] = useState(false);
-  const [completed, setCompleted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [views, setViews] = useState<number | null>(null);
+  const [likes, setLikes] = useState<number | null>(null);
+  const [isLiked, setIsLiked] = useState(false);
+  const [lastViewedText, setLastViewedText] = useState<string | null>(null);
+
+  // Ref flag to ensure view count is incremented strictly ONCE per page visit (prevents double execution in React StrictMode)
+  const hasIncrementedRef = useRef(false);
 
   // Find article by id or slug
   const article = educationArticles.find(
     (a) => a.id === articleId || a.slug === articleId
   );
 
+  useEffect(() => {
+    if (!article) return;
+
+    // 1. Get previous last viewed before updating for this session
+    const prevLastViewed = getLastViewedTime(article.id);
+    setLastViewedText(prevLastViewed);
+
+    // 2. Increment view count exactly once
+    if (!hasIncrementedRef.current) {
+      hasIncrementedRef.current = true;
+      const updatedViews = incrementArticleViews(article.id, article.views || 0);
+      setViews(updatedViews);
+    } else {
+      setViews(getArticleViews(article.id, article.views || 0));
+    }
+
+    // 3. Fetch like data
+    const likeData = getArticleLikes(article.id, article.likes || 0);
+    setLikes(likeData.likes);
+    setIsLiked(likeData.isLiked);
+
+    // 4. Check saved bookmark from localStorage
+    const isSaved = localStorage.getItem(`belibiji_edu_saved_${article.id}`) === 'true';
+    setSaved(isSaved);
+  }, [article?.id]);
+
+  const handleToggleLike = () => {
+    if (!article) return;
+    const updated = toggleArticleLike(article.id, article.likes || 0);
+    setLikes(updated.likes);
+    setIsLiked(updated.isLiked);
+  };
+
+  const handleToggleSave = () => {
+    if (!article) return;
+    const nextSaved = !saved;
+    setSaved(nextSaved);
+    localStorage.setItem(`belibiji_edu_saved_${article.id}`, nextSaved.toString());
+  };
+
+  const handleShare = () => {
+    if (typeof window !== 'undefined') {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
   if (!article) {
     return (
-      <div className="bg-green-50 min-h-screen flex flex-col justify-between">
+      <div className="bg-green-50 dark:bg-gray-900 min-h-screen flex flex-col justify-between transition-colors">
         <Header />
         <div className="max-w-md mx-auto text-center py-20 px-4">
           <div className="text-5xl mb-4">📖</div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Materi Tidak Ditemukan</h2>
-          <p className="text-gray-600 mb-6">Materi pembelajaran yang Anda cari mungkin telah dipindahkan atau belum tersedia.</p>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Materi Tidak Ditemukan</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">Materi pembelajaran yang Anda cari mungkin telah dipindahkan atau belum tersedia.</p>
           <Link
             href="/edukasi"
             className="inline-block px-6 py-2.5 bg-green-600 text-white font-bold rounded-full hover:bg-green-700 transition"
@@ -46,39 +109,34 @@ export default function EducationDetailPage({ params }: PageProps) {
     );
   }
 
-  // Related articles (same category or others)
+  // Related articles
   const relatedArticles = educationArticles
     .filter((a) => a.id !== article.id)
     .slice(0, 3);
 
-  const handleShare = () => {
-    if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    }
-  };
+  const currentViews = views !== null ? views : (article.views || 0);
+  const currentLikes = likes !== null ? likes : (article.likes || 0);
 
   return (
-    <div className="bg-green-50 min-h-screen font-sans flex flex-col justify-between">
+    <div className="bg-green-50 dark:bg-gray-900 min-h-screen font-sans flex flex-col justify-between transition-colors">
       <Header />
 
       {/* Breadcrumb & Navigation Bar */}
-      <div className="bg-white border-b border-gray-100">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
         <div className="max-w-4xl mx-auto px-5 py-3 flex items-center justify-between text-sm">
-          <nav className="flex items-center gap-2 text-gray-500 overflow-hidden text-ellipsis whitespace-nowrap">
+          <nav className="flex items-center gap-2 text-gray-500 dark:text-gray-400 overflow-hidden text-ellipsis whitespace-nowrap">
             <Link href="/" className="hover:text-green-600 transition">Home</Link>
             <span>/</span>
             <Link href="/edukasi" className="hover:text-green-600 transition">Edukasi</Link>
             <span>/</span>
-            <span className="text-gray-900 font-semibold truncate max-w-[200px] md:max-w-xs">{article.title}</span>
+            <span className="text-gray-900 dark:text-white font-semibold truncate max-w-[200px] md:max-w-xs">{article.title}</span>
           </nav>
 
           <Link
             href="/edukasi"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 hover:text-green-800 bg-green-50 px-3 py-1.5 rounded-full transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 bg-green-50 dark:bg-green-900/30 px-3.5 py-1.5 rounded-full transition"
           >
-            ← Kembali
+            ← Kembali ke Edukasi
           </Link>
         </div>
       </div>
@@ -86,29 +144,36 @@ export default function EducationDetailPage({ params }: PageProps) {
       {/* Main Article Container */}
       <main className="max-w-4xl mx-auto px-5 py-8 w-full flex-1">
         {/* Article Header Card */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 mb-8">
+        <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-gray-700 mb-8">
           {/* Metadata badges */}
           <div className="flex flex-wrap items-center gap-2.5 mb-4">
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300">
               {article.category}
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-              {article.level}
-            </span>
-            <span className="text-xs text-gray-400 font-medium">
+            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
               ⏱️ {article.readTime}
             </span>
-            <span className="text-xs text-gray-400 font-medium">
-              • {article.publishedAt}
+            <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 font-medium bg-gray-50 dark:bg-gray-700/60 px-2.5 py-1 rounded-full">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 text-gray-400">
+                <path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+                <path fillRule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clipRule="evenodd" />
+              </svg>
+              {currentViews} tayangan
             </span>
+            {lastViewedText && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Pernah dibaca {lastViewedText}
+              </span>
+            )}
           </div>
 
-          <h1 className="text-2xl md:text-4xl font-extrabold text-gray-900 leading-tight mb-6">
+          <h1 className="text-2xl md:text-4xl font-extrabold text-gray-900 dark:text-white leading-tight mb-6">
             {article.title}
           </h1>
 
           {/* Author info & Actions bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-gray-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-gray-100 dark:border-gray-700">
             <div className="flex items-center gap-3">
               <img
                 src={article.author.avatar}
@@ -119,19 +184,31 @@ export default function EducationDetailPage({ params }: PageProps) {
                 }}
               />
               <div>
-                <h4 className="font-bold text-gray-900 text-sm">{article.author.name}</h4>
-                <p className="text-xs text-gray-500">{article.author.role}</p>
+                <h4 className="font-bold text-gray-900 dark:text-white text-sm">{article.author.name}</h4>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{article.author.role}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setSaved(!saved)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
+                onClick={handleToggleLike}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
+                  isLiked
+                    ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50'
+                    : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
+                }`}
+              >
+                <span>❤️ {currentLikes} Suka</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
                   saved
-                    ? 'bg-yellow-50 text-yellow-800 border-yellow-300'
-                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                    ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700'
+                    : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
                 }`}
               >
                 <span>{saved ? '★ Tersimpan' : '☆ Simpan'}</span>
@@ -140,7 +217,7 @@ export default function EducationDetailPage({ params }: PageProps) {
               <button
                 type="button"
                 onClick={handleShare}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 bg-white dark:bg-gray-700 transition flex items-center gap-1.5 cursor-pointer"
               >
                 <span>🔗 {copied ? 'Tersalin!' : 'Bagikan'}</span>
               </button>
@@ -149,7 +226,7 @@ export default function EducationDetailPage({ params }: PageProps) {
         </div>
 
         {/* Featured Image */}
-        <div className="relative rounded-3xl overflow-hidden shadow-md mb-8 max-h-[420px] bg-gray-100">
+        <div className="relative rounded-3xl overflow-hidden shadow-md mb-8 max-h-[420px] bg-gray-100 dark:bg-gray-700">
           <img
             src={article.imageUrl}
             alt={article.title}
@@ -162,14 +239,14 @@ export default function EducationDetailPage({ params }: PageProps) {
 
         {/* Key Takeaways Callout Box */}
         {article.keyPoints && article.keyPoints.length > 0 && (
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-200 mb-8 shadow-sm">
-            <div className="flex items-center gap-2 text-green-900 font-bold text-base mb-3">
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-6 border-2 border-green-200 dark:border-green-800 mb-8 shadow-sm">
+            <div className="flex items-center gap-2 text-green-900 dark:text-green-300 font-bold text-base mb-3">
               <span className="text-xl">💡</span> Poin Kunci Pembelajaran
             </div>
-            <ul className="space-y-2 text-sm text-green-950 font-medium">
+            <ul className="space-y-2 text-sm text-green-950 dark:text-green-100 font-medium">
               {article.keyPoints.map((point, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="text-green-600 font-bold mt-0.5">✓</span>
+                  <span className="text-green-600 dark:text-green-400 font-bold mt-0.5">✓</span>
                   <span>{point}</span>
                 </li>
               ))}
@@ -179,8 +256,8 @@ export default function EducationDetailPage({ params }: PageProps) {
 
         {/* Step-by-Step Practical Guide */}
         {article.steps && article.steps.length > 0 && (
-          <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 mb-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-gray-700 mb-8">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
               <span>📋</span> Langkah-Langkah Praktik Langsung
             </h3>
             <div className="space-y-6">
@@ -190,10 +267,10 @@ export default function EducationDetailPage({ params }: PageProps) {
                     {step.stepNumber}
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-900 text-base mb-1">
+                    <h4 className="font-bold text-gray-900 dark:text-white text-base mb-1">
                       {step.title}
                     </h4>
-                    <p className="text-sm text-gray-600 leading-relaxed">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                       {step.description}
                     </p>
                   </div>
@@ -204,35 +281,34 @@ export default function EducationDetailPage({ params }: PageProps) {
         )}
 
         {/* Full Article Content */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 mb-8 prose prose-green max-w-none text-gray-800 text-base leading-relaxed whitespace-pre-line">
-          {article.content}
+        <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-gray-700 mb-8">
+          <div className="flex items-center gap-2 mb-6 pb-3 border-b border-gray-100 dark:border-gray-700 text-gray-900 dark:text-white font-bold text-lg">
+            <span>📖</span> Penjelasan Mendalam &amp; Sains Agronomi
+          </div>
+          <ArticleContentRenderer content={article.content} />
         </div>
 
-        {/* Interactive Completion Banner */}
-        <div className="bg-gradient-to-r from-yellow-100 via-green-100 to-emerald-100 rounded-3xl p-6 md:p-8 text-center border border-green-200 mb-12 shadow-sm">
-          <h3 className="text-xl font-bold text-gray-900 mb-2">
-            {completed ? '🎉 Selamat! Anda Telah Menyelesaikan Materi Ini' : 'Sudah Selesai Mempelajari Materi Ini?'}
+        {/* Reference Links & YouTube Video Buttons */}
+        <EducationReferences article={article} />
+
+        {/* Marketplace CTA Banner */}
+        <div className="bg-gradient-to-r from-yellow-100 via-green-100 to-emerald-100 dark:from-yellow-900/20 dark:via-green-900/20 dark:to-emerald-900/20 rounded-3xl p-6 md:p-8 text-center border border-green-200 dark:border-green-800 mb-12 shadow-sm">
+          <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center text-2xl mx-auto mb-3 shadow-xs">
+            🌱
+          </div>
+          <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            Siap Mempraktikkan Panduan Ini?
           </h3>
-          <p className="text-sm text-gray-700 max-w-lg mx-auto mb-5">
-            Tandai selesai untuk melacak kemajuan belajar bertani Anda dan terapkan langsung pada benih pilihan Anda di Marketplace.
+          <p className="text-sm text-gray-700 dark:text-gray-300 max-w-lg mx-auto mb-6">
+            Dapatkan benih unggul bersertifikasi resmi dan media tanam berkualitas langsung dari petani dan supplier terpercaya di Marketplace BeliBiji.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setCompleted(!completed)}
-              className={`px-6 py-2.5 font-bold rounded-full shadow-md transition ${
-                completed
-                  ? 'bg-green-600 text-white'
-                  : 'bg-white text-gray-900 hover:bg-gray-50 border border-gray-300'
-              }`}
-            >
-              {completed ? '✓ Selesai Dipelajari' : 'Tandai Selesai Belajar'}
-            </button>
+          <div className="flex items-center justify-center">
             <Link
               href="/marketplace"
-              className="px-6 py-2.5 bg-gradient-to-r from-yellow-400 to-green-400 text-white font-bold rounded-full shadow-md hover:brightness-105 transition"
+              className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-yellow-400 via-green-500 to-emerald-600 text-white font-bold text-base rounded-full shadow-lg hover:shadow-xl hover:brightness-105 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
-              Cari Benih di Marketplace →
+              <span>Cari Benih di Marketplace</span>
+              <span>→</span>
             </Link>
           </div>
         </div>
@@ -241,10 +317,10 @@ export default function EducationDetailPage({ params }: PageProps) {
         {relatedArticles.length > 0 && (
           <div>
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-2xl font-bold text-gray-900">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
                 Materi Terkait Lainnya
               </h3>
-              <Link href="/edukasi" className="text-sm font-semibold text-green-700 hover:underline">
+              <Link href="/edukasi" className="text-sm font-semibold text-green-700 dark:text-green-400 hover:underline">
                 Lihat Semua Panduan →
               </Link>
             </div>
@@ -265,3 +341,4 @@ export default function EducationDetailPage({ params }: PageProps) {
     </div>
   );
 }
+
