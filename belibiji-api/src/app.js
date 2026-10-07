@@ -9,6 +9,7 @@ import swaggerSpec from './config/swagger.js';
 import productRoute from './routes/product.routes.js';
 import orderRoute from './routes/order.routes.js';
 import midtransNotifRoute from './routes/midtrans.routes.js';
+import recommendationRoute from './routes/recommendation.routes.js';
 
 // Log environment variables for debugging
 console.log('⚙️  Environment Configuration:');
@@ -39,6 +40,7 @@ app.use('/api/v1/campaign', campaignRoute);
 app.use('/api/v1/product', productRoute);
 app.use('/api/v1/order', orderRoute);
 app.use('/api/v1/midtrans', midtransNotifRoute);
+app.use('/api/v1/recommendations', recommendationRoute);
 
 // ✅ Swagger UI (no manual redirect route)
 app.use('/api-docs', swaggerUi.serve);
