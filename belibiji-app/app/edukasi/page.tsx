@@ -17,7 +17,7 @@ function EdukasiContent() {
 
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [sortBy, setSortBy] = useState<'newest' | 'popular' | 'time'>('newest');
+  const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -88,7 +88,6 @@ function EdukasiContent() {
         const viewsB = mounted ? getArticleViews(b.id, b.views || 0) : (b.views || 0);
         return viewsB - viewsA;
       }
-      if (sortBy === 'time') return parseInt(a.readTime) - parseInt(b.readTime);
       return b.id.localeCompare(a.id); // newest by default
     });
   }, [searchTerm, selectedCategory, sortBy, mounted]);
@@ -201,12 +200,11 @@ function EdukasiContent() {
             <span className="text-gray-500 dark:text-gray-400 font-medium">Urutkan:</span>
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'newest' | 'popular' | 'time')}
+              onChange={(e) => setSortBy(e.target.value as 'newest' | 'popular')}
               className="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 font-semibold text-gray-700 dark:text-gray-200 outline-none focus:border-green-500 transition-colors cursor-pointer shadow-xs"
             >
               <option value="newest">✨ Terbaru</option>
               <option value="popular">🔥 Terpopuler</option>
-              <option value="time">⏱️ Durasi Singkat</option>
             </select>
           </div>
         </div>

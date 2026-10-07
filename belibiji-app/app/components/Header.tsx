@@ -16,6 +16,7 @@ interface AuthUser {
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [cartCount, setCartCount] = useState(0);
@@ -23,11 +24,11 @@ export default function Header() {
 
   useEffect(() => {
     setUser(getUser());
-    
+
     // Get actual cart count from cookies
     try {
       const cart = getCart();
-      const totalItems = Array.isArray(cart) 
+      const totalItems = Array.isArray(cart)
         ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0)
         : 0;
       setCartCount(totalItems || 0);
@@ -78,15 +79,15 @@ export default function Header() {
 
   function handleLogout() {
     clearSession();
-    
+
     setUser(null);
     setIsMenuOpen(false);
   }
 
   const router = useRouter();
-  
+
   return (
-    <nav className="relative flex justify-between items-center px-5 py-4 bg-white dark:bg-gray-900 border-b-2 border-gray-100 dark:border-gray-800 transition-colors">
+    <nav className="relative flex justify-between items-center px-5 py-4 bg-[#f4fbf6] dark:bg-gray-900 border-b-2 border-green-50 dark:border-gray-800 transition-colors">
       {/* Backdrop untuk menutup menu saat klik di luar */}
       {isMenuOpen && (
         <div
@@ -96,42 +97,70 @@ export default function Header() {
       )}
 
       {/* Logo - SEKARANG BISA DIKLIK UNTUK KE HOME */}
-      <Link href="/" className="text-2xl font-extrabold text-yellow-400 hover:opacity-80 transition cursor-pointer" style={{ fontFamily: 'var(--font-dm-serif)', fontStyle: 'italic' }}>
-        Beli<span className="text-green-400">Biji</span>
+      <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition cursor-pointer">
+        <img src="/asset/belibiji-logo.png" alt="BeliBiji Logo" className="w-12 h-12 object-contain rounded-lg" />
+        <span className="text-2xl font-extrabold text-yellow-400">
+          Beli<span className="text-green-400">Biji</span>
+        </span>
       </Link>
 
-      {/* Navigasi Tengah & Kanan */}
-      <div className="flex gap-2 md:gap-4 items-center">
-        <Link
-          href="/"
-          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400"
-        >
-          Home
-        </Link>
-        <Link
-          href="/marketplace"
-          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400"
-        >
-          Marketplace
-        </Link>
-        <Link
-          href="/edukasi"
-          className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800"
-        >
-          Edukasi
-        </Link>
-        <Link
-          href="/campaign"
-          className="hidden md:block rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400"
-        >
-          Donasi
-        </Link>
-        <Link
-          href="/about"
-          className="hidden md:block rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400"
-        >
-          Tentang Kami
-        </Link>
+      {/* Navigasi Kanan (Links, Cart, Dark Mode, Profile) */}
+      <div className="flex gap-2 md:gap-4 items-center shrink-0">
+        {/* Navigasi Links - Hanya Tampil di Desktop */}
+        <div className="hidden lg:flex gap-2 md:gap-4 items-center mr-2">
+          <Link href="/" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
+            Home
+          </Link>
+          <Link href="/marketplace" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
+            Marketplace
+          </Link>
+          <Link href="/edukasi" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
+            Edukasi
+          </Link>
+          <Link href="/campaign" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
+            Donasi
+          </Link>
+          <Link href="/about" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
+            Tentang Kami
+          </Link>
+        </div>
+
+
+
+        {/* Mobile Full Screen Menu */}
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col p-6 animate-in slide-in-from-top-2">
+            <div className="flex justify-between items-center border-b pb-4 border-gray-100 dark:border-gray-800">
+              <span className="text-2xl font-extrabold text-yellow-400">
+                Beli<span className="text-green-400">Biji</span>
+              </span>
+              <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 bg-gray-100 dark:bg-gray-800 rounded-full text-gray-500 hover:text-gray-800 dark:hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-6 mt-8 text-xl font-bold text-gray-800 dark:text-gray-200">
+              <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Home</Link>
+              <Link href="/marketplace" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Marketplace</Link>
+              <Link href="/edukasi" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Edukasi</Link>
+              <Link href="/campaign" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Donasi</Link>
+              <Link href="/about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Tentang Kami</Link>
+
+              {!user && (
+                <div className="flex flex-col gap-4 mt-4 border-t border-gray-100 dark:border-gray-800 pt-6">
+                  <Link href="/auth/login" onClick={() => setIsMobileMenuOpen(false)} className="px-4 py-3 bg-gray-100 dark:bg-gray-800 text-center rounded-xl">Masuk</Link>
+                  <Link href="/auth/register" onClick={() => setIsMobileMenuOpen(false)} className="px-4 py-3 bg-green-500 text-white text-center rounded-xl">Daftar</Link>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-auto pt-6 border-t border-gray-100 dark:border-gray-800 flex justify-center">
+              <p className="text-sm text-gray-400">© 2026 BeliBiji.</p>
+            </div>
+          </div>
+        )}
 
         {/* Ikon Keranjang dengan Badge */}
         <Link href="/cart" className="relative p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition duration-200">
@@ -200,7 +229,7 @@ export default function Header() {
                   </Link>
                   <Link href="/cart" onClick={() => setIsMenuOpen(false)}>
                     <li className="py-3 px-2 font-semibold border-b border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition flex justify-between items-center">
-                      Keranjang 
+                      Keranjang
                       <span className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full text-xs font-bold">
                         {cartCount > 0 ? cartCount : '0'}
                       </span>
@@ -212,7 +241,7 @@ export default function Header() {
                   <Link href="/donation-history" onClick={() => setIsMenuOpen(false)}>
                     <li className="py-3 px-2 font-semibold border-b border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition cursor-pointer">Riwayat Donasi</li>
                   </Link>
-                  <li className="py-3 px-2 font-semibold border-b border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition cursor-pointer">Pengaturan</li>
+
                 </ul>
 
                 <button
@@ -220,24 +249,24 @@ export default function Header() {
                   className="mt-6 w-full rounded-full bg-red-500 px-4 py-3 text-white font-bold hover:bg-red-600"
                   onClick={() => setShowLogoutConfirm(true)}
                 >
-                   Keluar
+                  Keluar
                 </button>
-                
+
                 {showLogoutConfirm && (
-              <ConfirmDialog
-               message="Apakah kamu yakin ingin keluar?"
-               onConfirm={() => {
-                setShowLogoutConfirm(false);
-                handleLogout();
-                }}
-                onCancel={() => setShowLogoutConfirm(false)}
-                />
-)}
+                  <ConfirmDialog
+                    message="Apakah kamu yakin ingin keluar?"
+                    onConfirm={() => {
+                      setShowLogoutConfirm(false);
+                      handleLogout();
+                    }}
+                    onCancel={() => setShowLogoutConfirm(false)}
+                  />
+                )}
               </div>
             )}
           </div>
         ) : (
-          <div className="flex gap-2 items-center">
+          <div className="hidden lg:flex gap-2 items-center">
             <Link
               href="/auth/login"
               className="rounded-full px-4 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 hover:bg-yellow-100 dark:hover:bg-gray-800 transition"
@@ -252,6 +281,16 @@ export default function Header() {
             </Link>
           </div>
         )}
+
+        {/* Mobile Hamburger Button */}
+        <button
+          className="lg:hidden p-2 ml-1 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition"
+          onClick={() => setIsMobileMenuOpen(true)}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </div>
     </nav>
   );

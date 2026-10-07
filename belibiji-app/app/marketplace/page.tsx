@@ -7,6 +7,8 @@ import SeedCard from '@/app/components/SeedCard';
 import PopularProductCard from '@/app/components/PopularProductCard';
 import { getToken } from '@/lib/api/auth';
 import { CATEGORY_MAP } from '@/lib/categories';
+import FadeIn from '@/app/components/FadeIn';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const SEED_CATEGORIES = ['grain', 'vegetable', 'fruit', 'herb', 'flower', 'other'];
 
@@ -233,16 +235,20 @@ export default function Marketplace() {
             "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/marketplace.png')",
         }}
       >
-        <h1 className="text-6xl mb-5 max-w-6xl font-black">
-          Jual Beli Benih dan Hasil Panen
-        </h1>
-        <button
-          onClick={handleSellProduct}
-          disabled={btnProps.disabled}
-          className={`mt-10 w-fit px-8 py-3 bg-gradient-to-r text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 active:scale-95 ${btnProps.disabled ? '!scale-100' : ''} ${btnProps.cls}`}
-        >
-          {btnProps.text}
-        </button>
+        <FadeIn direction="up" delay={0.1}>
+          <h1 className="text-4xl md:text-6xl mb-5 max-w-6xl font-black">
+            Jual Beli Benih dan Hasil Panen
+          </h1>
+        </FadeIn>
+        <FadeIn direction="up" delay={0.3}>
+          <button
+            onClick={handleSellProduct}
+            disabled={btnProps.disabled}
+            className={`mt-10 w-fit px-8 py-3 bg-gradient-to-r text-white text-lg font-bold rounded-lg shadow-lg transition duration-200 ease-out hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 active:scale-95 ${btnProps.disabled ? '!scale-100' : ''} ${btnProps.cls}`}
+          >
+            {btnProps.text}
+          </button>
+        </FadeIn>
       </section>
 
       {/* Main Content */}
@@ -256,18 +262,19 @@ export default function Marketplace() {
             </div>
           ) : popularProducts.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {popularProducts.slice(0, 4).map((seed) => (
-                <PopularProductCard
-                  key={seed.productId}
-                  title={seed.productName}
-                  subtitle={CATEGORY_MAP[seed.category] || seed.category}
-                  image={seed.imageUrl ?? '/asset/placeholder.jpg'}
-                  price={`Rp ${seed.price.toLocaleString('id-ID')}`}
-                  avgRating={seed.avgRating}
-                  reviewCount={seed.reviewCount}
-                  totalBought={seed.totalBought}
-                  onClick={() => router.push(`/marketplace/${seed.productId}`)}
-                />
+              {popularProducts.slice(0, 4).map((seed, index) => (
+                <FadeIn key={seed.productId} direction="up" delay={0.1 * index}>
+                  <PopularProductCard
+                    title={seed.productName}
+                    subtitle={CATEGORY_MAP[seed.category] || seed.category}
+                    image={seed.imageUrl ?? '/asset/placeholder.jpg'}
+                    price={`Rp ${seed.price.toLocaleString('id-ID')}`}
+                    avgRating={seed.avgRating}
+                    reviewCount={seed.reviewCount}
+                    totalBought={seed.totalBought}
+                    onClick={() => router.push(`/marketplace/${seed.productId}`)}
+                  />
+                </FadeIn>
               ))}
             </div>
           ) : (
@@ -320,52 +327,66 @@ export default function Marketplace() {
         </div>
 
         {/* Product Grid */}
-        {loading ? (
-          <div className="text-center py-20 text-gray-500 dark:text-gray-400">
-            Memuat produk...
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {displayProducts
-              .filter(p => {
-                if (selectedCategory === 'all') return true;
-                // local matching for static seeds vs DB categories
-                if (p.category === selectedCategory) return true;
-                if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
-                if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
-                return false;
-              })
-              .map((product) => (
-              <SeedCard
-                key={product.productId}
-                productId={product.productId}
-                title={product.productName}
-                subtitle={product.variety?.name || CATEGORY_MAP[product.category] || product.category}
-                image={product.imageUrl ?? '/asset/placeholder.jpg'}
-                priceNumber={typeof product.price === 'number' ? product.price : parseInt(String(product.price).replace(/[^0-9]/g, ''))}
-                price={
-                  typeof product.price === 'number'
-                    ? `Rp ${product.price.toLocaleString('id-ID')}`
-                    : product.price
-                }
-                category={product.category}
-                onClick={() => router.push(`/marketplace/${product.productId}`)}
-              />
-            ))}
-            
-            {displayProducts.filter(p => {
-                if (selectedCategory === 'all') return true;
-                if (p.category === selectedCategory) return true;
-                if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
-                if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
-                return false;
-            }).length === 0 && (
-               <div className="col-span-full text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700">
-                 Belum ada produk di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
-               </div>
+        <motion.div layout className="mt-8">
+          <AnimatePresence mode="wait">
+            {loading ? (
+              <motion.div 
+                key="loading"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="text-center py-20 text-gray-500 dark:text-gray-400"
+              >
+                Memuat produk...
+              </motion.div>
+            ) : (
+              <motion.div 
+                key={selectedCategory}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3 }}
+                className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                {displayProducts
+                  .filter(p => {
+                    if (selectedCategory === 'all') return true;
+                    if (p.category === selectedCategory) return true;
+                    if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
+                    if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
+                    return false;
+                  })
+                  .map((product) => (
+                  <SeedCard
+                    key={product.productId}
+                    productId={product.productId}
+                    title={product.productName}
+                    subtitle={product.variety?.name || CATEGORY_MAP[product.category] || product.category}
+                    image={product.imageUrl ?? '/asset/placeholder.jpg'}
+                    priceNumber={typeof product.price === 'number' ? product.price : parseInt(String(product.price).replace(/[^0-9]/g, ''))}
+                    price={
+                      typeof product.price === 'number'
+                        ? `Rp ${product.price.toLocaleString('id-ID')}`
+                        : product.price
+                    }
+                    category={product.category}
+                    onClick={() => router.push(`/marketplace/${product.productId}`)}
+                  />
+                ))}
+                
+                {displayProducts.filter(p => {
+                    if (selectedCategory === 'all') return true;
+                    if (p.category === selectedCategory) return true;
+                    if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
+                    if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
+                    return false;
+                }).length === 0 && (
+                   <div className="col-span-full text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700">
+                     Belum ada produk di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
+                   </div>
+                )}
+              </motion.div>
             )}
-          </div>
-        )}
+          </AnimatePresence>
+        </motion.div>
       </main>
 
       <Footer />

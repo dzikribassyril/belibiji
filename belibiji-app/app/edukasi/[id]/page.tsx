@@ -14,7 +14,6 @@ import {
   getArticleViews,
   getArticleLikes,
   toggleArticleLike,
-  getLastViewedTime,
 } from '@/lib/utils/educationStorage';
 
 interface PageProps {
@@ -31,7 +30,6 @@ export default function EducationDetailPage({ params }: PageProps) {
   const [views, setViews] = useState<number | null>(null);
   const [likes, setLikes] = useState<number | null>(null);
   const [isLiked, setIsLiked] = useState(false);
-  const [lastViewedText, setLastViewedText] = useState<string | null>(null);
 
   // Ref flag to ensure view count is incremented strictly ONCE per page visit (prevents double execution in React StrictMode)
   const hasIncrementedRef = useRef(false);
@@ -44,11 +42,7 @@ export default function EducationDetailPage({ params }: PageProps) {
   useEffect(() => {
     if (!article) return;
 
-    // 1. Get previous last viewed before updating for this session
-    const prevLastViewed = getLastViewedTime(article.id);
-    setLastViewedText(prevLastViewed);
-
-    // 2. Increment view count exactly once
+    // 1. Increment view count exactly once
     if (!hasIncrementedRef.current) {
       hasIncrementedRef.current = true;
       const updatedViews = incrementArticleViews(article.id, article.views || 0);
@@ -57,12 +51,12 @@ export default function EducationDetailPage({ params }: PageProps) {
       setViews(getArticleViews(article.id, article.views || 0));
     }
 
-    // 3. Fetch like data
+    // 2. Fetch like data
     const likeData = getArticleLikes(article.id, article.likes || 0);
     setLikes(likeData.likes);
     setIsLiked(likeData.isLiked);
 
-    // 4. Check saved bookmark from localStorage
+    // 3. Check saved bookmark from localStorage
     const isSaved = localStorage.getItem(`belibiji_edu_saved_${article.id}`) === 'true';
     setSaved(isSaved);
   }, [article?.id]);
@@ -150,9 +144,6 @@ export default function EducationDetailPage({ params }: PageProps) {
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300">
               {article.category}
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              ⏱️ {article.readTime}
-            </span>
             <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 font-medium bg-gray-50 dark:bg-gray-700/60 px-2.5 py-1 rounded-full">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 text-gray-400">
                 <path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
@@ -160,12 +151,6 @@ export default function EducationDetailPage({ params }: PageProps) {
               </svg>
               {currentViews} tayangan
             </span>
-            {lastViewedText && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Pernah dibaca {lastViewedText}
-              </span>
-            )}
           </div>
 
           <h1 className="text-2xl md:text-4xl font-extrabold text-gray-900 dark:text-white leading-tight mb-6">

@@ -71,15 +71,15 @@ function SearchResultContent() {
   };
 
   return (
-    <div className="bg-green-50 min-h-screen flex flex-col">
+    <div className="bg-green-50 dark:bg-gray-900 min-h-screen flex flex-col font-sans transition-colors">
       <Header />
       
       {/* Search Bar */}
-      <div className="sticky top-0 z-30 bg-white border-b p-4 shadow-sm">
+      <div className="sticky top-0 z-30 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-700/80 p-4 shadow-sm transition-colors">
         <div className="max-w-7xl mx-auto flex items-center gap-4">
           <button 
             onClick={() => router.push('/marketplace')} 
-            className="text-gray-400 hover:text-green-600 transition"
+            className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
             title="Kembali ke Marketplace"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
@@ -93,13 +93,25 @@ function SearchResultContent() {
               onChange={(e) => setNewSearch(e.target.value)}
               onKeyDown={handleSearchAgain}
               placeholder="Cari benih, sayuran, atau hasil panen..."
-              className="w-full pl-12 pr-5 py-2 border-2 border-green-400 rounded-full outline-none focus:ring-4 focus:ring-green-50 transition text-gray-900"
+              className="w-full pl-12 pr-10 py-2.5 border-2 border-green-400 dark:border-green-600 rounded-full outline-none focus:ring-4 focus:ring-green-100 dark:focus:ring-green-900/30 transition text-gray-900 dark:text-white bg-white dark:bg-gray-700 placeholder:text-gray-400 dark:placeholder:text-gray-400 shadow-sm"
             />
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600">
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600 dark:text-green-400 pointer-events-none">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
               </svg>
             </div>
+            {newSearch && (
+              <button
+                type="button"
+                onClick={() => setNewSearch('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-full p-1 transition"
+                title="Hapus input"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                  <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -108,10 +120,10 @@ function SearchResultContent() {
         {query ? (
           <>
             <div className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-800">
-                Hasil pencarian: <span className="text-green-600">"{query}"</span>
+              <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                Hasil pencarian: <span className="text-green-600 dark:text-green-400">&ldquo;{query}&rdquo;</span>
               </h2>
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                 {loading ? 'Mencari...' : `Ditemukan ${total} produk`}
               </p>
             </div>
@@ -119,8 +131,8 @@ function SearchResultContent() {
             {loading ? (
               <div className="text-center py-20">
                 <div className="inline-block">
-                  <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin"></div>
-                  <p className="text-gray-500 font-medium mt-4">Mencari benih...</p>
+                  <div className="w-12 h-12 border-4 border-green-200 dark:border-green-900/50 border-t-green-500 dark:border-t-green-400 rounded-full animate-spin"></div>
+                  <p className="text-gray-500 dark:text-gray-400 font-medium mt-4">Mencari benih...</p>
                 </div>
               </div>
             ) : products.length > 0 ? (
@@ -140,13 +152,13 @@ function SearchResultContent() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
+              <div className="text-center py-16 px-6 bg-white dark:bg-gray-800 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700 shadow-sm max-w-lg mx-auto transition-colors">
                 <div className="text-5xl mb-4">🌱</div>
-                <p className="text-gray-600 text-lg font-medium">Benih "{query}" tidak ditemukan</p>
-                <p className="text-gray-400 text-sm mt-2">Coba cari dengan kata kunci lain</p>
+                <p className="text-gray-800 dark:text-white text-lg font-bold">Benih &ldquo;{query}&rdquo; tidak ditemukan</p>
+                <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">Coba cari dengan kata kunci lain atau pilih dari marketplace</p>
                 <button
                   onClick={() => router.push('/marketplace')}
-                  className="mt-6 px-6 py-2 bg-green-500 text-white rounded-full font-semibold hover:bg-green-600 transition"
+                  className="mt-6 px-6 py-2.5 bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 text-white rounded-full font-bold shadow-md transition cursor-pointer"
                 >
                   Kembali ke Marketplace
                 </button>
@@ -154,10 +166,10 @@ function SearchResultContent() {
             )}
           </>
         ) : (
-          <div className="text-center py-32">
+          <div className="text-center py-20 px-6 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm max-w-lg mx-auto my-8 transition-colors">
             <div className="text-6xl mb-4">🔍</div>
-            <h2 className="text-2xl font-bold text-gray-800">Mau cari benih apa hari ini?</h2>
-            <p className="text-gray-500 mt-2">Gunakan kotak pencarian di atas untuk menemukan produk yang kamu inginkan</p>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mau cari benih apa hari ini?</h2>
+            <p className="text-gray-500 dark:text-gray-400 mt-2">Gunakan kotak pencarian di atas untuk menemukan produk yang kamu inginkan</p>
           </div>
         )}
       </main>
@@ -170,11 +182,11 @@ function SearchResultContent() {
 export default function SearchPage() {
   return (
     <Suspense fallback={
-      <div className="bg-green-50 min-h-screen flex items-center justify-center">
+      <div className="bg-green-50 dark:bg-gray-900 min-h-screen flex items-center justify-center transition-colors">
         <div className="text-center">
           <div className="inline-block">
-            <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin"></div>
-            <p className="text-gray-500 font-medium mt-4">Memuat halaman pencarian...</p>
+            <div className="w-12 h-12 border-4 border-green-200 dark:border-green-900/50 border-t-green-500 dark:border-t-green-400 rounded-full animate-spin"></div>
+            <p className="text-gray-500 dark:text-gray-400 font-medium mt-4">Memuat halaman pencarian...</p>
           </div>
         </div>
       </div>

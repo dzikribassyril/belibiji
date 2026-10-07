@@ -84,7 +84,7 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} font-sans`}>
       <Header />
 
       <main className={styles.main}>

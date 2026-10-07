@@ -6,7 +6,6 @@ import {
   getArticleViews,
   getArticleLikes,
   toggleArticleLike,
-  getLastViewedTime,
 } from '@/lib/utils/educationStorage';
 
 interface EducationCardProps {
@@ -18,7 +17,6 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
   const [likes, setLikes] = useState(article.likes || 0);
   const [isLiked, setIsLiked] = useState(false);
   const [views, setViews] = useState(article.views || 0);
-  const [lastViewedText, setLastViewedText] = useState<string | null>(null);
 
   // Sync state from client-side localStorage
   const syncStorage = () => {
@@ -28,9 +26,6 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
     const storedLikeData = getArticleLikes(article.id, article.likes || 0);
     setLikes(storedLikeData.likes);
     setIsLiked(storedLikeData.isLiked);
-
-    const lastViewed = getLastViewedTime(article.id);
-    setLastViewedText(lastViewed);
   };
 
   useEffect(() => {
@@ -81,9 +76,6 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
           <span className="px-3 py-1 text-xs font-bold rounded-full bg-white/95 dark:bg-gray-900/90 text-green-800 dark:text-green-300 shadow-md backdrop-blur-sm border border-white/50 dark:border-gray-700">
             {article.category}
           </span>
-          <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-black/60 text-white backdrop-blur-md shadow-sm">
-            ⏱️ {article.readTime}
-          </span>
         </div>
 
         {/* Author Pill Bottom */}
@@ -106,24 +98,11 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
       {/* Main Body */}
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
-          {/* Status & Date */}
+          {/* Published Date */}
           <div className="flex items-center justify-between gap-2 mb-3">
-            {lastViewedText ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Dibaca {lastViewedText}
-              </span>
-            ) : (
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-                {article.publishedAt}
-              </span>
-            )}
-
-            {lastViewedText && (
-              <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-                {article.publishedAt}
-              </span>
-            )}
+            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+              {article.publishedAt}
+            </span>
           </div>
 
           {/* Title */}

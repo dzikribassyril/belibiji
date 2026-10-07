@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import CampaignCard from '@/app/components/CampaignCard';
+import FadeIn from '@/app/components/FadeIn';
 
 interface Campaign {
   campaignId: string;
@@ -53,20 +54,22 @@ export default function Campaign() {
 
       {/* Hero Banner */}
       <section
-        className="relative h-96 bg-cover flex flex-col justify-end pb-8 px-5 text-white"
+        className="relative h-96 bg-cover bg-center flex flex-col justify-center px-5 text-white"
         style={{
           backgroundImage:
             "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/donasi.png')",
-          backgroundPosition: 'center 90%',
-          backgroundSize: 'cover',
         }}
       >
-        <h1 className="text-6xl mb-5 max-w-6xl font-black">
-          Kampanye Donasi
-        </h1>
-        <p className="text-xl max-w-2xl">
-          Dukung pelestarian alam dan pertanian berkelanjutan melalui kampanye sosial kami
-        </p>
+        <FadeIn direction="up" delay={0.1}>
+          <h1 className="text-5xl md:text-6xl mb-5 max-w-6xl font-black">
+            Kampanye Donasi
+          </h1>
+        </FadeIn>
+        <FadeIn direction="up" delay={0.3}>
+          <p className="text-lg md:text-xl max-w-2xl">
+            Dukung pelestarian alam dan pertanian berkelanjutan melalui kampanye sosial kami
+          </p>
+        </FadeIn>
       </section>
 
       {/* Main Content */}
@@ -85,12 +88,13 @@ export default function Campaign() {
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {campaigns.map((campaign) => (
-              <CampaignCard
-                key={campaign.campaignId}
-                campaign={campaign}
-                onClick={handleCampaignClick}
-              />
+            {campaigns.map((campaign, index) => (
+              <FadeIn key={campaign.campaignId} direction="up" delay={0.15 * index}>
+                <CampaignCard
+                  campaign={campaign}
+                  onClick={handleCampaignClick}
+                />
+              </FadeIn>
             ))}
           </div>
         )}

@@ -6,7 +6,10 @@ import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
 import SeedCard from '@/app/components/SeedCard';
 import PopularProductCard from '@/app/components/PopularProductCard';
+import CampaignCard from '@/app/components/CampaignCard';
 import { addToCart } from '@/lib/cartCookie';
+import FadeIn from '@/app/components/FadeIn';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface Product {
   productId: string;
@@ -265,21 +268,18 @@ export default function MainPage() {
         backgroundPosition: 'right 60%',
         backgroundSize: 'cover',
       }}>
-        <h1 className="text-6xl font-black m-0 bg-gradient-to-r from-yellow-400 to-green-400 bg-clip-text text-transparent italic">BeliBiji</h1>
-        <p className="text-xl font-bold text-black my-2.5 mx-0 text-white">Solusi Benih Unggul dalam Satu Genggaman.</p>
-        <button
-          onClick={() => router.push('/marketplace')}
-          className="px-10 py-4 text-lg font-bold text-white rounded-full bg-gradient-to-r from-yellow-400 to-green-400 shadow-lg transition duration-200 hover:scale-105 active:scale-95"
-        >
-          Mulai Cari Benih
-        </button>
+        <FadeIn direction="up" delay={0.1} duration={0.8}>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-green-100 mt-4 mb-8 mx-0 leading-tight drop-shadow-lg max-w-4xl">
+            Solusi Benih Unggul dalam Satu Genggaman.
+          </h1>
+        </FadeIn>
       </section>
 
       {/* Popular Seeds Section */}
       <section className="bg-cover bg-center py-10 px-5 rounded-t-3xl -mt-5" >
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg max-w-7xl mx-auto transition-colors">
           <div className="flex justify-between items-center mb-6 border-b dark:border-gray-700 pb-2">
-            <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide">Benih Populer</h2>
+            <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-wide">Benih Populer</h2>
             <button
               onClick={() => router.push('/marketplace')}
               className="text-green-600 font-bold hover:underline text-sm"
@@ -292,18 +292,19 @@ export default function MainPage() {
             <div className="text-center py-10 text-gray-400 italic">Memuat benih unggul...</div>
           ) : popularProducts.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {popularProducts.slice(0, 4).map((seed) => (
-                <PopularProductCard
-                  key={seed.productId}
-                  title={seed.productName}
-                  subtitle={CATEGORY_MAP[seed.category] || seed.category}
-                  image={seed.imageUrl ?? '/asset/placeholder.jpg'}
-                  price={`Rp ${seed.price.toLocaleString('id-ID')}`}
-                  avgRating={seed.avgRating}
-                  reviewCount={seed.reviewCount}
-                  totalBought={seed.totalBought}
-                  onClick={() => handleSelectPopular(seed.productId)}
-                />
+              {popularProducts.slice(0, 4).map((seed, index) => (
+                <FadeIn key={seed.productId} direction="up" delay={0.1 * index}>
+                  <PopularProductCard
+                    title={seed.productName}
+                    subtitle={CATEGORY_MAP[seed.category] || seed.category}
+                    image={seed.imageUrl ?? '/asset/placeholder.jpg'}
+                    price={`Rp ${seed.price.toLocaleString('id-ID')}`}
+                    avgRating={seed.avgRating}
+                    reviewCount={seed.reviewCount}
+                    totalBought={seed.totalBought}
+                    onClick={() => handleSelectPopular(seed.productId)}
+                  />
+                </FadeIn>
               ))}
             </div>
           ) : (
@@ -318,7 +319,7 @@ export default function MainPage() {
       <section className="py-16 px-5 bg-green-50 dark:bg-gray-900 transition-colors">
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center mb-8">
-            <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide">Kampanye Aktif</h2>
+            <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-wide">Kampanye Aktif</h2>
             <button
               onClick={() => router.push('/campaign')}
               className="text-green-600 font-bold hover:underline text-sm"
@@ -331,45 +332,13 @@ export default function MainPage() {
             <div className="text-center py-10 text-gray-400 italic">Memuat kampanye...</div>
           ) : campaigns.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-3">
-              {campaigns.map((campaign) => (
-                <div
-                  key={campaign.campaignId}
-                  onClick={() => router.push(`/campaign/${campaign.campaignId}`)}
-                  className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition cursor-pointer"
-                >
-                  <div className="h-40 bg-gray-200 dark:bg-gray-700 overflow-hidden">
-                    {campaign.image_url ? (
-                      <img src={campaign.image_url} alt={campaign.title} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
-                        <span className="text-white text-2xl font-black tracking-widest">KAMPANYE</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-5">
-                    <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 line-clamp-2 tracking-wider">{campaign.title}</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">{campaign.description}</p>
-
-                    <div className="mb-3">
-                      <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        <span>Terkumpul</span>
-                        <span>{Math.min(Math.round((campaign.collectedAmount / campaign.targetAmount) * 100), 100)}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                        <div
-                          className="bg-green-500 h-2 rounded-full transition-all"
-                          style={{ width: `${Math.min((campaign.collectedAmount / campaign.targetAmount) * 100, 100)}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="text-sm text-gray-700 dark:text-gray-300">
-                      <p className="font-semibold text-gray-900 dark:text-white">Rp {campaign.collectedAmount?.toLocaleString('id-ID') || '0'}</p>
-                      <p className="text-gray-500 dark:text-gray-400 text-xs">dari Rp {campaign.targetAmount?.toLocaleString('id-ID') || '0'}</p>
-                    </div>
-                  </div>
-                </div>
+              {campaigns.map((campaign, index) => (
+                <FadeIn key={campaign.campaignId} direction="up" delay={0.15 * index}>
+                  <CampaignCard
+                    campaign={campaign}
+                    onClick={() => router.push(`/campaign/${campaign.campaignId}`)}
+                  />
+                </FadeIn>
               ))}
             </div>
           ) : (
@@ -381,52 +350,56 @@ export default function MainPage() {
       </section>
 
       {/* Mission & SDG 2.5 Section */}
-      <section className="py-16 px-5 bg-white dark:bg-gray-800 transition-colors">
+      <section className="py-16 px-5 bg-white dark:bg-gray-800 transition-colors overflow-hidden">
         <div className="max-w-7xl mx-auto">
           <div className="grid gap-8 lg:grid-cols-2 items-center">
             {/* Left - Decorative SDG Badge */}
-            <div className="flex items-center justify-center">
-              <div className="relative w-80 h-80">
-                {/* SDG 2.5 Badge */}
-                <div className="absolute inset-0 bg-gradient-to-br from-yellow-300 via-green-400 to-green-600 rounded-full flex items-center justify-center shadow-2xl">
-                  <div className="text-center">
-                    <p className="text-white text-sm font-bold mb-2">UN Sustainable Development Goal</p>
-                    <p className="text-white text-6xl font-black">2.5</p>
-                    <p className="text-white text-xs font-semibold mt-2 px-4">Preserve Agricultural Biodiversity</p>
+            <FadeIn direction="left" duration={0.8}>
+              <div className="flex items-center justify-center">
+                <div className="relative w-80 h-80">
+                  {/* SDG 2.5 Badge */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-yellow-300 via-green-400 to-green-600 rounded-full flex items-center justify-center shadow-2xl">
+                    <div className="text-center">
+                      <p className="text-white text-sm font-bold mb-2">UN Sustainable Development Goal</p>
+                      <p className="text-white text-6xl font-black">2.5</p>
+                      <p className="text-white text-xs font-semibold mt-2 px-4">Preserve Agricultural Biodiversity</p>
+                    </div>
                   </div>
-                </div>
 
-                {/* Floating Icons */}
-                <div className="absolute top-0 right-0 bg-white dark:bg-gray-700 p-3 rounded-full shadow-lg">🌱</div>
-                <div className="absolute bottom-0 left-0 bg-white dark:bg-gray-700 p-3 rounded-full shadow-lg">🌾</div>
-                <div className="absolute top-1/2 right-10 bg-white dark:bg-gray-700 p-3 rounded-full shadow-lg">🥬</div>
+                  {/* Floating Icons */}
+                  <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="absolute top-0 right-0 bg-white dark:bg-gray-700 p-3 rounded-full shadow-lg">🌱</motion.div>
+                  <motion.div animate={{ y: [0, 10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} className="absolute bottom-0 left-0 bg-white dark:bg-gray-700 p-3 rounded-full shadow-lg">🌾</motion.div>
+                  <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 right-10 bg-white dark:bg-gray-700 p-3 rounded-full shadow-lg">🥬</motion.div>
+                </div>
               </div>
-            </div>
+            </FadeIn>
 
             {/* Right - Mission Content */}
-            <div>
-              <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-6 tracking-wide">Misi Kami</h2>
-              <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed mb-8">
-                BeliBiji berkomitmen untuk menjaga keanekaragaman hayati pertanian dan mendukung ketahanan pangan berkelanjutan di Indonesia. Kami percaya bahwa preservasi varietas benih tradisional dan modern adalah kunci untuk pertanian yang produktif dan sehat.
-              </p>
+            <FadeIn direction="right" duration={0.8} delay={0.2}>
+              <div>
+                <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-6 tracking-wide">Misi Kami</h2>
+                <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed mb-8">
+                  BeliBiji berkomitmen untuk menjaga keanekaragaman hayati pertanian dan mendukung ketahanan pangan berkelanjutan di Indonesia. Kami percaya bahwa preservasi varietas benih tradisional dan modern adalah kunci untuk pertanian yang produktif dan sehat.
+                </p>
 
-              <div className="space-y-6">
-                <div className="border-l-4 border-green-500 pl-4">
-                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1 tracking-wider">Lestarikan Keragaman</h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm font-medium">Menjaga varietas benih lokal dan internasional untuk generasi mendatang</p>
-                </div>
+                <div className="space-y-6">
+                  <div className="border-l-4 border-green-500 pl-4">
+                    <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1 tracking-wider">Lestarikan Keragaman</h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm font-medium">Menjaga varietas benih lokal dan internasional untuk generasi mendatang</p>
+                  </div>
 
-                <div className="border-l-4 border-blue-500 pl-4">
-                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1 tracking-wider">Hubungkan Petani</h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm font-medium">Menghubungkan petani langsung dengan supplier benih berkualitas terpercaya</p>
-                </div>
+                  <div className="border-l-4 border-blue-500 pl-4">
+                    <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1 tracking-wider">Hubungkan Petani</h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm font-medium">Menghubungkan petani langsung dengan supplier benih berkualitas terpercaya</p>
+                  </div>
 
-                <div className="border-l-4 border-yellow-500 pl-4">
-                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1 tracking-wider">Keberlanjutan Pangan</h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm font-medium">Mendukung sistem pertanian berkelanjutan untuk ketahanan pangan nasional</p>
+                  <div className="border-l-4 border-yellow-500 pl-4">
+                    <h3 className="text-lg font-black text-gray-900 dark:text-white mb-1 tracking-wider">Keberlanjutan Pangan</h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm font-medium">Mendukung sistem pertanian berkelanjutan untuk ketahanan pangan nasional</p>
+                  </div>
                 </div>
               </div>
-            </div>
+            </FadeIn>
           </div>
         </div>
       </section>
@@ -438,13 +411,15 @@ export default function MainPage() {
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((feature, index) => (
-              <div key={index} className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-xl transition text-center border-t-4 border-green-500">
-                <div className="w-16 h-16 mx-auto bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center text-2xl font-black mb-5 shadow-sm">
-                  {feature.icon}
+              <FadeIn key={index} direction="up" delay={0.1 * index}>
+                <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-xl transition text-center border-t-4 border-green-500 h-full">
+                  <div className="w-16 h-16 mx-auto bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center text-2xl font-black mb-5 shadow-sm">
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 tracking-wider">{feature.title}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">{feature.description}</p>
                 </div>
-                <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 tracking-wider">{feature.title}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">{feature.description}</p>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </div>
@@ -481,24 +456,41 @@ export default function MainPage() {
           </div>
 
           {/* Products Grid */}
-          {categorizedProducts[selectedCategory]?.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {categorizedProducts[selectedCategory].map((seed) => (
-                <SeedCard
-                  key={seed.productId}
-                  title={seed.productName}
-                  subtitle={seed.variety?.name || CATEGORY_MAP[seed.category] || seed.category}
-                  image={seed.imageUrl || '/asset/placeholder.jpg'}
-                  price={`Rp ${seed.price.toLocaleString('id-ID')}`}
-                  onClick={() => { setSelectedSeed(seed); setBuyQty(1); }}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-10 text-gray-400">
-              Belum ada produk di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
-            </div>
-          )}
+          <motion.div layout className="mt-8">
+            <AnimatePresence mode="wait">
+              {categorizedProducts[selectedCategory]?.length > 0 ? (
+                <motion.div
+                  key={selectedCategory}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                >
+                  {categorizedProducts[selectedCategory].map((seed) => (
+                    <SeedCard
+                      key={seed.productId}
+                      title={seed.productName}
+                      subtitle={seed.variety?.name || CATEGORY_MAP[seed.category] || seed.category}
+                      image={seed.imageUrl || '/asset/placeholder.jpg'}
+                      price={`Rp ${seed.price.toLocaleString('id-ID')}`}
+                      onClick={() => { setSelectedSeed(seed); setBuyQty(1); }}
+                    />
+                  ))}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={`empty-${selectedCategory}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="text-center py-10 text-gray-400"
+                >
+                  Belum ada produk di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
@@ -509,20 +501,22 @@ export default function MainPage() {
 
           <div className="grid gap-8 md:grid-cols-4">
             {HOW_IT_WORKS.map((item, index) => (
-              <div key={index} className="relative">
-                <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg h-full border-t-4 border-green-500 flex flex-col items-center text-center">
-                  <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-lg mb-4 mx-auto">
-                    {item.step}
+              <FadeIn key={index} direction="up" delay={0.15 * index}>
+                <div className="relative h-full">
+                  <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg h-full border-t-4 border-green-500 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-lg mb-4 mx-auto">
+                      {item.step}
+                    </div>
+                    <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 tracking-wider">{item.title}</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">{item.description}</p>
                   </div>
-                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2 tracking-wider">{item.title}</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">{item.description}</p>
-                </div>
 
-                {/* Arrow Connector */}
-                {index < HOW_IT_WORKS.length - 1 && (
-                  <div className="hidden md:flex absolute top-1/3 -right-4 text-green-500 text-2xl">→</div>
-                )}
-              </div>
+                  {/* Arrow Connector */}
+                  {index < HOW_IT_WORKS.length - 1 && (
+                    <div className="hidden md:flex absolute top-1/3 -right-4 text-green-500 text-2xl z-10">→</div>
+                  )}
+                </div>
+              </FadeIn>
             ))}
           </div>
         </div>
@@ -596,11 +590,11 @@ export default function MainPage() {
 
       {/* Success Modal */}
       {showSuccessModal && (
-        <div 
+        <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={() => setShowSuccessModal(false)}
         >
-          <div 
+          <div
             className="w-full max-w-sm rounded-3xl bg-white dark:bg-gray-800 p-8 shadow-2xl flex flex-col items-center text-center gap-4"
             onClick={(e) => e.stopPropagation()}
           >
@@ -609,15 +603,15 @@ export default function MainPage() {
             </div>
             <h3 className="font-black text-gray-900 dark:text-white text-xl">Berhasil Ditambahkan!</h3>
             <p className="text-gray-600 dark:text-gray-400 font-medium">{successItemName} telah masuk ke keranjang belanja Anda.</p>
-            
+
             <div className="flex w-full gap-3 mt-4">
-              <button 
+              <button
                 onClick={() => setShowSuccessModal(false)}
                 className="flex-1 py-3 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 dark:text-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition"
               >
                 Lanjut Belanja
               </button>
-              <button 
+              <button
                 onClick={() => router.push('/cart')}
                 className="flex-1 py-3 rounded-xl font-bold text-white bg-green-500 hover:bg-green-600 transition shadow-md"
               >

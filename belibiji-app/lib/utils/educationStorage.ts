@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   LIKES_PREFIX: 'belibiji_edu_likes_',
   IS_LIKED_PREFIX: 'belibiji_edu_is_liked_',
   LAST_VIEWED_TIME_PREFIX: 'belibiji_edu_last_view_time_',
+  RESET_FLAG: 'belibiji_edu_reset_zero_v1',
 };
 
 // Dispatches a custom event to keep views & likes in sync across components
@@ -14,6 +15,44 @@ const dispatchEduUpdateEvent = () => {
     window.dispatchEvent(new Event('belibiji_edu_storage_change'));
   }
 };
+
+/**
+ * Resets all education views, likes, and history back to 0
+ */
+export const resetAllEducationStats = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (
+        key &&
+        (key.startsWith(STORAGE_KEYS.VIEWS_PREFIX) ||
+          key.startsWith(STORAGE_KEYS.LIKES_PREFIX) ||
+          key.startsWith(STORAGE_KEYS.IS_LIKED_PREFIX) ||
+          key.startsWith(STORAGE_KEYS.LAST_VIEWED_TIME_PREFIX))
+      ) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem(STORAGE_KEYS.RESET_FLAG, 'true');
+    dispatchEduUpdateEvent();
+  } catch (e) {
+    console.error('Error resetting education stats', e);
+  }
+};
+
+// Auto-run one-time reset on client to ensure all views and likes start fresh at 0
+if (typeof window !== 'undefined') {
+  try {
+    if (!localStorage.getItem(STORAGE_KEYS.RESET_FLAG)) {
+      resetAllEducationStats();
+    }
+  } catch (e) {
+    // Ignore storage access errors
+  }
+}
 
 export const getArticleViews = (articleId: string, initialViews: number = 0): number => {
   if (typeof window === 'undefined') return initialViews;
@@ -35,7 +74,6 @@ export const incrementArticleViews = (articleId: string, initialViews: number = 
     const current = getArticleViews(articleId, initialViews);
     const updated = current + 1;
     localStorage.setItem(`${STORAGE_KEYS.VIEWS_PREFIX}${articleId}`, updated.toString());
-    recordLastViewed(articleId);
     dispatchEduUpdateEvent();
     return updated;
   } catch (e) {
@@ -105,11 +143,11 @@ export const getLastViewedTimestamp = (articleId: string): number | null => {
 export const formatTimeAgo = (timestamp: number | null): string | null => {
   if (!timestamp) return null;
   const now = Date.now();
-  const diffSeconds = Math.floor((now - timestamp) / 1000);
+  const diffSeconds = Math.max(0, Math.floor((now - timestamp) / 1000));
 
-  if (diffSeconds < 60) return 'Baru saja';
+  if (diffSeconds < 60) return '0 mnt lalu';
   const diffMinutes = Math.floor(diffSeconds / 60);
-  if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
+  if (diffMinutes < 60) return `${diffMinutes} mnt lalu`;
   const diffHours = Math.floor(diffMinutes / 60);
   if (diffHours < 24) return `${diffHours} jam lalu`;
   const diffDays = Math.floor(diffHours / 24);
@@ -128,3 +166,4 @@ export const getLastViewedTime = (articleId: string): string | null => {
   const ts = getLastViewedTimestamp(articleId);
   return formatTimeAgo(ts);
 };
+
