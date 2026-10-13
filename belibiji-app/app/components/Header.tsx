@@ -24,11 +24,11 @@ export default function Header() {
 
   useEffect(() => {
     setUser(getUser());
-    
+
     // Get actual cart count from cookies
     try {
       const cart = getCart();
-      const totalItems = Array.isArray(cart) 
+      const totalItems = Array.isArray(cart)
         ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0)
         : 0;
       setCartCount(totalItems || 0);
@@ -79,13 +79,13 @@ export default function Header() {
 
   function handleLogout() {
     clearSession();
-    
+
     setUser(null);
     setIsMenuOpen(false);
   }
 
   const router = useRouter();
-  
+
   return (
     <nav className="relative flex justify-between items-center px-5 py-4 bg-[#f4fbf6] dark:bg-gray-900 border-b-2 border-green-50 dark:border-gray-800 transition-colors">
       {/* Backdrop untuk menutup menu saat klik di luar */}
@@ -114,6 +114,9 @@ export default function Header() {
           <Link href="/marketplace" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
             Marketplace
           </Link>
+          <Link href="/edukasi" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
+            Edukasi
+          </Link>
           <Link href="/campaign" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
             Donasi
           </Link>
@@ -137,13 +140,14 @@ export default function Header() {
                 </svg>
               </button>
             </div>
-            
+
             <div className="flex flex-col gap-6 mt-8 text-xl font-bold text-gray-800 dark:text-gray-200">
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Home</Link>
               <Link href="/marketplace" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Marketplace</Link>
+              <Link href="/edukasi" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Edukasi</Link>
               <Link href="/campaign" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Donasi</Link>
               <Link href="/about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Tentang Kami</Link>
-              
+
               {!user && (
                 <div className="flex flex-col gap-4 mt-4 border-t border-gray-100 dark:border-gray-800 pt-6">
                   <Link href="/auth/login" onClick={() => setIsMobileMenuOpen(false)} className="px-4 py-3 bg-gray-100 dark:bg-gray-800 text-center rounded-xl">Masuk</Link>
@@ -151,7 +155,7 @@ export default function Header() {
                 </div>
               )}
             </div>
-            
+
             <div className="mt-auto pt-6 border-t border-gray-100 dark:border-gray-800 flex justify-center">
               <p className="text-sm text-gray-400">© 2026 BeliBiji.</p>
             </div>
@@ -225,7 +229,7 @@ export default function Header() {
                   </Link>
                   <Link href="/cart" onClick={() => setIsMenuOpen(false)}>
                     <li className="py-3 px-2 font-semibold border-b border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition flex justify-between items-center">
-                      Keranjang 
+                      Keranjang
                       <span className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full text-xs font-bold">
                         {cartCount > 0 ? cartCount : '0'}
                       </span>
@@ -245,19 +249,19 @@ export default function Header() {
                   className="mt-6 w-full rounded-full bg-red-500 px-4 py-3 text-white font-bold hover:bg-red-600"
                   onClick={() => setShowLogoutConfirm(true)}
                 >
-                   Keluar
+                  Keluar
                 </button>
-                
+
                 {showLogoutConfirm && (
-              <ConfirmDialog
-               message="Apakah kamu yakin ingin keluar?"
-               onConfirm={() => {
-                setShowLogoutConfirm(false);
-                handleLogout();
-                }}
-                onCancel={() => setShowLogoutConfirm(false)}
-                />
-)}
+                  <ConfirmDialog
+                    message="Apakah kamu yakin ingin keluar?"
+                    onConfirm={() => {
+                      setShowLogoutConfirm(false);
+                      handleLogout();
+                    }}
+                    onCancel={() => setShowLogoutConfirm(false)}
+                  />
+                )}
               </div>
             )}
           </div>
@@ -279,7 +283,7 @@ export default function Header() {
         )}
 
         {/* Mobile Hamburger Button */}
-        <button 
+        <button
           className="lg:hidden p-2 ml-1 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition"
           onClick={() => setIsMobileMenuOpen(true)}
         >

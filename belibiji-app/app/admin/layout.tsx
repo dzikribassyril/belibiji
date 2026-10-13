@@ -14,6 +14,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/orders': 'Manajemen Pesanan',
   '/admin/campaigns': 'Manajemen Campaign',
   '/admin/productReview': 'Ulasan Produk',
+  '/admin/edukasi': 'Manajemen Edukasi',
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

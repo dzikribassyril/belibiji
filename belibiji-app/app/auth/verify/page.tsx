@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
 import styles from './verify.module.css';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
@@ -119,7 +119,7 @@ function VerifyEmailPageContent() {
             </span>
           </div>
 
-          <h2 className={styles.title}>{message}</h2>
+          <h2 className={styles.title} style={{ fontFamily: 'var(--font-dm-serif)' }}>{message}</h2>
           {detail && <p className={styles.detail}>{detail}</p>}
 
           <div className={styles.actions}>
@@ -143,9 +143,14 @@ function VerifyEmailPageContent() {
   );
 }
 
+// Default export wraps content in Suspense to satisfy Next.js SSR requirements
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<main className={styles.page}>Memuat verifikasi...</main>}>
+    <Suspense fallback={
+      <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ color: '#6b7280', fontFamily: 'var(--font-plus-jakarta)' }}>Memuat halaman verifikasi...</p>
+      </main>
+    }>
       <VerifyEmailPageContent />
     </Suspense>
   );

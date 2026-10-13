@@ -5,6 +5,8 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
+import ReviewImageUploader from '@/app/components/ReviewImageUploader';
+import ReviewImageGallery from '@/app/components/ReviewImageGallery';
 import { getCookie } from '@/lib/cookies';
 import { getUser, type AuthUser } from '@/lib/api';
 
@@ -25,6 +27,8 @@ interface OrderItem {
     rating: number;
     comment?: string;
     createdAt: string;
+    images?: string[];
+    imageUrl?: string;
     user?: {
       name: string;
     };
@@ -84,7 +88,7 @@ export default function OrderDetail() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [reviewingProductId, setReviewingProductId] = useState<string | null>(null);
-  const [reviewData, setReviewData] = useState<Record<string, { rating: number; comment: string }>>({});
+  const [reviewData, setReviewData] = useState<Record<string, { rating: number; comment: string; files?: File[] }>>({});
   const [submittingReviewId, setSubmittingReviewId] = useState<string | null>(null);
   const [paymentStatusMessage, setPaymentStatusMessage] = useState<{ type: 'success' | 'pending' | 'error'; message: string } | null>(null);
 
@@ -243,7 +247,7 @@ export default function OrderDetail() {
   };
 
   const handleSubmitReview = async (orderItemId: string, productId: string) => {
-    const itemReviewData = reviewData[orderItemId] || { rating: 5, comment: '' };
+    const itemReviewData = reviewData[orderItemId] || { rating: 5, comment: '', files: [] };
     
     if (!itemReviewData.rating) {
       alert('Silakan pilih rating terlebih dahulu');
@@ -258,21 +262,49 @@ export default function OrderDetail() {
         return;
       }
 
-      const response = await fetch(
-        `${apiBaseUrl}/api/v1/product/review`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            orderItemId: orderItemId,
-            rating: itemReviewData.rating,
-            comment: itemReviewData.comment
-          })
+      const files = itemReviewData.files || [];
+      const hasFiles = files.length > 0;
+      let response;
+
+      if (hasFiles) {
+        const formData = new FormData();
+        formData.append('orderItemId', orderItemId);
+        formData.append('rating', String(itemReviewData.rating));
+        if (itemReviewData.comment) {
+          formData.append('comment', itemReviewData.comment);
         }
-      );
+        files.forEach((file) => {
+          formData.append('images', file);
+          formData.append('imageFile', file);
+        });
+
+        response = await fetch(
+          `${apiBaseUrl}/api/v1/product/review`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            },
+            body: formData
+          }
+        );
+      } else {
+        response = await fetch(
+          `${apiBaseUrl}/api/v1/product/review`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              orderItemId: orderItemId,
+              rating: itemReviewData.rating,
+              comment: itemReviewData.comment
+            })
+          }
+        );
+      }
 
       const result = await response.json();
 
@@ -283,6 +315,9 @@ export default function OrderDetail() {
 
       alert('Review berhasil dikirim!');
       setReviewingProductId(null);
+      
+      const localPreviewUrls = itemReviewData.files?.map(f => URL.createObjectURL(f)) || [];
+
       setReviewData(prev => {
         const newData = { ...prev };
         delete newData[orderItemId];
@@ -293,7 +328,13 @@ export default function OrderDetail() {
       if (order) {
         const updatedItems = order.orderItems?.map(item => 
           item.orderItemId === orderItemId 
-            ? { ...item, review: result.data }
+            ? {
+                ...item,
+                review: {
+                  ...result.data,
+                  images: result.data?.images || (result.data?.imageUrl ? [result.data.imageUrl] : localPreviewUrls)
+                }
+              }
             : item
         );
         setOrder({ ...order, orderItems: updatedItems });
@@ -503,6 +544,11 @@ export default function OrderDetail() {
                         {item.review.comment && (
                           <p className="text-gray-700 mt-2">{item.review.comment}</p>
                         )}
+                        {/* Review Photos */}
+                        {(() => {
+                          const imgs = item.review.images || (item.review.imageUrl ? [item.review.imageUrl] : []);
+                          return imgs.length > 0 ? <ReviewImageGallery images={imgs} /> : null;
+                        })()}
                         <p className="text-xs text-gray-500 mt-2">
                           {new Date(item.review.createdAt).toLocaleDateString('id-ID', {
                             year: 'numeric',
@@ -559,6 +605,20 @@ export default function OrderDetail() {
                             rows={3}
                           />
                         </div>
+
+                        {/* Multi-Photo Uploader */}
+                        <ReviewImageUploader
+                          files={reviewData[item.orderItemId]?.files || []}
+                          onChange={(newFiles) =>
+                            setReviewData((prev) => ({
+                              ...prev,
+                              [item.orderItemId]: {
+                                ...(prev[item.orderItemId] || { rating: 5, comment: '' }),
+                                files: newFiles,
+                              },
+                            }))
+                          }
+                        />
 
                         {/* Buttons */}
                         <div className="flex gap-2">

@@ -4,6 +4,8 @@ import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
+import ProductEducationGuide from '@/app/components/ProductEducationGuide';
+import ReviewImageGallery from '@/app/components/ReviewImageGallery';
 import { getCookie } from '@/lib/cookies';
 import PopularProductCard from '@/app/components/PopularProductCard';
 
@@ -31,6 +33,8 @@ interface ProductReview {
   rating: number;
   comment: string;
   createdAt: string;
+  images?: string[];
+  imageUrl?: string | null;
   user: {
     userId: string;
     name: string;
@@ -417,6 +421,13 @@ export default function ProductDetail() {
           </div>
         </div>
 
+        {/* Education & Agronomy Guide */}
+        <ProductEducationGuide
+          productName={product.productName}
+          varietyName={product.variety?.name}
+          plantType={product.variety?.plantType}
+        />
+
         {/* Reviews Section */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm transition-colors">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
@@ -456,6 +467,14 @@ export default function ProductDetail() {
                   {review.comment && (
                     <p className="text-gray-700 dark:text-gray-300 mt-3">{review.comment}</p>
                   )}
+
+                  {/* Review Photos */}
+                  {(() => {
+                    const reviewImages = review.images || (review.imageUrl ? [review.imageUrl] : []);
+                    return reviewImages.length > 0 ? (
+                      <ReviewImageGallery images={reviewImages} />
+                    ) : null;
+                  })()}
                 </div>
               ))}
             </div>

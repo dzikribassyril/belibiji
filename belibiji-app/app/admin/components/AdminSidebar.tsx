@@ -12,7 +12,8 @@ const navItems = [
   { href: '/admin/orders',         label: 'Pesanan' },
   { href: '/admin/campaigns',      label: 'Campaign' },
   { href: '/admin/donations',      label: 'Donasi' },
-  {href:'/admin/productReview',label:'Product Review'}
+  { href: '/admin/productReview',  label: 'Product Review' },
+  { href: '/admin/edukasi',        label: 'Edukasi' },
 ];
 
 export default function AdminSidebar() {
