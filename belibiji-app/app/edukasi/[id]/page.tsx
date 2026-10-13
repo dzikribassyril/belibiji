@@ -277,26 +277,45 @@ export default function EducationDetailPage({ params }: PageProps) {
         <EducationReferences article={article} />
 
         {/* Marketplace CTA Banner */}
-        <div className="bg-gradient-to-r from-yellow-100 via-green-100 to-emerald-100 dark:from-yellow-900/20 dark:via-green-900/20 dark:to-emerald-900/20 rounded-3xl p-6 md:p-8 text-center border border-green-200 dark:border-green-800 mb-12 shadow-sm">
-          <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center text-2xl mx-auto mb-3 shadow-xs">
-            🌱
-          </div>
-          <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            Siap Mempraktikkan Panduan Ini?
-          </h3>
-          <p className="text-sm text-gray-700 dark:text-gray-300 max-w-lg mx-auto mb-6">
-            Dapatkan benih unggul bersertifikasi resmi dan media tanam berkualitas langsung dari petani dan supplier terpercaya di Marketplace BeliBiji.
-          </p>
-          <div className="flex items-center justify-center">
-            <Link
-              href="/marketplace"
-              className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-yellow-400 via-green-500 to-emerald-600 text-white font-bold text-base rounded-full shadow-lg hover:shadow-xl hover:brightness-105 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-            >
-              <span>Cari Benih di Marketplace</span>
-              <span>→</span>
-            </Link>
-          </div>
-        </div>
+        {(() => {
+          const getMarketplaceTarget = () => {
+            if (!article) return { href: '/marketplace', label: 'Cari Benih di Marketplace', seedName: '' };
+            const id = article.id;
+            if (id === 'edu-1') return { href: '/marketplace/search?q=cabai', label: 'Beli Benih Cabai di Marketplace', seedName: 'Cabai' };
+            if (id === 'edu-2') return { href: '/marketplace/search?q=tomat', label: 'Beli Benih Tomat di Marketplace', seedName: 'Tomat' };
+            if (id === 'edu-3') return { href: '/marketplace/search?q=jagung', label: 'Beli Benih Jagung di Marketplace', seedName: 'Jagung' };
+            if (id === 'edu-4') return { href: '/marketplace/search?q=pakcoy', label: 'Beli Benih Pakcoy di Marketplace', seedName: 'Pakcoy' };
+            if (id === 'edu-5') return { href: '/marketplace/search?q=padi', label: 'Beli Benih Padi di Marketplace', seedName: 'Padi' };
+            if (id === 'edu-6') return { href: '/marketplace/search?q=semangka', label: 'Beli Benih Semangka & Melon di Marketplace', seedName: 'Semangka & Melon' };
+            return { href: '/marketplace', label: 'Cari Benih di Marketplace', seedName: '' };
+          };
+
+          const target = getMarketplaceTarget();
+          return (
+            <div className="bg-gradient-to-r from-yellow-100 via-green-100 to-emerald-100 dark:from-yellow-900/20 dark:via-green-900/20 dark:to-emerald-900/20 rounded-3xl p-6 md:p-8 text-center border border-green-200 dark:border-green-800 mb-12 shadow-sm">
+              <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center text-2xl mx-auto mb-3 shadow-xs">
+                🌱
+              </div>
+              <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                Siap Mempraktikkan Panduan Ini?
+              </h3>
+              <p className="text-sm text-gray-700 dark:text-gray-300 max-w-lg mx-auto mb-6">
+                {target.seedName
+                  ? `Dapatkan benih unggul ${target.seedName} bersertifikasi resmi dan perlengkapan semai berkualitas langsung dari petani di Marketplace BeliBiji.`
+                  : `Dapatkan benih unggul bersertifikasi resmi dan media tanam berkualitas langsung dari petani dan supplier terpercaya di Marketplace BeliBiji.`}
+              </p>
+              <div className="flex items-center justify-center">
+                <Link
+                  href={target.href}
+                  className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-yellow-400 via-green-500 to-emerald-600 text-white font-bold text-base rounded-full shadow-lg hover:shadow-xl hover:brightness-105 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                >
+                  <span>{target.label}</span>
+                  <span>→</span>
+                </Link>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Related Articles Section */}
         {relatedArticles.length > 0 && (
