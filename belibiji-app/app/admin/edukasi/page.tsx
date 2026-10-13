@@ -10,7 +10,6 @@ import { getArticleViews, getArticleLikes } from '@/lib/utils/educationStorage';
 export default function AdminEdukasiPage() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedLevel, setSelectedLevel] = useState('all');
   const [activeArticle, setActiveArticle] = useState<EducationArticle | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [viewsMap, setViewsMap] = useState<Record<string, number>>({});
@@ -45,11 +44,9 @@ export default function AdminEdukasiPage() {
         art.categorySlug === selectedCategory ||
         art.category.toLowerCase() === selectedCategory.toLowerCase();
 
-      const matchLevel = selectedLevel === 'all' || art.level === selectedLevel;
-
-      return matchSearch && matchCategory && matchLevel;
+      return matchSearch && matchCategory;
     });
-  }, [search, selectedCategory, selectedLevel]);
+  }, [search, selectedCategory]);
 
   // Statistics
   const stats = useMemo(() => {
@@ -66,47 +63,8 @@ export default function AdminEdukasiPage() {
     setModalOpen(true);
   };
 
-  const getLevelBadgeClass = (level: string) => {
-    switch (level) {
-      case 'Pemula':
-        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
-      case 'Menengah':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
-      case 'Mahir':
-        return 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300';
-      default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
-    }
-  };
-
   return (
     <div className="space-y-6">
-      {/* Header Info Banner */}
-      <div className="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-xs mb-2">
-            <span>🌱</span>
-            <span>Knowledge Base BeliBiji</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Katalog Edukasi &amp; Panduan Tanam
-          </h1>
-          <p className="text-emerald-100 text-sm mt-1 max-w-xl">
-            Kelola dan pantau seluruh materi panduan agronomi, parameter suhu/tanah, dan tips budidaya yang terhubung ke marketplace.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/edukasi"
-            target="_blank"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 transition-all shadow-md cursor-pointer"
-          >
-            <span>Buka Halaman Web</span>
-            <span>↗</span>
-          </Link>
-        </div>
-      </div>
 
       {/* Summary Statistics Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -151,7 +109,7 @@ export default function AdminEdukasiPage() {
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-700/60 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white placeholder-gray-400"
           />
-          <span className="absolute left-3.5 top-3 text-gray-400 text-sm">🔍</span>
+          <span className="absolute left-3.5 top-3 text-gray-400 text-sm"></span>
           {search && (
             <button
               onClick={() => setSearch('')}
@@ -173,18 +131,6 @@ export default function AdminEdukasiPage() {
               {cat.icon} {cat.name}
             </option>
           ))}
-        </select>
-
-        {/* Level Filter */}
-        <select
-          value={selectedLevel}
-          onChange={(e) => setSelectedLevel(e.target.value)}
-          className="w-full md:w-auto px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-700/60 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-gray-800 dark:text-gray-200 font-semibold cursor-pointer"
-        >
-          <option value="all">Semua Tingkat</option>
-          <option value="Pemula">Pemula</option>
-          <option value="Menengah">Menengah</option>
-          <option value="Mahir">Mahir</option>
         </select>
       </div>
 
@@ -234,9 +180,6 @@ export default function AdminEdukasiPage() {
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getLevelBadgeClass(art.level)}`}>
-                              {art.level}
-                            </span>
                             <span className="text-[11px] text-gray-400">⏱️ {art.readTime}</span>
                           </div>
                           <h4 className="font-bold text-gray-900 dark:text-white text-sm line-clamp-2 leading-snug">
@@ -346,9 +289,6 @@ export default function AdminEdukasiPage() {
                   (e.target as HTMLImageElement).src = '/asset/edukasi.png';
                 }}
               />
-              <div className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-black/60 text-white backdrop-blur-xs">
-                {activeArticle.level}
-              </div>
             </div>
 
             {/* Title & Summary */}

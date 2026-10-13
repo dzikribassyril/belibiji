@@ -25,7 +25,6 @@ export interface EducationArticle {
   categorySlug: string;
   summary: string;
   content: string;
-  level: 'Pemula' | 'Menengah' | 'Mahir';
   readTime: string;
   imageUrl: string;
   author: {
@@ -171,7 +170,6 @@ export const educationArticles: EducationArticle[] = [
     category: "Cara Menanam Biji",
     categorySlug: "benih-biji",
     summary: "Pelajari cara menyemai benih cabai rawit & keriting dengan daya tumbuh 95%+, pengaturan suhu hangat 25-32°C, dan kelembapan media tanam 65% tanpa resiko rebah semai.",
-    level: "Pemula",
     readTime: "6 mnt baca",
     imageUrl: "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=800&q=80",
     author: {
@@ -251,7 +249,6 @@ Bibit cabai siap dipindahkan ke polybag besar atau bedengan terbuka setelah beru
     category: "Sayuran & Hortikultura",
     categorySlug: "sayuran-horti",
     summary: "Panduan komprehensif menanam benih tomat ceri dan tomat sayur. Mengetahui suhu malam sejuk, kelembapan 65-75%, serta pemenuhan nutrisi kalsium sejak persemaian.",
-    level: "Pemula",
     readTime: "5 mnt baca",
     imageUrl: "https://images.unsplash.com/photo-1592417817098-8f3d69106093?auto=format&fit=crop&w=800&q=80",
     author: {
@@ -321,7 +318,6 @@ Kunci sukses budidaya tomat adalah **kelembapan yang stabil pada 65% – 75%**:
     category: "Padi & Palawija",
     categorySlug: "padi-palawija",
     summary: "Langkah menanam biji jagung manis berbulir rapat: suhu ideal 26-34°C, kedalaman lubang tanam 3-5 cm, serta tips menjaga kelembapan 55-65% agar tongkol terisi penuh.",
-    level: "Menengah",
     readTime: "7 mnt baca",
     imageUrl: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80",
     author: {
@@ -391,7 +387,6 @@ Meskipun jagung membutuhkan air dalam jumlah signifikan saat fase pembungaan dan
     category: "Sayuran & Hortikultura",
     categorySlug: "sayuran-horti",
     summary: "Panduan cepat menanam benih pakcoy dan selada: menjaga kelembapan 70-80%, suhu sejuk 18-26°C, dan teknik pencahayaan presisi agar bibit tidak kurus tinggi langsing.",
-    level: "Pemula",
     readTime: "4 mnt baca",
     imageUrl: "https://images.unsplash.com/photo-1558449028-b53a39d100fc?auto=format&fit=crop&w=800&q=80",
     author: {
@@ -457,7 +452,6 @@ Kegagalan nomor satu saat menyemai sayuran daun adalah fenomena **kutilang (kuru
     category: "Padi & Palawija",
     categorySlug: "padi-palawija",
     summary: "Pelajari tata cara menanam benih padi sawah (Ciherang, Inpari, Mekongga): teknik seleksi air garam, pemeraman hangat, dan manajemen kelembapan macak-macak.",
-    level: "Mahir",
     readTime: "8 mnt baca",
     imageUrl: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80",
     author: {
@@ -528,7 +522,6 @@ Pada fase semai 1–7 hari, bedengan persemaian tidak boleh digenangi air dalam:
     category: "Sayuran & Hortikultura",
     categorySlug: "sayuran-horti",
     summary: "Tips sukses menanam benih semangka dan melon: kebutuhan suhu hangat 28-35°C, pemilihan tanah berpasir berdrainase cepat, serta teknik retak biji sebelum semai.",
-    level: "Menengah",
     readTime: "6 mnt baca",
     imageUrl: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=800&q=80",
     author: {
@@ -598,7 +591,6 @@ Tanah yang terlalu becek (kelembapan di atas 70%) adalah musuh utama tanaman sem
     category: "Suhu & Kelembapan Tanah",
     categorySlug: "suhu-kelembapan",
     summary: "Pelajari prinsip ilmiah perkecambahan: cara membaca kelembapan tanah tanpa alat, pengaruh suhu terhadap enzim giberelin biji, dan cara menetralkan pH tanah masam.",
-    level: "Mahir",
     readTime: "7 mnt baca",
     imageUrl: "https://images.unsplash.com/photo-1628352081506-83c43123ed6d?auto=format&fit=crop&w=800&q=80",
     author: {

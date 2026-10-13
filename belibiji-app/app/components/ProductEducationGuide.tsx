@@ -142,9 +142,6 @@ export default function ProductEducationGuide({
             sizes="(max-width: 768px) 100vw, 150px"
             className="object-cover"
           />
-          <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/60 text-white backdrop-blur-sm">
-            {article.level}
-          </div>
         </div>
 
         <div className="flex-1 min-w-0">
