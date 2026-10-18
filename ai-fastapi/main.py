@@ -18,7 +18,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from services.sentiment_service import sentiment_service
-from routers import sentiment, summary
+from services.agronomic_recommendation_service import agronomic_recommendation_service
+from routers import recommendation, sentiment, summary
 
 # ─── Logging ──────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI):
     logger.info("🚀 Starting Belibiji AI Service...")
     try:
         sentiment_service.load()
+        agronomic_recommendation_service.load()
         logger.info("✅ All models loaded and ready.")
     except Exception as e:
         logger.error(f"❌ Failed to load model: {e}")
@@ -98,6 +100,7 @@ async def add_process_time_header(request: Request, call_next):
 # ─── Routers ──────────────────────────────────────────────────────────────────
 app.include_router(sentiment.router)
 app.include_router(summary.router)
+app.include_router(recommendation.router)
 
 
 # ─── Root & Health ────────────────────────────────────────────────────────────
@@ -108,6 +111,7 @@ async def root():
         "version": "1.0.0",
         "status": "running",
         "model_loaded": sentiment_service.is_loaded,
+        "agronomic_model_loaded": agronomic_recommendation_service.is_loaded,
         "docs": "/docs",
     }
 
@@ -115,9 +119,11 @@ async def root():
 @app.get("/health", tags=["Health"])
 async def health():
     return {
-        "status": "healthy" if sentiment_service.is_loaded else "degraded",
+        "status": "healthy" if sentiment_service.is_loaded and agronomic_recommendation_service.is_loaded else "degraded",
         "model_loaded": sentiment_service.is_loaded,
+        "agronomic_model_loaded": agronomic_recommendation_service.is_loaded,
         "model_info": sentiment_service.metadata if sentiment_service.is_loaded else None,
+        "agronomic_model_info": agronomic_recommendation_service.metadata if agronomic_recommendation_service.is_loaded else None,
     }
 
 

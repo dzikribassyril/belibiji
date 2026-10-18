@@ -92,6 +92,7 @@ export default function Marketplace() {
   const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [recommendationLoading, setRecommendationLoading] = useState(false);
+  const [recommendationModel, setRecommendationModel] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [popularLoading, setPopularLoading] = useState(true);
@@ -210,9 +211,11 @@ export default function Marketplace() {
       const json = await response.json();
       if (!response.ok) throw new Error(json.message || 'Gagal mencari rekomendasi');
       setRecommendations(json.data || []);
+      setRecommendationModel(json.model || null);
     } catch (error) {
       console.error('Gagal mengambil rekomendasi agrikultur:', error);
       setRecommendations([]);
+      setRecommendationModel(null);
     } finally {
       setRecommendationLoading(false);
     }
@@ -319,6 +322,7 @@ export default function Marketplace() {
             <p className="mt-1 text-gray-600 dark:text-gray-400">Masukkan kondisi lahan untuk mendapatkan urutan produk berdasarkan kecocokan iklim dan tanah.</p>
           </div>
           <RecommendationForm onSubmit={findAgronomicRecommendations} loading={recommendationLoading} />
+          {recommendationModel && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">{recommendationModel === 'rules-fallback' ? 'Skor aturan digunakan sementara layanan model tidak tersedia.' : `Diperingkat oleh model ML: ${recommendationModel}.`}</p>}
           {recommendations.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {recommendations.slice(0, 4).map((seed) => <PopularProductCard key={seed.productId} title={seed.productName} subtitle={`${CATEGORY_MAP[seed.category] || seed.category} · kecocokan ${seed.score}%`} image={seed.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${seed.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${seed.productId}`)} />)}
           </div>}
