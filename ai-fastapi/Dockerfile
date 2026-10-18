@@ -3,14 +3,16 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # Install dependencies
-COPY requirements.txt .
+COPY ai-fastapi/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy source
-COPY . .
+COPY ai-fastapi/ .
+COPY belibiji-api/src/data/ecocrop-products.csv /reference/ecocrop-products.csv
 
 # Train model on build (so the image ships with model files)
 RUN python scripts/train_model.py
+RUN python scripts/train_agronomic_model.py --data /reference/ecocrop-products.csv
 
 # Expose port
 EXPOSE 8001

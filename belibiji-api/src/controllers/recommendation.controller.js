@@ -2,6 +2,7 @@ import prisma from '../config/db.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scoreAgronomicCandidates } from '../services/aiRecommendationService.js';
 
 const productSelect = {
   productId: true,
@@ -27,6 +28,15 @@ const cropProfiles = {
   flower: { temp: [16, 28], rain: [80, 220], altitude: [0, 1600], ph: [5.5, 7] },
   other: { temp: [18, 32], rain: [80, 300], altitude: [0, 1800], ph: [5.5, 7.5] },
 };
+
+// Category profiles are only used when an exact EcoCrop commodity cannot be
+// identified. Their absolute bounds make them valid features for the ML model.
+for (const profile of Object.values(cropProfiles)) {
+  profile.tempAbs = [Math.max(-10, profile.temp[0] - 8), Math.min(60, profile.temp[1] + 8)];
+  profile.rainAbs = [Math.max(0, profile.rain[0] - 200), profile.rain[1] + 200];
+  profile.altitudeAbs = [Math.max(0, profile.altitude[0] - 600), profile.altitude[1] + 600];
+  profile.phAbs = [Math.max(0, profile.ph[0] - 1.5), Math.min(14, profile.ph[1] + 1.5)];
+}
 
 const apiDir = path.dirname(fileURLToPath(import.meta.url));
 const ecoCropPath = path.join(apiDir, '../data/ecocrop-products.csv');
@@ -86,11 +96,16 @@ const loadAgronomyReferences = () => {
         ...row,
         category: mapCategory(row.category),
         temp: [Number(row.temp_opt_min), Number(row.temp_opt_max)],
+        tempAbs: [Number(row.temp_abs_min), Number(row.temp_abs_max)],
         rain: [Number(row.rain_opt_min), Number(row.rain_opt_max)],
+        rainAbs: [Number(row.rain_abs_min), Number(row.rain_abs_max)],
         altitude: [Number(row.alt_min), Number(row.alt_max)],
+        altitudeAbs: [Number(row.alt_min), Number(row.alt_max)],
         ph: [Number(row.ph_opt_min), Number(row.ph_opt_max)],
+        phAbs: [Number(row.ph_abs_min), Number(row.ph_abs_max)],
       }))
-      .filter((row) => [row.temp, row.rain, row.altitude, row.ph].every(([min, max]) => Number.isFinite(min) && Number.isFinite(max)));
+      .filter((row) => [row.temp, row.tempAbs, row.rain, row.rainAbs, row.altitude, row.altitudeAbs, row.ph, row.phAbs]
+        .every(([min, max]) => Number.isFinite(min) && Number.isFinite(max)));
     agronomyReferences = references;
   } catch (error) {
     console.warn(`Agronomy reference data unavailable at ${ecoCropPath}; using fallback profiles.`, error.message);
@@ -106,7 +121,7 @@ const averageProfileByCategory = (references) => {
     values.push(reference);
     grouped.set(reference.category, values);
   }
-  return new Map([...grouped].map(([category, values]) => [category, ['temp', 'rain', 'altitude', 'ph'].reduce((profile, key) => {
+  return new Map([...grouped].map(([category, values]) => [category, ['temp', 'tempAbs', 'rain', 'rainAbs', 'altitude', 'altitudeAbs', 'ph', 'phAbs'].reduce((profile, key) => {
     profile[key] = [
       values.reduce((sum, value) => sum + value[key][0], 0) / values.length,
       values.reduce((sum, value) => sum + value[key][1], 0) / values.length,
@@ -300,7 +315,7 @@ export const getAgronomicRecommendations = async (req, res, next) => {
       take: 100,
     });
 
-    const recommendations = candidates.map((candidate) => {
+    const rankedCandidates = candidates.map((candidate) => {
       const profile = getAgronomyProfile(candidate, references, referenceProfiles);
       const components = [
         scoreRange(values[0], profile.temp, 8),
@@ -308,11 +323,36 @@ export const getAgronomicRecommendations = async (req, res, next) => {
         scoreRange(values[2], profile.altitude, 600),
         scoreRange(values[3], profile.ph, 1.5),
       ];
-      const score = components.reduce((sum, component) => sum + component, 0) / components.length * 100;
-      return toProductResponse(candidate, score, `Kecocokan iklim ${Math.round(score)}% untuk kategori ${candidate.category}.`);
+      return {
+        candidate,
+        profile,
+        fallbackScore: components.reduce((sum, component) => sum + component, 0) / components.length * 100,
+      };
+    });
+
+    let mlScores = null;
+    let model = 'rules-fallback';
+    try {
+      const result = await scoreAgronomicCandidates(
+        { temperature: values[0], rainfall: values[1], altitude: values[2], soilPh: values[3] },
+        rankedCandidates.map(({ candidate, profile }) => ({ productId: candidate.productId, profile })),
+      );
+      mlScores = new Map(result.scores.map(({ productId, score }) => [productId, score]));
+      model = result.model ?? 'ecocrop-synthetic-v1';
+    } catch (error) {
+      // Recommendations remain available during an AI service restart or outage.
+      console.warn('Agronomic ML scoring unavailable; using rule fallback:', error.message);
+    }
+
+    const recommendations = rankedCandidates.map(({ candidate, fallbackScore }) => {
+      const score = mlScores?.has(candidate.productId) ? mlScores.get(candidate.productId) : fallbackScore;
+      const reason = mlScores
+        ? `Prediksi model kecocokan lahan ${Math.round(score)}% untuk kategori ${candidate.category}.`
+        : `Kecocokan iklim ${Math.round(score)}% untuk kategori ${candidate.category}.`;
+      return toProductResponse(candidate, score, reason);
     }).sort((a, b) => b.score - a.score).slice(0, 12);
 
-    return res.json({ data: recommendations, basedOn: { temperature: values[0], rainfall: values[1], altitude: values[2], soilPh: values[3], category: category ?? 'all' } });
+    return res.json({ data: recommendations, model, basedOn: { temperature: values[0], rainfall: values[1], altitude: values[2], soilPh: values[3], category: category ?? 'all' } });
   } catch (error) {
     next(error);
   }
