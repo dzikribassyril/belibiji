@@ -5,6 +5,12 @@ import {
   quickSeedGuides as staticQuickGuides,
   EducationArticle,
 } from '@/lib/data/educationData';
+import {
+  getLocalCustomArticles,
+  getLocalDeletedArticleIds,
+  saveLocalCustomArticle,
+  markLocalArticleDeleted,
+} from '@/lib/utils/educationStorage';
 
 export interface EducationCategoryItem {
   id: string;
@@ -155,14 +161,39 @@ export async function getEducationArticles(params?: {
     const json = await res.json();
 
     if (Array.isArray(json.data) && json.data.length > 0) {
-      return json.data.map(mapBackendArticleToEducationArticle);
+      const serverArticles: EducationArticle[] = json.data.map(mapBackendArticleToEducationArticle);
+      const customArticles = getLocalCustomArticles();
+      const deletedIds = getLocalDeletedArticleIds();
+
+      // Merge custom articles (replace or prepend)
+      const mergedMap = new Map<string, EducationArticle>();
+      customArticles.forEach((art) => mergedMap.set(art.id, art));
+      serverArticles.forEach((art) => {
+        if (!mergedMap.has(art.id)) {
+          mergedMap.set(art.id, art);
+        }
+      });
+
+      let merged = Array.from(mergedMap.values()).filter((a) => !deletedIds.includes(a.id));
+      return merged;
     }
   } catch (error) {
     console.warn('Using static articles fallback due to network/api issue:', error);
   }
 
-  // Graceful client fallback using staticArticles
-  let result = [...staticArticles];
+  // Graceful client fallback using staticArticles & local custom
+  const customArticles = getLocalCustomArticles();
+  const deletedIds = getLocalDeletedArticleIds();
+  const baseMap = new Map<string, EducationArticle>();
+  customArticles.forEach((a) => baseMap.set(a.id, a));
+  staticArticles.forEach((a) => {
+    if (!baseMap.has(a.id)) {
+      baseMap.set(a.id, a);
+    }
+  });
+
+  let result = Array.from(baseMap.values()).filter((a) => !deletedIds.includes(a.id));
+
   if (params?.category && params.category !== 'all') {
     result = result.filter(
       (a) =>
@@ -193,6 +224,11 @@ export async function getEducationArticles(params?: {
  * Fetch a single article by ID or slug (with graceful fallback)
  */
 export async function getEducationArticleById(idOrSlug: string): Promise<EducationArticle | null> {
+  // Check local custom articles first
+  const customArticles = getLocalCustomArticles();
+  const localMatch = customArticles.find((a) => a.id === idOrSlug || a.slug === idOrSlug);
+  if (localMatch) return localMatch;
+
   try {
     const baseUrl = getApiBaseUrl();
     const res = await fetch(`${baseUrl}/api/v1/education/articles/${encodeURIComponent(idOrSlug)}`, {
@@ -290,3 +326,199 @@ export async function getEducationAdminStats(token: string): Promise<EducationSt
   }
   return null;
 }
+
+/**
+ * Create a new article (Admin only)
+ */
+export async function createEducationArticle(
+  articleData: any,
+  token?: string | null
+): Promise<EducationArticle | null> {
+  const baseUrl = getApiBaseUrl();
+
+  // Try calling backend API if token is provided
+  if (token) {
+    try {
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${token}`,
+      };
+      let body: any;
+
+      if (articleData instanceof FormData) {
+        body = articleData;
+      } else if (articleData.imageFile instanceof File) {
+        const formData = new FormData();
+        Object.keys(articleData).forEach((key) => {
+          if (key === 'imageFile') {
+            formData.append('image', articleData.imageFile);
+            formData.append('imageFile', articleData.imageFile);
+          } else if (typeof articleData[key] === 'object' && articleData[key] !== null) {
+            formData.append(key, JSON.stringify(articleData[key]));
+          } else if (articleData[key] !== undefined) {
+            formData.append(key, String(articleData[key]));
+          }
+        });
+        body = formData;
+      } else {
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify(articleData);
+      }
+
+      const res = await fetch(`${baseUrl}/api/v1/education/admin/articles`, {
+        method: 'POST',
+        headers,
+        body,
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data) {
+          const mapped = mapBackendArticleToEducationArticle(json.data);
+          saveLocalCustomArticle(mapped);
+          return mapped;
+        }
+      } else {
+        const errJson = await res.json().catch(() => null);
+        console.warn('Backend rejected article creation:', errJson?.message);
+      }
+    } catch (err) {
+      console.warn('API error creating article, saving locally:', err);
+    }
+  }
+
+  // Local fallback: generate ID and persist locally
+  const newId = articleData.id || `edu-custom-${Date.now()}`;
+  const localPreviewUrl = articleData.imageFile instanceof File
+    ? URL.createObjectURL(articleData.imageFile)
+    : (articleData.imageUrl || 'https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=800&q=80');
+
+  const localArticle: EducationArticle = {
+    id: newId,
+    slug: articleData.slug || newId,
+    title: articleData.title,
+    category: articleData.category || 'Cara Menanam Biji',
+    categorySlug: articleData.categorySlug || articleData.categoryId || 'benih-biji',
+    summary: articleData.summary || '',
+    content: articleData.content || '',
+    readTime: articleData.readTime || '5 mnt baca',
+    imageUrl: localPreviewUrl,
+    author: {
+      name: articleData.authorName || 'Pakar Agronomi BeliBiji',
+      role: articleData.authorRole || 'Spesialis Budidaya',
+      avatar: articleData.authorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+    },
+    publishedAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+    views: 0,
+    likes: 0,
+    tags: Array.isArray(articleData.tags) ? articleData.tags : [],
+    keyPoints: Array.isArray(articleData.keyPoints) ? articleData.keyPoints : [],
+    growthParameters: articleData.growthParameters,
+    steps: articleData.steps,
+    references: articleData.references,
+  };
+
+  saveLocalCustomArticle(localArticle);
+  return localArticle;
+}
+
+/**
+ * Update an existing article (Admin only)
+ */
+export async function updateEducationArticle(
+  id: string,
+  articleData: any,
+  token?: string | null
+): Promise<EducationArticle | null> {
+  const baseUrl = getApiBaseUrl();
+
+  // Try calling backend API if token is provided
+  if (token) {
+    try {
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${token}`,
+      };
+      let body: any;
+
+      if (articleData instanceof FormData) {
+        body = articleData;
+      } else if (articleData.imageFile instanceof File) {
+        const formData = new FormData();
+        Object.keys(articleData).forEach((key) => {
+          if (key === 'imageFile') {
+            formData.append('image', articleData.imageFile);
+            formData.append('imageFile', articleData.imageFile);
+          } else if (typeof articleData[key] === 'object' && articleData[key] !== null) {
+            formData.append(key, JSON.stringify(articleData[key]));
+          } else if (articleData[key] !== undefined) {
+            formData.append(key, String(articleData[key]));
+          }
+        });
+        body = formData;
+      } else {
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify(articleData);
+      }
+
+      const res = await fetch(`${baseUrl}/api/v1/education/admin/articles/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers,
+        body,
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data) {
+          const mapped = mapBackendArticleToEducationArticle(json.data);
+          saveLocalCustomArticle(mapped);
+          return mapped;
+        }
+      }
+    } catch (err) {
+      console.warn('API error updating article, updating locally:', err);
+    }
+  }
+
+  // Update in local custom storage
+  const localPreviewUrl = articleData.imageFile instanceof File
+    ? URL.createObjectURL(articleData.imageFile)
+    : articleData.imageUrl;
+
+  const updatedData: any = {
+    ...articleData,
+    imageUrl: localPreviewUrl || articleData.imageUrl,
+    id,
+  };
+  saveLocalCustomArticle(updatedData);
+  return updatedData as EducationArticle;
+}
+
+/**
+ * Delete an article (Admin only)
+ */
+export async function deleteEducationArticle(
+  id: string,
+  token?: string | null
+): Promise<boolean> {
+  const baseUrl = getApiBaseUrl();
+
+  // Mark deleted locally immediately for seamless UI
+  markLocalArticleDeleted(id);
+
+  if (token) {
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/education/admin/articles/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return res.ok;
+    } catch (err) {
+      console.warn('API error deleting article, deletion marked locally:', err);
+    }
+  }
+
+  return true;
+}
+

@@ -12,6 +12,7 @@ import {
   deleteArticle,
 } from '../controllers/education.controller.js';
 import { authenticate, authorizeAdmin } from '../middleware/auth.middleware.js';
+import upload from '../middleware/upload.middleware.js';
 
 const educationRoute = Router();
 
@@ -172,7 +173,7 @@ educationRoute.get('/admin/stats', authenticate, authorizeAdmin, getEducationSta
  *       201:
  *         description: Article created
  */
-educationRoute.post('/admin/articles', authenticate, authorizeAdmin, createArticle);
+educationRoute.post('/admin/articles', authenticate, authorizeAdmin, upload.any(), createArticle);
 
 /**
  * @swagger
@@ -206,7 +207,7 @@ educationRoute.post('/admin/articles', authenticate, authorizeAdmin, createArtic
  *       200:
  *         description: Article deleted
  */
-educationRoute.patch('/admin/articles/:id', authenticate, authorizeAdmin, updateArticle);
+educationRoute.patch('/admin/articles/:id', authenticate, authorizeAdmin, upload.any(), updateArticle);
 educationRoute.delete('/admin/articles/:id', authenticate, authorizeAdmin, deleteArticle);
 
 export default educationRoute;

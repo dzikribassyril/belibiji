@@ -26,7 +26,15 @@ function EdukasiContent() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+
+    const handleStorageChange = () => {
+      getEducationArticles({ category: selectedCategory, q: searchTerm, sortBy }).then((arts) => {
+        setArticles(arts);
+      });
+    };
+    window.addEventListener('belibiji_edu_storage_change', handleStorageChange);
+    return () => window.removeEventListener('belibiji_edu_storage_change', handleStorageChange);
+  }, [selectedCategory, searchTerm, sortBy]);
 
   // Sync state if URL query params change
   useEffect(() => {

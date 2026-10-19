@@ -32,6 +32,7 @@ export default function EducationDetailPage({ params }: PageProps) {
   const [views, setViews] = useState<number | null>(null);
   const [likes, setLikes] = useState<number | null>(null);
   const [isLiked, setIsLiked] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   // Ref flag to ensure view count is incremented strictly ONCE per page visit
   const hasIncrementedRef = useRef(false);
@@ -40,6 +41,10 @@ export default function EducationDetailPage({ params }: PageProps) {
   const [article, setArticle] = useState<EducationArticle | null>(() => {
     return staticArticles.find((a) => a.id === articleId || a.slug === articleId) || null;
   });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Fetch live article from API
   useEffect(() => {

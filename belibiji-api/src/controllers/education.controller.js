@@ -1,4 +1,5 @@
 import prisma from '../config/db.js';
+import supabase from '../config/supabase.js';
 
 const articleInclude = {
   category: {
@@ -294,6 +295,60 @@ export const createArticle = async (req, res, next) => {
       });
     }
 
+    // Handle image file upload to Supabase Storage if present
+    const file = req.file || (req.files && req.files.length > 0 ? req.files[0] : null);
+    let finalImageUrl = imageUrl || '';
+
+    if (file) {
+      try {
+        const fileName = `education/${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`;
+        const { error: uploadError } = await supabase.storage
+          .from('gambar_product')
+          .upload(fileName, file.buffer, {
+            contentType: file.mimetype,
+            cacheControl: '3600',
+            upsert: false,
+          });
+
+        if (!uploadError) {
+          const { data: urlData } = supabase.storage
+            .from('gambar_product')
+            .getPublicUrl(fileName);
+          finalImageUrl = urlData.publicUrl;
+        } else {
+          console.error('Failed to upload education image:', uploadError);
+        }
+      } catch (err) {
+        console.error('Error during education image upload:', err);
+      }
+    }
+
+    // Safely parse JSON strings when sent as multipart/form-data
+    const parseField = (val) => {
+      if (typeof val === 'string') {
+        try {
+          return JSON.parse(val);
+        } catch (e) {
+          return val;
+        }
+      }
+      return val;
+    };
+
+    const parsedGrowthParams = parseField(growthParameters);
+    const parsedSteps = parseField(steps);
+    const parsedReferences = parseField(references);
+    const parsedTags = Array.isArray(tags)
+      ? tags
+      : typeof tags === 'string'
+      ? tags.split(',').map((t) => t.trim()).filter(Boolean)
+      : [];
+    const parsedKeyPoints = Array.isArray(keyPoints)
+      ? keyPoints
+      : typeof keyPoints === 'string'
+      ? keyPoints.split('\n').map((k) => k.trim()).filter(Boolean)
+      : [];
+
     const newArticle = await prisma.educationArticle.create({
       data: {
         title,
@@ -302,30 +357,30 @@ export const createArticle = async (req, res, next) => {
         summary,
         content,
         readTime: readTime || '5 mnt baca',
-        imageUrl: imageUrl || '',
+        imageUrl: finalImageUrl,
         authorName: authorName || req.user.name,
         authorRole: authorRole || 'Pakar Pertanian',
         authorAvatar: authorAvatar || req.user.imageUrl || '',
         userId: req.user.userId,
-        tags: tags || [],
-        keyPoints: keyPoints || [],
-        growthParameters: growthParameters
+        tags: parsedTags,
+        keyPoints: parsedKeyPoints,
+        growthParameters: parsedGrowthParams
           ? {
-              create: growthParameters,
+              create: parsedGrowthParams,
             }
           : undefined,
-        steps: steps && steps.length > 0
+        steps: parsedSteps && parsedSteps.length > 0
           ? {
-              create: steps.map((s, idx) => ({
+              create: parsedSteps.map((s, idx) => ({
                 stepNumber: s.stepNumber || idx + 1,
                 title: s.title,
                 description: s.description,
               })),
             }
           : undefined,
-        references: references && references.length > 0
+        references: parsedReferences && parsedReferences.length > 0
           ? {
-              create: references.map((r) => ({
+              create: parsedReferences.map((r) => ({
                 title: r.title,
                 source: r.source,
                 type: r.type || 'website',
@@ -364,21 +419,86 @@ export const updateArticle = async (req, res, next) => {
       return res.status(404).json({ message: 'Artikel tidak ditemukan' });
     }
 
+    // Handle image file upload to Supabase Storage if present
+    const file = req.file || (req.files && req.files.length > 0 ? req.files[0] : null);
+    let finalImageUrl = updateData.imageUrl !== undefined ? updateData.imageUrl : existing.imageUrl;
+
+    if (file) {
+      try {
+        const fileName = `education/${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`;
+        const { error: uploadError } = await supabase.storage
+          .from('gambar_product')
+          .upload(fileName, file.buffer, {
+            contentType: file.mimetype,
+            cacheControl: '3600',
+            upsert: false,
+          });
+
+        if (!uploadError) {
+          const { data: urlData } = supabase.storage
+            .from('gambar_product')
+            .getPublicUrl(fileName);
+          finalImageUrl = urlData.publicUrl;
+        } else {
+          console.error('Failed to upload education image:', uploadError);
+        }
+      } catch (err) {
+        console.error('Error during education image upload:', err);
+      }
+    }
+
+    // Safely parse JSON strings when sent as multipart/form-data
+    const parseField = (val) => {
+      if (typeof val === 'string') {
+        try {
+          return JSON.parse(val);
+        } catch (e) {
+          return val;
+        }
+      }
+      return val;
+    };
+
+    const parsedGrowthParams = parseField(updateData.growthParameters);
+    const parsedTags = updateData.tags !== undefined
+      ? (Array.isArray(updateData.tags)
+        ? updateData.tags
+        : typeof updateData.tags === 'string'
+        ? updateData.tags.split(',').map((t) => t.trim()).filter(Boolean)
+        : existing.tags)
+      : existing.tags;
+
+    const parsedKeyPoints = updateData.keyPoints !== undefined
+      ? (Array.isArray(updateData.keyPoints)
+        ? updateData.keyPoints
+        : typeof updateData.keyPoints === 'string'
+        ? updateData.keyPoints.split('\n').map((k) => k.trim()).filter(Boolean)
+        : existing.keyPoints)
+      : existing.keyPoints;
+
     const updated = await prisma.educationArticle.update({
       where: { articleId: existing.articleId },
       data: {
-        title: updateData.title,
-        slug: updateData.slug,
-        categoryId: updateData.categoryId,
-        summary: updateData.summary,
-        content: updateData.content,
-        readTime: updateData.readTime,
-        imageUrl: updateData.imageUrl,
-        authorName: updateData.authorName,
-        authorRole: updateData.authorRole,
-        authorAvatar: updateData.authorAvatar,
-        tags: updateData.tags,
-        keyPoints: updateData.keyPoints,
+        title: updateData.title !== undefined ? updateData.title : existing.title,
+        slug: updateData.slug !== undefined ? updateData.slug : existing.slug,
+        categoryId: updateData.categoryId !== undefined ? updateData.categoryId : existing.categoryId,
+        summary: updateData.summary !== undefined ? updateData.summary : existing.summary,
+        content: updateData.content !== undefined ? updateData.content : existing.content,
+        readTime: updateData.readTime !== undefined ? updateData.readTime : existing.readTime,
+        imageUrl: finalImageUrl,
+        authorName: updateData.authorName !== undefined ? updateData.authorName : existing.authorName,
+        authorRole: updateData.authorRole !== undefined ? updateData.authorRole : existing.authorRole,
+        authorAvatar: updateData.authorAvatar !== undefined ? updateData.authorAvatar : existing.authorAvatar,
+        tags: parsedTags,
+        keyPoints: parsedKeyPoints,
+        growthParameters: parsedGrowthParams
+          ? {
+              upsert: {
+                create: parsedGrowthParams,
+                update: parsedGrowthParams,
+              },
+            }
+          : undefined,
       },
       include: articleInclude,
     });
