@@ -1,6 +1,8 @@
 import prisma from '../config/db.js';
+import { readCertification, certificationPrivateSelect, resetCertificationReview, withProductLock, certificationError } from '../services/certificationService.js';
 
 const supplierProductInclude = {
+	certification: { select: certificationPrivateSelect },
 	variety: {
 		select: {
 			varietyId: true,
@@ -375,11 +377,11 @@ export const createSupplyProduct = async (req, res, next) => {
 			});
 		}
 
-		if (parseFloat(price) < 0) {
+		if (!Number.isFinite(Number(price)) || Number(price) < 0) {
 			return res.status(400).json({ message: 'price must be greater than 0' });
 		}
 
-		if (parseInt(quantity) < 0) {
+		if (!Number.isInteger(Number(quantity)) || Number(quantity) < 0) {
 			return res.status(400).json({ message: 'quantity cannot be negative' });
 		}
 
@@ -404,6 +406,7 @@ export const createSupplyProduct = async (req, res, next) => {
 			return res.status(400).json({ message: 'invalid warehouseId: warehouse not found' });
 		}
 
+		const certification = readCertification(req.body, req.file);
 		const product = await prisma.product.create({
 			data: {
 				supplierId,
@@ -411,10 +414,11 @@ export const createSupplyProduct = async (req, res, next) => {
 				warehouseId,
 				productName,
 				category,
-				price,
-				quantity,
+				price: Number(price),
+				quantity: Number(quantity),
 				imageUrl,
 				description,
+				...(certification && { certification: { create: certification } }),
 			},
 			include: supplierProductInclude,
 		});
@@ -456,27 +460,41 @@ export const updateSupplyProduct = async (req, res, next) => {
 			}
 		}
 
-		if (price !== undefined && parseFloat(price) < 0) {
+		if (price !== undefined && (!Number.isFinite(Number(price)) || Number(price) < 0)) {
 			return res.status(400).json({ message: 'price must be greater than 0' });
 		}
 
-		if (quantity !== undefined && parseInt(quantity) < 0) {
+		if (quantity !== undefined && (!Number.isInteger(Number(quantity)) || Number(quantity) < 0)) {
 			return res.status(400).json({ message: 'quantity cannot be negative' });
 		}
 
-		const updatedProduct = await prisma.product.update({
-			where: { productId },
-			data: {
-				...(varietyId !== undefined && { varietyId }),
-				...(warehouseId !== undefined && { warehouseId }),
-				...(productName !== undefined && { productName }),
-				...(category !== undefined && { category }),
-				...(price !== undefined && { price }),
-				...(quantity !== undefined && { quantity }),
-				...(imageUrl !== undefined && { imageUrl }),
-				...(description !== undefined && { description }),
-			},
-			include: supplierProductInclude,
+		const updatedProduct = await withProductLock(prisma, productId, async (tx, current) => {
+			if (current.supplierId !== supplierId) throw certificationError('Produk bukan milik supplier ini.', 403);
+			const certification = readCertification(req.body, req.file, current.certification);
+			const identityChanged = ['productName', 'varietyId', 'category'].some((key) => req.body[key] !== undefined && req.body[key] !== current[key]);
+			const certificateChanged = certification !== undefined || (current.certification && identityChanged);
+			let certificateUpdate = {};
+			if (certification === null && current.certification) certificateUpdate = { certification: { delete: true } };
+			else if (certification) certificateUpdate = { certification: current.certification
+				? { update: { ...certification, revision: { increment: 1 } } }
+				: { create: certification } };
+			else if (current.certification && identityChanged) certificateUpdate = { certification: { update: resetCertificationReview } };
+			return tx.product.update({
+				where: { productId },
+				data: {
+					...(varietyId !== undefined && { varietyId }),
+					...(warehouseId !== undefined && { warehouseId }),
+					...(productName !== undefined && { productName }),
+					...(category !== undefined && { category }),
+					...(price !== undefined && { price: Number(price) }),
+					...(quantity !== undefined && { quantity: Number(quantity) }),
+					...(imageUrl !== undefined && { imageUrl }),
+					...(description !== undefined && { description }),
+					...certificateUpdate,
+					...(certificateChanged && ['ready', 'out_of_stock'].includes(current.status) && { status: 'requested' }),
+				},
+				include: supplierProductInclude,
+			});
 		});
 
 		return res.status(200).json({

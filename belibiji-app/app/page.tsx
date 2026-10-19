@@ -11,8 +11,10 @@ import { addToCart } from '@/lib/cartCookie';
 import { getToken } from '@/lib/api/auth';
 import FadeIn from '@/app/components/FadeIn';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { ProductCertification } from '@/lib/certification';
 
 interface Product {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -27,6 +29,7 @@ interface Product {
 }
 
 interface PopularProduct {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -67,7 +70,7 @@ const FEATURES = [
   {
     icon: '01',
     title: 'Benih Berkualitas Tinggi',
-    description: 'Benih pilihan dari supplier terpercaya dengan sertifikasi resmi'
+    description: 'Informasi produk dan dokumen sertifikat benih yang dicantumkan supplier'
   },
   {
     icon: '02',
@@ -135,6 +138,7 @@ export default function MainPage() {
         if (json.data && Array.isArray(json.data)) {
           const normalized = json.data.map((item: any) => ({
             productId: item.productId,
+            certification: item.certification ?? null,
             productName: item.productName,
             category: item.category,
             price: Number(item.price) || 0,
@@ -214,7 +218,7 @@ export default function MainPage() {
         const allRes = await fetch(`${apiBaseUrl}/api/v1/product`);
         const allJson = await allRes.json();
         if (allJson.data && Array.isArray(allJson.data)) {
-          categoryProducts['all'] = allJson.data.slice(0, 8);
+          categoryProducts['all'] = allJson.data.filter((product: { status: string }) => ['ready', 'out_of_stock'].includes(product.status)).slice(0, 8);
         } else {
           categoryProducts['all'] = [];
         }
@@ -224,7 +228,7 @@ export default function MainPage() {
           const json = await response.json();
 
           if (json.data && Array.isArray(json.data)) {
-            categoryProducts[category] = json.data.slice(0, 4);
+            categoryProducts[category] = json.data.filter((product: { status: string }) => ['ready', 'out_of_stock'].includes(product.status)).slice(0, 4);
           } else {
             categoryProducts[category] = [];
           }
@@ -330,6 +334,7 @@ export default function MainPage() {
               {popularProducts.slice(0, 4).map((seed, index) => (
                 <FadeIn key={seed.productId} direction="up" delay={0.1 * index}>
                   <PopularProductCard
+                    certification={seed.certification}
                     title={seed.productName}
                     subtitle={CATEGORY_MAP[seed.category] || seed.category}
                     image={seed.imageUrl ?? '/asset/placeholder.jpg'}
@@ -362,6 +367,7 @@ export default function MainPage() {
               {recommendations.map((seed, index) => (
                 <FadeIn key={seed.productId} direction="up" delay={0.1 * index}>
                   <PopularProductCard
+                    certification={seed.certification}
                     title={seed.productName}
                     subtitle={CATEGORY_MAP[seed.category] || seed.category}
                     image={seed.imageUrl ?? '/asset/placeholder.jpg'}
@@ -529,6 +535,7 @@ export default function MainPage() {
                 >
                   {categorizedProducts[selectedCategory].map((seed) => (
                     <SeedCard
+                      certification={seed.certification}
                       key={seed.productId}
                       title={seed.productName}
                       subtitle={seed.variety?.name || CATEGORY_MAP[seed.category] || seed.category}

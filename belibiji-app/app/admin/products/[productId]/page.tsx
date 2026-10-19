@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getToken } from '@/lib/api/auth';
 import StatusBadge from '../../components/StatusBadge';
 import StatCard from '../../components/StatCard';
+import CertificationReview from './CertificationReview';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
@@ -140,6 +141,8 @@ export default function AdminProductDetailPage() {
               )}
             </div>
           </div>
+
+          <CertificationReview productId={productId} onReviewed={() => { fetch(`${API}/api/v1/product/${productId}`).then((res) => res.json()).then((json) => setProduct(json.data ?? null)).catch(console.error); }} />
 
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             <StatCard icon="🧾" label="Total Ulasan" value={summary.total} color="blue" />

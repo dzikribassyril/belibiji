@@ -3,12 +3,17 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getToken } from "@/lib/api/auth";
 import Header from "@/app/components/Header";
+import CertificationFields from '@/app/components/CertificationFields';
+import SupplierCertificationList from './SupplierCertificationList';
+import { certificateFileError } from '@/lib/certification';
 
 export default function SupplyDataPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [supplierId, setSupplierId] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);
+  const [message, setMessage] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const checkStatus = async () => {
@@ -47,9 +52,18 @@ export default function SupplyDataPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!supplierId) return;
-    setLoading(true);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const file = formData.get('certificateFile');
+    if (formData.get('hasCertificate') === 'true') {
+      const error = certificateFileError(file instanceof File ? file : null);
+      if (error) { setMessage(error); return; }
+      const issuedAt = String(formData.get('certificateIssuedAt'));
+      const expiresAt = String(formData.get('certificateExpiresAt') || '');
+      if (expiresAt && expiresAt < issuedAt) { setMessage('Masa berlaku tidak boleh sebelum tanggal terbit.'); return; }
+    }
+    setLoading(true); setMessage('');
     
-    const formData = new FormData(e.currentTarget);
     const token = getToken(); 
     const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
@@ -88,21 +102,23 @@ export default function SupplyDataPage() {
       const warehouseId = whData.data[0].warehouseId;
 
       // --- PROSES 3: Buat Product Request ---
+      const productData = new FormData();
+      productData.set('varietyId', varietyId);
+      productData.set('warehouseId', warehouseId);
+      productData.set('productName', String(formData.get('name')));
+      productData.set('category', 'other');
+      productData.set('price', '0');
+      productData.set('quantity', '0');
+      productData.set('description', String(formData.get('description') || ''));
+      for (const [key, value] of formData.entries()) {
+        if (key === 'hasCertificate' || key.startsWith('certificate')) productData.append(key, value);
+      }
       const resProduct = await fetch(`${apiUrl}/api/v1/supply/suppliers/${supplierId}/products`, {
         method: 'POST',
         headers: { 
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}` 
         },
-        body: JSON.stringify({
-          varietyId,
-          warehouseId,
-          productName: formData.get("name"),
-          category: 'other', // dummy
-          price: 0, // dummy
-          quantity: 0, // dummy
-          description: formData.get("description")
-        }),
+        body: productData,
       });
 
       if (!resProduct.ok) {
@@ -111,12 +127,13 @@ export default function SupplyDataPage() {
       }
 
       // --- FINISH ---
-      alert("Pengajuan Produk Berhasil! Admin akan meninjau produk Anda.");
-      window.location.href = '/marketplace';
+      form.reset();
+      setRefreshKey((value) => value + 1);
+      setMessage('Pengajuan produk berhasil. Lihat status dan catatan admin di Pengajuan Produk Saya.');
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Integrasi Error:", err);
-      alert("Gagal: " + err.message);
+      setMessage(err instanceof Error ? err.message : 'Gagal membuat pengajuan.');
     } finally {
       setLoading(false);
     }
@@ -153,6 +170,7 @@ export default function SupplyDataPage() {
 
       {/* Main Content */}
       <main className="px-5 py-10 max-w-4xl mx-auto">
+        {message && <p role="status" className="mb-6 rounded-xl bg-white dark:bg-gray-800 border border-green-200 dark:border-gray-600 p-4 text-green-900 dark:text-green-200">{message}</p>}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] overflow-hidden border border-gray-100 dark:border-gray-700">
 
           <div className="h-2.5 bg-gray-100 dark:bg-gray-700 w-full">
@@ -197,6 +215,7 @@ export default function SupplyDataPage() {
               </div>
             </div>
 
+            <CertificationFields key={refreshKey} disabled={loading} />
             <div className="mt-14 flex flex-col md:flex-row items-center justify-between gap-4">
               <button
                 type="button"
@@ -215,6 +234,7 @@ export default function SupplyDataPage() {
             </div>
           </form>
         </div>
+        {supplierId && <SupplierCertificationList supplierId={supplierId} refreshKey={refreshKey} />}
       </main>
     </div>
   );

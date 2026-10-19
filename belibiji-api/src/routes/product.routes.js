@@ -2,9 +2,14 @@ import { Router } from "express";
 import { createProduct, deleteProduct, getPopularProducts, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import upload from "../middleware/upload.middleware.js";
+import { getProductCertification, reviewProductCertification, downloadCertificate } from '../controllers/certification.controller.js';
 import { analyzeProductReviewSentiment, createProductReview, deleteProductReview, getAllProductReviewsAdmin, getProductReviews, getProductReviewsForAi, getReview, updateProductReview } from "../controllers/productReview.controller.js";
 
 const productRoute = Router();
+
+productRoute.get('/:productId/certification', authenticate, authorizeAdmin, getProductCertification);
+productRoute.patch('/:productId/certification/review', authenticate, authorizeAdmin, reviewProductCertification);
+productRoute.get('/:productId/certification/document', authenticate, authorizeAdmin, downloadCertificate);
 
 /**
  * @swagger

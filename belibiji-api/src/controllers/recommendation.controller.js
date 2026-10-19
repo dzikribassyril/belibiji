@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scoreAgronomicCandidates } from '../services/aiRecommendationService.js';
+import { certificationPublicSelect } from '../services/certificationService.js';
 
 const productSelect = {
+  certification: { select: certificationPublicSelect },
   productId: true,
   productName: true,
   category: true,
@@ -152,6 +154,7 @@ const toProductResponse = (product, score, reason) => ({
   imageUrl: product.imageUrl,
   description: product.description,
   variety: product.variety,
+  certification: product.certification ?? null,
   score: Math.round(score),
   reason,
 });

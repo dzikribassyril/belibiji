@@ -1,11 +1,13 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
+import { certificationPublicSelect, assertCertificationPublishable, resetCertificationReview, withProductLock } from '../services/certificationService.js';
 
 const productStatuses = ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'];
 
 const isValidProductStatus = (status) => productStatuses.includes(status);
 
 const productInclude = {
+	certification: { select: certificationPublicSelect },
 	supplier: {
 		select: {
 			supplierId: true,
@@ -270,18 +272,27 @@ export const updateProduct = async (req,res,next)=>{
             }
         }
 
-        const product = await prisma.product.update({
-			where: { productId },
-			data: {
-				...(productName !== undefined && { productName }),
-				...(category !== undefined && { category }),
-				...(status !== undefined && { status }),
-				...(price !== undefined && { price: parsedPrice }),
-				...(quantity !== undefined && { quantity:parsedQuantity }),
-				...(imageUrl !== undefined && { imageUrl }),
-				...(description !== undefined && { description }),
-			},
-			include: productInclude,
+        const product = await withProductLock(prisma, productId, async (tx, current) => {
+			const identityChanged = ['productName', 'category'].some((key) => req.body[key] !== undefined && req.body[key] !== current[key]);
+			const needsReview = current.certification && identityChanged;
+			const nextStatus = status ?? current.status;
+			// Changing product identity invalidates the previous document review.
+			const finalStatus = needsReview && ['ready', 'out_of_stock'].includes(nextStatus) ? 'requested' : nextStatus;
+			assertCertificationPublishable(current.certification, finalStatus);
+			return tx.product.update({
+				where: { productId },
+				data: {
+					...(productName !== undefined && { productName }),
+					...(category !== undefined && { category }),
+					status: finalStatus,
+					...(needsReview && { certification: { update: resetCertificationReview } }),
+					...(price !== undefined && { price: parsedPrice }),
+					...(quantity !== undefined && { quantity: parsedQuantity }),
+					...(imageUrl !== undefined && { imageUrl }),
+					...(description !== undefined && { description }),
+				},
+				include: productInclude,
+			});
 		});
 
         return res.status(200).json({
@@ -337,22 +348,26 @@ export const getPopularProducts = async (req, res, next) => {
 
 		const popularProducts = await prisma.$queryRaw`
 			SELECT
-				product_id AS "productId",
-				product_name AS "productName",
-				image_url AS "imageUrl",
-				category,
-				price,
+				p.product_id AS "productId",
+				p.product_name AS "productName",
+				p.image_url AS "imageUrl",
+				p.category,
+				p.price,
 				total_bought AS "totalBought",
 				avg_rating AS "avgRating",
 				review_count AS "reviewCount"
-			FROM popular_products
-			WHERE avg_rating >= ${minRating}
+			FROM popular_products pp
+			JOIN products p ON p.product_id = pp.product_id
+			WHERE avg_rating >= ${minRating} AND p.status IN ('ready', 'out_of_stock')
 			ORDER BY total_bought DESC, avg_rating DESC
 			LIMIT ${limit} OFFSET ${offset};
 		`;
 
+		const certificates = await prisma.product.findMany({ where: { productId: { in: popularProducts.map((product) => product.productId) } }, select: { productId: true, certification: { select: certificationPublicSelect } } });
+		const certificateMap = new Map(certificates.map((product) => [product.productId, product.certification]));
 		const normalizedProducts = popularProducts.map((product) => ({
 			...product,
+			certification: certificateMap.get(product.productId) ?? null,
 			totalBought: typeof product.totalBought === 'bigint' ? Number(product.totalBought) : product.totalBought,
 			reviewCount: typeof product.reviewCount === 'bigint' ? Number(product.reviewCount) : product.reviewCount,
 		}));

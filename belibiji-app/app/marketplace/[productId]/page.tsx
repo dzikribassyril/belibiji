@@ -8,6 +8,8 @@ import ProductEducationGuide from '@/app/components/ProductEducationGuide';
 import ReviewImageGallery from '@/app/components/ReviewImageGallery';
 import { getCookie } from '@/lib/cookies';
 import PopularProductCard from '@/app/components/PopularProductCard';
+import CertificationDetails from '@/app/components/CertificationDetails';
+import type { ProductCertification } from '@/lib/certification';
 
 interface Supplier {
   supplierId: string;
@@ -46,6 +48,7 @@ interface ProductReview {
 }
 
 interface Product {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -74,6 +77,7 @@ interface CartItem {
 }
 
 interface SimilarProduct {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -368,7 +372,7 @@ export default function ProductDetail() {
         {similarProducts.length > 0 && <section className="mb-8">
           <h2 className="mb-5 text-2xl font-black text-gray-900 dark:text-white">Produk Serupa</h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {similarProducts.map((item) => <PopularProductCard key={item.productId} title={item.productName} subtitle={item.category} image={item.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${item.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${item.productId}`)} />)}
+            {similarProducts.map((item) => <PopularProductCard certification={item.certification} key={item.productId} title={item.productName} subtitle={item.category} image={item.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${item.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${item.productId}`)} />)}
           </div>
         </section>}
 
@@ -422,6 +426,7 @@ export default function ProductDetail() {
         </div>
 
         {/* Education & Agronomy Guide */}
+        <CertificationDetails certification={product.certification} />
         <ProductEducationGuide
           productName={product.productName}
           varietyName={product.variety?.name}
