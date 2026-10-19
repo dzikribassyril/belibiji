@@ -28,6 +28,8 @@ interface Review {
   reviewId: string;
   rating: number;
   comment?: string | null;
+  imageUrl?: string | null;
+  images?: string[] | null;
   createdAt: string;
   sentiment?: string | null;
   sentimentConfidence?: number | null;
@@ -188,6 +190,22 @@ export default function AdminProductDetailPage() {
                         ) : (
                           <span className="text-gray-300 font-mono text-xs">—</span>
                         )}
+                        {(() => {
+                          const imgs = r.images || (r.imageUrl ? [r.imageUrl] : []);
+                          return imgs.length > 0 ? (
+                            <div className="flex gap-1.5 mt-2 overflow-x-auto py-1">
+                              {imgs.map((url, idx) => (
+                                <a key={idx} href={url} target="_blank" rel="noreferrer" title="Lihat Foto Ulasan">
+                                  <img
+                                    src={url}
+                                    alt={`Foto ulasan ${idx + 1}`}
+                                    className="w-10 h-10 rounded-lg object-cover border border-gray-200 hover:scale-105 transition-transform shrink-0"
+                                  />
+                                </a>
+                              ))}
+                            </div>
+                          ) : null;
+                        })()}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">

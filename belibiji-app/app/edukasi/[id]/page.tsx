@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useEffect, useRef } from 'react';
+import { use, useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Header from '@/app/components/Header';
@@ -8,7 +8,9 @@ import Footer from '@/app/components/Footer';
 import EducationCard from '@/app/components/EducationCard';
 import ArticleContentRenderer from '@/app/components/ArticleContentRenderer';
 import EducationReferences from '@/app/components/EducationReferences';
-import { educationArticles } from '@/lib/data/educationData';
+import { educationArticles as staticArticles, EducationArticle } from '@/lib/data/educationData';
+import { getEducationArticleById, recordEducationView, toggleEducationLike } from '@/lib/api/education';
+import { getToken } from '@/lib/api';
 import {
   incrementArticleViews,
   getArticleViews,
@@ -31,13 +33,26 @@ export default function EducationDetailPage({ params }: PageProps) {
   const [likes, setLikes] = useState<number | null>(null);
   const [isLiked, setIsLiked] = useState(false);
 
-  // Ref flag to ensure view count is incremented strictly ONCE per page visit (prevents double execution in React StrictMode)
+  // Ref flag to ensure view count is incremented strictly ONCE per page visit
   const hasIncrementedRef = useRef(false);
 
-  // Find article by id or slug
-  const article = educationArticles.find(
-    (a) => a.id === articleId || a.slug === articleId
-  );
+  // Article state initialized with static fallback, then updated with live backend data
+  const [article, setArticle] = useState<EducationArticle | null>(() => {
+    return staticArticles.find((a) => a.id === articleId || a.slug === articleId) || null;
+  });
+
+  // Fetch live article from API
+  useEffect(() => {
+    let isMounted = true;
+    getEducationArticleById(articleId).then((live) => {
+      if (isMounted && live) {
+        setArticle(live);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [articleId]);
 
   useEffect(() => {
     if (!article) return;
@@ -47,11 +62,18 @@ export default function EducationDetailPage({ params }: PageProps) {
       hasIncrementedRef.current = true;
       const updatedViews = incrementArticleViews(article.id, article.views || 0);
       setViews(updatedViews);
+
+      // Record to backend API
+      recordEducationView(article.id).then((serverViews) => {
+        if (serverViews !== null) {
+          setViews(serverViews);
+        }
+      });
     } else {
       setViews(getArticleViews(article.id, article.views || 0));
     }
 
-    // 2. Fetch like data
+    // 2. Fetch like data from storage
     const likeData = getArticleLikes(article.id, article.likes || 0);
     setLikes(likeData.likes);
     setIsLiked(likeData.isLiked);
@@ -61,11 +83,32 @@ export default function EducationDetailPage({ params }: PageProps) {
     setSaved(isSaved);
   }, [article?.id]);
 
-  const handleToggleLike = () => {
+  const handleToggleLike = async () => {
     if (!article) return;
-    const updated = toggleArticleLike(article.id, article.likes || 0);
+    const token = getToken();
+
+    // Sesuai preferensi: Hanya user yang login yang dapat menekan Like ke database
+    if (!token) {
+      alert('Silakan login terlebih dahulu untuk menyukai materi edukasi ini.');
+      return;
+    }
+
+    const updated = toggleArticleLike(article.id, likes ?? article.likes ?? 0);
     setLikes(updated.likes);
     setIsLiked(updated.isLiked);
+
+    try {
+      const res = await toggleEducationLike(article.id, token, updated.isLiked ? 'like' : 'unlike');
+      if (res?.likes !== undefined) {
+        setLikes(res.likes);
+      }
+    } catch (err) {
+      console.error('Failed to toggle like on backend:', err);
+      // Revert if API failed
+      const reverted = toggleArticleLike(article.id, updated.likes);
+      setLikes(reverted.likes);
+      setIsLiked(reverted.isLiked);
+    }
   };
 
   const handleToggleSave = () => {
@@ -104,7 +147,7 @@ export default function EducationDetailPage({ params }: PageProps) {
   }
 
   // Related articles
-  const relatedArticles = educationArticles
+  const relatedArticles = staticArticles
     .filter((a) => a.id !== article.id)
     .slice(0, 3);
 

@@ -4,7 +4,9 @@ import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import StatCard from '../components/StatCard';
 import Modal from '../components/Modal';
-import { educationArticles, educationCategories, EducationArticle } from '@/lib/data/educationData';
+import { educationArticles as staticArticles, educationCategories as staticCategories, EducationArticle } from '@/lib/data/educationData';
+import { getEducationArticles, getEducationCategories, getEducationAdminStats, EducationCategoryItem, EducationStats } from '@/lib/api/education';
+import { getToken } from '@/lib/api';
 import { getArticleViews, getArticleLikes } from '@/lib/utils/educationStorage';
 
 export default function AdminEdukasiPage() {
@@ -14,24 +16,59 @@ export default function AdminEdukasiPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [viewsMap, setViewsMap] = useState<Record<string, number>>({});
   const [likesMap, setLikesMap] = useState<Record<string, number>>({});
+  const [articles, setArticles] = useState<EducationArticle[]>(staticArticles);
+  const [categories, setCategories] = useState<EducationCategoryItem[]>(staticCategories);
+  const [adminStats, setAdminStats] = useState<EducationStats | null>(null);
 
-  // Sync client-side views and likes from localStorage
+  // Fetch live articles and stats from API
+  useEffect(() => {
+    let isMounted = true;
+    const token = getToken();
+
+    getEducationArticles().then((arts) => {
+      if (isMounted && arts.length > 0) {
+        setArticles(arts);
+      }
+    });
+
+    getEducationCategories().then((cats) => {
+      if (isMounted && cats.length > 0) {
+        setCategories(cats);
+      }
+    });
+
+    if (token) {
+      getEducationAdminStats(token).then((st) => {
+        if (isMounted && st) {
+          setAdminStats(st);
+        }
+      });
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Sync client-side views and likes
   useEffect(() => {
     const vMap: Record<string, number> = {};
     const lMap: Record<string, number> = {};
 
-    educationArticles.forEach((art) => {
-      vMap[art.id] = getArticleViews(art.id, art.views || 0);
-      lMap[art.id] = getArticleLikes(art.id, art.likes || 0).likes;
+    articles.forEach((art) => {
+      const localV = getArticleViews(art.id, art.views || 0);
+      const localL = getArticleLikes(art.id, art.likes || 0).likes;
+      vMap[art.id] = Math.max(localV, art.views || 0);
+      lMap[art.id] = Math.max(localL, art.likes || 0);
     });
 
     setViewsMap(vMap);
     setLikesMap(lMap);
-  }, []);
+  }, [articles]);
 
   // Filtered articles
   const filteredArticles = useMemo(() => {
-    return educationArticles.filter((art) => {
+    return articles.filter((art) => {
       const matchSearch =
         !search ||
         art.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -46,17 +83,20 @@ export default function AdminEdukasiPage() {
 
       return matchSearch && matchCategory;
     });
-  }, [search, selectedCategory]);
+  }, [articles, search, selectedCategory]);
 
   // Statistics
   const stats = useMemo(() => {
-    const totalArticles = educationArticles.length;
-    const totalCategories = educationCategories.length - 1; // Exclude 'all'
+    if (adminStats) {
+      return adminStats;
+    }
+    const totalArticles = articles.length;
+    const totalCategories = categories.filter((c) => c.id !== 'all' && c.slug !== 'all').length;
     const totalViews = Object.values(viewsMap).reduce((acc, v) => acc + v, 0);
     const totalLikes = Object.values(likesMap).reduce((acc, l) => acc + l, 0);
 
     return { totalArticles, totalCategories, totalViews, totalLikes };
-  }, [viewsMap, likesMap]);
+  }, [adminStats, articles, categories, viewsMap, likesMap]);
 
   const handleOpenDetail = (art: EducationArticle) => {
     setActiveArticle(art);
@@ -126,8 +166,8 @@ export default function AdminEdukasiPage() {
           onChange={(e) => setSelectedCategory(e.target.value)}
           className="w-full md:w-auto px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-700/60 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-gray-800 dark:text-gray-200 font-semibold cursor-pointer"
         >
-          {educationCategories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
+          {categories.map((cat) => (
+            <option key={cat.slug || cat.id} value={cat.slug || cat.id}>
               {cat.icon} {cat.name}
             </option>
           ))}
