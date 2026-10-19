@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import EducationCard from '@/app/components/EducationCard';
-import { educationArticles, educationCategories } from '@/lib/data/educationData';
+import { educationArticles as staticArticles, educationCategories as staticCategories, EducationArticle } from '@/lib/data/educationData';
+import { getEducationCategories, getEducationArticles, EducationCategoryItem } from '@/lib/api/education';
 import { getArticleViews } from '@/lib/utils/educationStorage';
 
 function EdukasiContent() {
@@ -19,10 +20,21 @@ function EdukasiContent() {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
   const [mounted, setMounted] = useState(false);
+  const [categories, setCategories] = useState<EducationCategoryItem[]>(staticCategories);
+  const [articles, setArticles] = useState<EducationArticle[]>(staticArticles);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+
+    const handleStorageChange = () => {
+      getEducationArticles({ category: selectedCategory, q: searchTerm, sortBy }).then((arts) => {
+        setArticles(arts);
+      });
+    };
+    window.addEventListener('belibiji_edu_storage_change', handleStorageChange);
+    return () => window.removeEventListener('belibiji_edu_storage_change', handleStorageChange);
+  }, [selectedCategory, searchTerm, sortBy]);
 
   // Sync state if URL query params change
   useEffect(() => {
@@ -31,6 +43,32 @@ function EdukasiContent() {
     if (q !== null) setSearchTerm(q);
     if (cat !== null) setSelectedCategory(cat);
   }, [searchParams]);
+
+  // Fetch categories & articles from API
+  useEffect(() => {
+    let isSubscribed = true;
+    
+    getEducationCategories().then((cats) => {
+      if (isSubscribed && cats.length > 0) {
+        setCategories(cats);
+      }
+    });
+
+    setLoading(true);
+    getEducationArticles({ category: selectedCategory, q: searchTerm, sortBy })
+      .then((arts) => {
+        if (isSubscribed) {
+          setArticles(arts);
+        }
+      })
+      .finally(() => {
+        if (isSubscribed) setLoading(false);
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, [selectedCategory, searchTerm, sortBy]);
 
   // Handle enter key search redirect/update URL
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -62,9 +100,9 @@ function EdukasiContent() {
     router.push(`/edukasi/${articleId}`);
   };
 
-  // Filtered & Sorted Articles
+  // Filtered & Sorted Articles (client verification & fallback)
   const filteredArticles = useMemo(() => {
-    return educationArticles.filter((article) => {
+    return articles.filter((article) => {
       // Category filter
       const matchCategory =
         selectedCategory === 'all' ||
@@ -90,10 +128,10 @@ function EdukasiContent() {
       }
       return b.id.localeCompare(a.id); // newest by default
     });
-  }, [searchTerm, selectedCategory, sortBy, mounted]);
+  }, [articles, searchTerm, selectedCategory, sortBy, mounted]);
 
   // Active category item
-  const activeCategoryObj = educationCategories.find((c) => c.id === selectedCategory) || educationCategories[0];
+  const activeCategoryObj = categories.find((c) => c.id === selectedCategory || c.slug === selectedCategory) || categories[0] || { name: 'Semua', id: 'all', icon: '🌾' };
 
   return (
     <div className="bg-green-50 dark:bg-gray-900 min-h-screen font-sans flex flex-col justify-between transition-colors">
@@ -169,13 +207,14 @@ function EdukasiContent() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-3.5 sm:p-4 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
           {/* Natural Icon-Only Buttons */}
           <div className="flex flex-wrap items-center gap-2">
-            {educationCategories.map((cat) => {
-              const isActive = selectedCategory === cat.id;
+            {categories.map((cat) => {
+              const catId = cat.slug || cat.id;
+              const isActive = selectedCategory === catId;
               return (
                 <button
-                  key={cat.id}
+                  key={catId}
                   type="button"
-                  onClick={() => handleCategoryChange(cat.id)}
+                  onClick={() => handleCategoryChange(catId)}
                   title={cat.name}
                   aria-label={cat.name}
                   className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
@@ -184,7 +223,7 @@ function EdukasiContent() {
                       : 'bg-gray-50 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-950/40 hover:scale-105 border border-gray-200/70 dark:border-gray-600/70'
                   }`}
                 >
-                  <span className="leading-none select-none">{cat.icon}</span>
+                  <span className="leading-none select-none">{cat.icon || '🌱'}</span>
                 </button>
               );
             })}

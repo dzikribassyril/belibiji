@@ -7,7 +7,8 @@
     "dev": "nodemon src/index.js",
     "test": "vitest run",
     "build": "prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "seed:education": "node prisma/seed-education.js"
   },
   "keywords": [],
   "author": "",

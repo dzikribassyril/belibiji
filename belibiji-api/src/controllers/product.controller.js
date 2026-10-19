@@ -33,6 +33,7 @@ const productInclude = {
 			userId: true,
 			rating: true,
 			comment: true,
+			imageUrl: true,
 			createdAt: true,
 			user: {
 				select: {
