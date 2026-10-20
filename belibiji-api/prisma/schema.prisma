@@ -24,6 +24,12 @@ enum VerificationStatus {
   rejected
 }
 
+enum CertificationStatus {
+  pending
+  reviewed
+  needs_revision
+}
+
 enum ProductCategory {
   vegetable
   fruit
@@ -142,13 +148,36 @@ model Product {
   createdAt   DateTime        @default(now()) @map("created_at")
   updatedAt   DateTime        @updatedAt @map("updated_at")
 
-  supplier   Supplier        @relation(fields: [supplierId], references: [supplierId])
-  variety    SeedVariety     @relation(fields: [varietyId], references: [varietyId])
-  warehouse  Warehouse       @relation(fields: [warehouseId], references: [warehouseId])
-  orderItems OrderItem[]
-  reviews    ProductReview[]
+  supplier      Supplier              @relation(fields: [supplierId], references: [supplierId])
+  variety       SeedVariety           @relation(fields: [varietyId], references: [varietyId])
+  warehouse     Warehouse             @relation(fields: [warehouseId], references: [warehouseId])
+  orderItems    OrderItem[]
+  reviews       ProductReview[]
+  certification ProductCertification?
 
   @@map("products")
+}
+
+model ProductCertification {
+  productId    String              @id @map("product_id")
+  number       String              @db.VarChar(120)
+  issuer       String              @db.VarChar(200)
+  issuedAt     DateTime            @db.Date @map("issued_at")
+  expiresAt    DateTime?           @db.Date @map("expires_at")
+  lotNumber    String?             @db.VarChar(120) @map("lot_number")
+  documentName String              @map("document_name")
+  documentMime String              @map("document_mime")
+  documentData Bytes               @map("document_data")
+  status       CertificationStatus @default(pending)
+  reviewNotes  String?             @map("review_notes")
+  reviewedAt   DateTime?           @map("reviewed_at")
+  reviewedById String?             @map("reviewed_by_id")
+  revision     Int                 @default(1)
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [productId], onDelete: Cascade)
+
+  @@map("product_certifications")
 }
 
 model Order {

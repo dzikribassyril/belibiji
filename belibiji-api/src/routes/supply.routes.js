@@ -21,6 +21,8 @@ import {
 	updateWarehouse,
 } from "../controllers/supply.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
+import { authorizeSupplierOwner, uploadCertificate } from '../middleware/certification.middleware.js';
+import { downloadCertificate } from '../controllers/certification.controller.js';
 
 const supplyRoute = Router();
 
@@ -388,9 +390,9 @@ supplyRoute.delete('/warehouses/:warehouseId', authenticate, authorizeAdmin, del
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-supplyRoute.post('/suppliers/:supplierId/products', authenticate, createSupplyProduct);
-supplyRoute.get('/suppliers/:supplierId/products', authenticate, getSupplierProducts);
-supplyRoute.get('/suppliers/:supplierId/products', getSupplierProducts);
+supplyRoute.post('/suppliers/:supplierId/products', authenticate, authorizeSupplierOwner, uploadCertificate, createSupplyProduct);
+supplyRoute.get('/suppliers/:supplierId/products', authenticate, authorizeSupplierOwner, getSupplierProducts);
+supplyRoute.get('/suppliers/:supplierId/products/:productId/certification/document', authenticate, authorizeSupplierOwner, downloadCertificate);
 /**
  * @swagger
  * /api/v1/supply/suppliers/{supplierId}/products/{productId}:
@@ -437,7 +439,7 @@ supplyRoute.get('/suppliers/:supplierId/products', getSupplierProducts);
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-supplyRoute.patch('/suppliers/:supplierId/products/:productId', authenticate, updateSupplyProduct);
+supplyRoute.patch('/suppliers/:supplierId/products/:productId', authenticate, authorizeSupplierOwner, uploadCertificate, updateSupplyProduct);
 
 /**
  * @swagger
@@ -468,8 +470,8 @@ supplyRoute.patch('/suppliers/:supplierId/products/:productId', authenticate, up
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-supplyRoute.patch('/suppliers/:supplierId/products/:productId/image', authenticate, updateSupplyProductImage);
-supplyRoute.delete('/suppliers/:supplierId/products/:productId', authenticate, deleteSupplyProduct);
+supplyRoute.patch('/suppliers/:supplierId/products/:productId/image', authenticate, authorizeSupplierOwner, updateSupplyProductImage);
+supplyRoute.delete('/suppliers/:supplierId/products/:productId', authenticate, authorizeSupplierOwner, deleteSupplyProduct);
 
 export default supplyRoute;
 
