@@ -1,5 +1,6 @@
 // Utility to manage client-side state for education articles (Views, Likes, Last Viewed)
-// Stored in localStorage without needing a database backend.
+// Stored in localStorage and synchronized with backend API.
+import { recordEducationView } from '@/lib/api/education';
 
 const STORAGE_KEYS = {
   VIEWS_PREFIX: 'belibiji_edu_views_',
@@ -7,6 +8,9 @@ const STORAGE_KEYS = {
   IS_LIKED_PREFIX: 'belibiji_edu_is_liked_',
   LAST_VIEWED_TIME_PREFIX: 'belibiji_edu_last_view_time_',
   RESET_FLAG: 'belibiji_edu_reset_zero_v1',
+  HIDDEN_ARTICLES: 'belibiji_edu_hidden_articles',
+  LOCAL_CREATED_ARTICLES: 'belibiji_edu_created_articles',
+  LOCAL_DELETED_ARTICLES: 'belibiji_edu_deleted_articles',
 };
 
 // Dispatches a custom event to keep views & likes in sync across components
@@ -75,6 +79,10 @@ export const incrementArticleViews = (articleId: string, initialViews: number = 
     const updated = current + 1;
     localStorage.setItem(`${STORAGE_KEYS.VIEWS_PREFIX}${articleId}`, updated.toString());
     dispatchEduUpdateEvent();
+
+    // Async sync with backend
+    recordEducationView(articleId).catch(() => {});
+
     return updated;
   } catch (e) {
     console.error('Error incrementing views', e);
@@ -166,4 +174,121 @@ export const getLastViewedTime = (articleId: string): string | null => {
   const ts = getLastViewedTimestamp(articleId);
   return formatTimeAgo(ts);
 };
+
+// ─── Visibility Management (Published / Hidden) ─────────────
+
+export const getHiddenArticleIds = (): string[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.HIDDEN_ARTICLES);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+export const isArticleVisible = (articleId: string): boolean => {
+  const hidden = getHiddenArticleIds();
+  return !hidden.includes(articleId);
+};
+
+export const toggleArticleVisibility = (articleId: string): boolean => {
+  if (typeof window === 'undefined') return true;
+  try {
+    const hidden = getHiddenArticleIds();
+    let newHidden: string[];
+    if (hidden.includes(articleId)) {
+      newHidden = hidden.filter((id) => id !== articleId);
+    } else {
+      newHidden = [...hidden, articleId];
+    }
+    localStorage.setItem(STORAGE_KEYS.HIDDEN_ARTICLES, JSON.stringify(newHidden));
+    dispatchEduUpdateEvent();
+    return !newHidden.includes(articleId); // returns true if now visible
+  } catch (e) {
+    console.error('Error toggling visibility', e);
+    return true;
+  }
+};
+
+export const setArticleVisibility = (articleId: string, visible: boolean): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    const hidden = getHiddenArticleIds();
+    let newHidden: string[];
+    if (visible) {
+      newHidden = hidden.filter((id) => id !== articleId);
+    } else {
+      if (!hidden.includes(articleId)) {
+        newHidden = [...hidden, articleId];
+      } else {
+        newHidden = hidden;
+      }
+    }
+    localStorage.setItem(STORAGE_KEYS.HIDDEN_ARTICLES, JSON.stringify(newHidden));
+    dispatchEduUpdateEvent();
+  } catch (e) {
+    console.error('Error setting visibility', e);
+  }
+};
+
+// ─── Local Custom Articles Storage (Offline / Fallback CRUD) ──
+
+export const getLocalCustomArticles = (): any[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_CREATED_ARTICLES);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+export const saveLocalCustomArticle = (article: any): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = getLocalCustomArticles();
+    const existingIndex = current.findIndex((a) => a.id === article.id);
+    let updated: any[];
+    if (existingIndex >= 0) {
+      updated = [...current];
+      updated[existingIndex] = { ...updated[existingIndex], ...article };
+    } else {
+      updated = [article, ...current];
+    }
+    localStorage.setItem(STORAGE_KEYS.LOCAL_CREATED_ARTICLES, JSON.stringify(updated));
+    dispatchEduUpdateEvent();
+  } catch (e) {
+    console.error('Error saving local article', e);
+  }
+};
+
+export const getLocalDeletedArticleIds = (): string[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_DELETED_ARTICLES);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+export const markLocalArticleDeleted = (articleId: string): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    // 1. Remove from local created list if present
+    const created = getLocalCustomArticles().filter((a) => a.id !== articleId);
+    localStorage.setItem(STORAGE_KEYS.LOCAL_CREATED_ARTICLES, JSON.stringify(created));
+
+    // 2. Add to deleted IDs list
+    const deleted = getLocalDeletedArticleIds();
+    if (!deleted.includes(articleId)) {
+      localStorage.setItem(STORAGE_KEYS.LOCAL_DELETED_ARTICLES, JSON.stringify([...deleted, articleId]));
+    }
+    dispatchEduUpdateEvent();
+  } catch (e) {
+    console.error('Error marking article deleted', e);
+  }
+};
+
 

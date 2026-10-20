@@ -10,6 +10,7 @@ import productRoute from './routes/product.routes.js';
 import orderRoute from './routes/order.routes.js';
 import midtransNotifRoute from './routes/midtrans.routes.js';
 import recommendationRoute from './routes/recommendation.routes.js';
+import educationRoute from './routes/education.routes.js';
 
 // Log environment variables for debugging
 console.log('⚙️  Environment Configuration:');
@@ -41,6 +42,7 @@ app.use('/api/v1/product', productRoute);
 app.use('/api/v1/order', orderRoute);
 app.use('/api/v1/midtrans', midtransNotifRoute);
 app.use('/api/v1/recommendations', recommendationRoute);
+app.use('/api/v1/education', educationRoute);
 
 // ✅ Swagger UI (no manual redirect route)
 app.use('/api-docs', swaggerUi.serve);

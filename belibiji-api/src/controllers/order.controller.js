@@ -18,6 +18,7 @@ const orderInclude = {
 					variety: { select: { name: true } },
 				},
 			},
+			review: true,
 		},
 	},
 	payment: {
