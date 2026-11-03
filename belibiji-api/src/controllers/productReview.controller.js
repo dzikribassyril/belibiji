@@ -1,6 +1,7 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
 import { analyzeSentiment } from '../services/aiService.js';
+import { sanitizeFileName } from '../middleware/upload.middleware.js';
 
 const extractReviewFilePath = (url) => {
 	if (!url) return null;
@@ -150,13 +151,13 @@ export const createProductReview = async (req, res, next) => {
 			});
 		}
 
-		// Handle image upload from req.file or req.files or req.body.imageUrl
-		const file = req.file || (req.files && req.files.length > 0 ? req.files[0] : null);
+		// Handle image upload from req.file (single file upload dengan nama field yang jelas)
+		const file = req.file;
 		let imageUrl = req.body.imageUrl || null;
 
 		if (file) {
 			try {
-				const fileName = `reviews/${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`;
+				const fileName = `reviews/${sanitizeFileName(file.originalname)}`;
 				const { error: uploadError } = await supabase.storage
 					.from('gambar_product')
 					.upload(fileName, file.buffer, {
@@ -258,15 +259,14 @@ export const updateProductReview = async (req, res, next) => {
 		}
 
 		// Handle optional new image upload
-		const file = req.file || (req.files && req.files.length > 0 ? req.files[0] : null);
-		let imageUrl = req.body.imageUrl !== undefined ? req.body.imageUrl : undefined;
+		const file = req.file;
 
 		if (file) {
 			try {
 				if (existingReview.imageUrl) {
 					await deleteReviewImageFromSupabase(existingReview.imageUrl);
 				}
-				const fileName = `reviews/${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`;
+				const fileName = `reviews/${sanitizeFileName(file.originalname)}`;
 				const { error: uploadError } = await supabase.storage
 					.from('gambar_product')
 					.upload(fileName, file.buffer, {

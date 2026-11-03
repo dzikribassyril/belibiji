@@ -1,6 +1,7 @@
 import prisma from '../config/db.js';
 import snap from '../config/snap.js';
 import supabase from '../config/supabase.js';
+import { sanitizeFileName } from '../middleware/upload.middleware.js';
 
 // const campaignDonationInclude = {
 //     donations:{
@@ -93,7 +94,7 @@ export const createConservationCampaign = async (req, res, next) => {
 
         if (imageFile) {
 			try {
-				const fileName = `donation/${Date.now()}_${imageFile.originalname}`;
+				const fileName = `donation/${sanitizeFileName(imageFile.originalname)}`;
 				const { data, error } = await supabase.storage
 				.from('gambar_donation') // Your bucket name
 				.upload(fileName, imageFile.buffer, {
@@ -160,7 +161,7 @@ export const updateConservationCampaign = async (req, res, next) => {
                 }
 
                 // Upload new image
-                const fileName = `donation/${Date.now()}_${imageFile.originalname}`;
+                const fileName = `donation/${sanitizeFileName(imageFile.originalname)}`;
                 const { data, error } = await supabase.storage
                     .from('gambar_donation')
                     .upload(fileName, imageFile.buffer, {
@@ -240,16 +241,21 @@ export const createDonation = async (req, res, next) => {
     try {
         const { campaignId, amount} = req.body;
         const userId = req.user?.userId;
-        if (!campaignId || !amount) {
-            return res.status(400).json({
-                message: 'campaignId, amount'
-            });
-        }
 
         if (!userId) {
             return res.status(401).json({
                 message: 'Unauthorized'
             });
+        }
+
+        const parsedAmount = Number(amount);
+        if (!campaignId || amount === undefined || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+            return res.status(400).json({
+                message: 'campaignId and a positive numeric amount are required'
+            });
+        }
+        if (parsedAmount > 1000000000) {
+            return res.status(400).json({ message: 'amount is too large' });
         }
 
         const campaign = await prisma.conservationCampaign.findUnique({
@@ -270,7 +276,7 @@ export const createDonation = async (req, res, next) => {
             data: {
                 campaignId,
                 userId,
-                amount: parseFloat(amount),
+                amount: Math.round(parsedAmount),
                 paymentMethod:'snap',
                 paymentStatus:'pending',
             }
@@ -283,7 +289,7 @@ export const createDonation = async (req, res, next) => {
         const midtransParameter = {
             transaction_details: {
                 order_id : orderId,
-                gross_amount :parseFloat(amount),
+                gross_amount : Math.round(parsedAmount),
             },
             customer_details:{
                 first_name: user?.name || 'Donatur',
@@ -297,7 +303,7 @@ export const createDonation = async (req, res, next) => {
             item_details:[
                 {
                     id: campaignId,
-                    price: parseFloat(amount),
+                    price: Math.round(parsedAmount),
                     quantity: 1,
                     name: `Donasi - ${campaign.title}`,
                 }
@@ -424,14 +430,31 @@ export const cancelDonation = async (req, res, next) => {
 
         // Only allow cancelling pending donations
         if (donation.paymentStatus !== 'pending') {
-            return res.status(400).json({ 
-                message: `Cannot cancel donation with status: ${donation.paymentStatus}` 
+            return res.status(400).json({
+                message: `Cannot cancel donation with status: ${donation.paymentStatus}`
             });
         }
 
-        const cancelledDonation = await prisma.donation.update({
-            where: { donationId },
+        // Atomic guard: hanya cancel jika masih pending (mencegah race dengan webhook)
+        const cancelled = await prisma.donation.updateMany({
+            where: { donationId, paymentStatus: 'pending' },
             data: { paymentStatus: 'cancelled' }
+        });
+        if (cancelled.count === 0) {
+            const conflictError = new Error('Donation is already processed and cannot be cancelled');
+            conflictError.statusCode = 409;
+            throw conflictError;
+        }
+
+        // Batalkan transaksi di sisi Midtrans (best-effort; webhook punya guard status)
+        try {
+            await snap.transaction.cancel(donation.transactionReference || `DONATION-${donationId}`);
+        } catch (snapError) {
+            console.warn('Failed to cancel Midtrans transaction:', snapError.message || snapError);
+        }
+
+        const cancelledDonation = await prisma.donation.findUnique({
+            where: { donationId }
         });
 
         return res.status(200).json({

@@ -1,8 +1,13 @@
 import Router from 'express';
 import { signUp ,signIn, verifyEmail, resendVerification, changePassword, forgotPassword, resetPassword } from '../controllers/auth.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
+import rateLimit from '../middleware/rateLimit.middleware.js';
 
 const authRouter = Router();
+
+// Rate limiter: brute-force & email-flood protection
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: 'Terlalu banyak percobaan, coba lagi dalam beberapa menit' });
+const passwordOpsLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: 'Terlalu banyak permintaan reset/verifikasi, coba lagi dalam satu jam' });
 
 /**
  * @swagger
@@ -67,7 +72,7 @@ const authRouter = Router();
  *       400:
  *         description: User already exists
  */
-authRouter.post('/sign-up',signUp);
+authRouter.post('/sign-up',authLimiter,signUp);
 
 /**
  * @swagger
@@ -121,7 +126,7 @@ authRouter.post('/sign-up',signUp);
  *       404:
  *         description: User is not found
  */
-authRouter.post('/sign-in',signIn);
+authRouter.post('/sign-in',authLimiter,signIn);
 
 /**
  * @swagger
@@ -174,7 +179,7 @@ authRouter.get('/verify-email', verifyEmail);
  *       404:
  *         description: User not found or already verified
  */
-authRouter.post('/resend-verification', resendVerification);
+authRouter.post('/resend-verification', passwordOpsLimiter, resendVerification);
 
 /**
  * @swagger
@@ -238,7 +243,7 @@ authRouter.patch('/change-password', authenticate, changePassword);
  *       400:
  *         description: Validation error
  */
-authRouter.post('/forgot-password', forgotPassword);
+authRouter.post('/forgot-password', passwordOpsLimiter, forgotPassword);
 
 /**
  * @swagger
