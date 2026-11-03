@@ -11,6 +11,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin/suppliers': 'Manajemen Supplier',
   '/admin/seed-varieties': 'Daftar Varietas Benih',
   '/admin/products': 'Manajemen Produk',
+  '/admin/certifications': 'Tinjauan Sertifikasi',
   '/admin/orders': 'Manajemen Pesanan',
   '/admin/campaigns': 'Manajemen Campaign',
   '/admin/productReview': 'Ulasan Produk',
@@ -39,9 +40,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
       <AdminSidebar />
-      <div className="flex-1 flex flex-col ml-60 min-w-0">
+      <div className="flex-1 flex flex-col lg:ml-60 min-w-0">
         <AdminHeader user={user} title={title} />
-        <main className="flex-1 p-7">{children}</main>
+        <main className="flex-1 p-4 pb-24 lg:p-7">{children}</main>
       </div>
     </div>
   );

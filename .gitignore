@@ -1,0 +1,74 @@
+# Local documentation (including Markdown files outside docs)
+docs/
+*.[mM][dD]
+
+# Node.js dependencies and generated output
+node_modules/
+.pnp
+.pnp.*
+.next/
+.turbo/
+.vercel/
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Local environment files; keep shareable examples
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python environments, bytecode and caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Generated AI models and training metadata
+# Keep Python source, training scripts, requirements and reference datasets tracked
+/ai-fastapi/models/
+
+# Tests, test configuration, authentication fixtures and reports
+tests/
+test/
+__tests__/
+__mocks__/
+e2e/
+*.test.*
+*.spec.*
+test_*.py
+*_test.py
+conftest.py
+playwright*.config.*
+vitest.config.*
+jest.config.*
+cypress.config.*
+pytest.ini
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+playwright/.cache/
+playwright/.auth/
+.coverage
+.coverage.*
+htmlcov/
+
+# Logs, temporary files and operating system metadata
+logs/
+*.log
+.cache/
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db

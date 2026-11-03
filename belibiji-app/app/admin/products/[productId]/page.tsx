@@ -45,23 +45,26 @@ export default function AdminProductDetailPage() {
 
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedProductId, setLoadedProductId] = useState<string | null>(null);
+  const loading = loadedProductId !== productId;
 
   const authH = () => ({ Authorization: `Bearer ${getToken()}` });
 
   useEffect(() => {
     if (!productId) return;
-    setLoading(true);
+    const controller = new AbortController();
     Promise.all([
-      fetch(`${API}/api/v1/product/${productId}`).then((r) => r.json()),
-      fetch(`${API}/api/v1/product/review/admin/all?productId=${productId}`, { headers: authH() }).then((r) => r.json()),
+      fetch(`${API}/api/v1/product/${productId}`, { signal: controller.signal }).then((r) => r.json()),
+      fetch(`${API}/api/v1/product/review/admin/all?productId=${productId}`, { headers: authH(), signal: controller.signal }).then((r) => r.json()),
     ])
       .then(([productRes, reviewRes]) => {
+        if (controller.signal.aborted) return;
         setProduct(productRes?.data ?? null);
         setReviews(reviewRes?.data ?? []);
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .catch((error) => { if (!controller.signal.aborted) console.error(error); })
+      .finally(() => { if (!controller.signal.aborted) setLoadedProductId(productId); });
+    return () => controller.abort();
   }, [productId]);
 
   const summary = useMemo(() => {

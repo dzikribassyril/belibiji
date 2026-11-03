@@ -1,6 +1,7 @@
 export const certificationPublicSelect = {
   number: true,
   issuer: true,
+  seedClass: true,
   issuedAt: true,
   expiresAt: true,
   lotNumber: true,
@@ -21,6 +22,7 @@ export const certificationPrivateSelect = {
 export const certificationError = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
 
 const readText = (value, label, max, required = true) => {
+  if (value === null && !required) return null;
   if (value !== undefined && typeof value !== 'string') throw certificationError(`${label} tidak valid.`);
   const text = (value ?? '').trim();
   if ((required && !text) || text.length > max) throw certificationError(`${label} wajib diisi, maksimal ${max} karakter.`);
@@ -28,7 +30,7 @@ const readText = (value, label, max, required = true) => {
 };
 
 const readDate = (value, label, required = true) => {
-  if (!value && !required) return null;
+  if (!required && (value === undefined || value === null || (typeof value === 'string' && !value.trim()))) return null;
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw certificationError(`${label} harus berupa tanggal yang valid.`);
   const date = new Date(`${value}T00:00:00.000Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw certificationError(`${label} tidak valid.`);
@@ -45,7 +47,7 @@ export const validateCertificateFile = (file) => {
 };
 
 export const readCertification = (body, file, existing = null) => {
-  const fields = ['certificateNumber', 'certificateIssuer', 'certificateIssuedAt', 'certificateExpiresAt', 'certificateLotNumber'];
+  const fields = ['certificateNumber', 'certificateIssuer', 'certificateSeedClass', 'certificateIssuedAt', 'certificateExpiresAt', 'certificateLotNumber'];
   if (body.hasCertificate === undefined) {
     if (file || fields.some((key) => body[key] !== undefined)) throw certificationError('Pilih apakah produk memiliki sertifikat.');
     return undefined;
@@ -57,15 +59,17 @@ export const readCertification = (body, file, existing = null) => {
   }
   const number = readText(body.certificateNumber, 'Nomor sertifikat', 120);
   const issuer = readText(body.certificateIssuer, 'Lembaga penerbit', 200);
-  const issuedAt = readDate(body.certificateIssuedAt, 'Tanggal terbit');
+  const seedClass = body.certificateSeedClass;
+  if (!['BR', 'BP', 'BD'].includes(seedClass)) throw certificationError('Kelas benih wajib dipilih: BR (Biru), BP (Ungu), atau BD (Putih).');
+  const issuedAt = readDate(body.certificateIssuedAt, 'Tanggal terbit', false);
   const expiresAt = readDate(body.certificateExpiresAt, 'Masa berlaku', false);
   const lotNumber = readText(body.certificateLotNumber, 'Nomor lot', 120, false);
-  if (issuedAt > new Date()) throw certificationError('Tanggal terbit tidak boleh di masa depan.');
-  if (expiresAt && expiresAt < issuedAt) throw certificationError('Masa berlaku tidak boleh sebelum tanggal terbit.');
+  if (issuedAt && issuedAt > new Date()) throw certificationError('Tanggal terbit tidak boleh di masa depan.');
+  if (issuedAt && expiresAt && expiresAt < issuedAt) throw certificationError('Masa berlaku tidak boleh sebelum tanggal terbit.');
   if (!file && !existing) throw certificationError('Unggah dokumen sertifikat PDF, JPG, atau PNG.');
   if (file) validateCertificateFile(file);
   return {
-    number, issuer, issuedAt, expiresAt, lotNumber,
+    number, issuer, seedClass, issuedAt, expiresAt, lotNumber,
     status: 'pending', reviewNotes: null, reviewedAt: null, reviewedById: null,
     ...(file && {
       documentName: file.originalname.replace(/[\x00-\x1f\x7f/\\]/g, '_').slice(0, 200),

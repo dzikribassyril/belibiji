@@ -59,7 +59,7 @@ export default function PopularProductCard({
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-600 dark:text-green-400 mb-1">Populer</p>
         <h3 className="text-base md:text-lg font-extrabold text-gray-900 dark:text-white leading-tight">{title}</h3>
         <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400 mb-2 line-clamp-2">{subtitle}</p>
-        <div className="mb-3"><CertificationBadge certification={certification} /></div>
+        {certification?.status === 'reviewed' && <div className="mb-3"><CertificationBadge certification={certification} publicView showClass /></div>}
 
         <div className="mt-auto mb-4">
           <span className="text-lg md:text-[22px] font-black text-green-600 dark:text-green-400">

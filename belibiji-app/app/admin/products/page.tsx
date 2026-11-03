@@ -158,7 +158,7 @@ export default function AdminProductsPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-400 mb-6 font-medium">Kelola katalog produk benih yang tersedia di marketplace.</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-gray-400 font-medium">Kelola katalog produk benih yang tersedia di marketplace.</p><Link href="/admin/certifications" className="text-sm font-bold text-green-700 dark:text-green-300 underline">Tinjauan Sertifikasi Benih →</Link></div>
 
       {toast && <div className={`mb-5 px-5 py-4 rounded-xl text-sm font-bold border animate-in slide-in-from-top-2 duration-300 ${toast.type === 'success' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800'}`}>{toast.msg}</div>}
 

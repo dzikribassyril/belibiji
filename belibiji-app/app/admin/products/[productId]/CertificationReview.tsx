@@ -1,59 +1,64 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { getToken } from '@/lib/api/auth';
-import { downloadCertificate, type ProductCertification } from '@/lib/certification';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { certificationApi, CertificationApiError } from '@/lib/api/certification';
+import { certificateExpired, type PrivateProductCertification } from '@/lib/certification';
 import CertificationDetails from '@/app/components/CertificationDetails';
-
-const API = process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000';
+import CertificateDocument from '@/app/components/CertificateDocument';
 
 export default function CertificationReview({ productId, onReviewed }: { productId: string; onReviewed: () => void }) {
-  const [certificate, setCertificate] = useState<ProductCertification | null>(null);
-  const [status, setStatus] = useState('reviewed');
+  const [certificate, setCertificate] = useState<PrivateProductCertification | null>(null);
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const load = useCallback(async () => {
-    setLoading(true);
+  const [error, setError] = useState('');
+  const [stale, setStale] = useState(false);
+  const notesInput = useRef<HTMLTextAreaElement>(null);
+  const load = useCallback(async (signal?: AbortSignal) => {
     try {
-      const res = await fetch(`${API}/api/v1/product/${productId}/certification`, { headers: { Authorization: `Bearer ${getToken()}` }, cache: 'no-store' });
-      if (!res.ok) throw new Error((await res.json()).message || 'Gagal memuat dokumen.');
-      const data = (await res.json()).data as ProductCertification | null;
-      setCertificate(data); setNotes(data?.reviewNotes ?? ''); setStatus(data?.status === 'needs_revision' ? 'needs_revision' : 'reviewed');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Gagal memuat dokumen.'); }
-    finally { setLoading(false); }
+      const { data } = await certificationApi.getCertificate(productId, signal);
+      if (!signal?.aborted) { setCertificate(data); setNotes(data?.reviewNotes ?? ''); setStale(false); setError(''); setMessage(''); }
+    } catch (err) { if (!signal?.aborted) { setError(err instanceof Error ? err.message : 'Gagal memuat dokumen.'); setStale(true); } }
+    finally { if (!signal?.aborted) setLoading(false); }
   }, [productId]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const controller = new AbortController(); void load(controller.signal); return () => controller.abort(); }, [load]);
 
   const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!certificate) return;
-    setSaving(true); setMessage('');
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const status = submitter?.value;
+    if (status !== 'reviewed' && status !== 'needs_revision') return;
+    if (status === 'needs_revision' && !notes.trim()) { setError('Catatan revisi wajib diisi sebelum meminta perbaikan.'); notesInput.current?.focus(); return; }
+    if (!Number.isInteger(certificate.revision) || certificate.revision < 1) { setError('Versi dokumen tidak tersedia. Muat ulang dokumen.'); setStale(true); return; }
+    setSaving(true); setMessage(''); setError('');
     try {
-      const res = await fetch(`${API}/api/v1/product/${productId}/certification/review`, { method: 'PATCH', headers: { Authorization: `Bearer ${getToken()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ status, reviewNotes: notes, revision: certificate.revision }) });
-      if (!res.ok) throw new Error((await res.json()).message || 'Gagal menyimpan pemeriksaan.');
-      setCertificate((await res.json()).data);
-      setMessage('Pemeriksaan dokumen tersimpan. Status penjualan produk dikelola di daftar produk.');
+      const { data } = await certificationApi.review(productId, status, notes.trim(), certificate.revision);
+      setCertificate(data); setNotes(data.reviewNotes ?? '');
+      setMessage(status === 'reviewed' ? 'Sertifikasi terverifikasi BeliBiji. Penayangan produk diatur pada menu Produk.' : 'Permintaan revisi telah dikirim kepada supplier.');
       onReviewed();
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Gagal menyimpan.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'Gagal menyimpan.'); if (err instanceof CertificationApiError && err.status === 409) setStale(true); }
     finally { setSaving(false); }
   };
 
   return <section className="mb-8 rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 shadow-sm">
-    <div className="flex flex-wrap justify-between items-center gap-3"><h3 className="text-lg font-black text-green-900 dark:text-green-300">Pemeriksaan Dokumen Sertifikat</h3><button type="button" onClick={() => void load()} disabled={saving || loading} className="text-sm font-bold text-green-700 dark:text-green-300">Muat ulang dokumen</button></div>
+    <div className="flex flex-wrap justify-between items-center gap-3"><h3 className="text-lg font-black text-green-900 dark:text-green-300">Pemeriksaan Dokumen Sertifikat</h3><button type="button" onClick={() => { setLoading(true); void load(); }} disabled={saving || loading} className="text-sm font-bold text-green-700 dark:text-green-300">Muat ulang dokumen</button></div>
     {message && <p role="status" className="mt-4 rounded-xl bg-blue-50 dark:bg-gray-700 p-4 text-sm text-blue-900 dark:text-gray-100">{message}</p>}
+    {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 dark:bg-rose-900/20 p-4 text-sm text-rose-800 dark:text-rose-200">{error}{stale && ' Muat ulang dokumen untuk meninjau versi terbaru.'}</p>}
     {loading ? <p className="py-6 text-sm text-gray-500">Memuat dokumen...</p> : <>
       <CertificationDetails certification={certificate} />
-      {certificate && <form onSubmit={save}>
-        <button type="button" className="mb-5 rounded-xl border border-green-200 px-4 py-2 font-bold text-sm text-green-700 dark:text-green-300" onClick={async () => { try { await downloadCertificate(`${API}/api/v1/product/${productId}/certification/document`, getToken(), certificate.documentName || 'sertifikat'); } catch (error) { setMessage(error instanceof Error ? error.message : 'Gagal mengunduh.'); } }}>Unduh dokumen: {certificate.documentName}</button>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <label className="text-sm font-bold text-gray-600 dark:text-gray-300">Hasil pemeriksaan<select disabled={saving} value={status} onChange={(event) => setStatus(event.target.value)} className="mt-2 w-full rounded-xl border border-gray-200 dark:border-gray-600 p-3 bg-white dark:bg-gray-700"><option value="reviewed">Dokumen diperiksa</option><option value="needs_revision">Perlu perbaikan</option></select></label>
-          <label className="text-sm font-bold text-gray-600 dark:text-gray-300">Catatan untuk supplier {status === 'needs_revision' ? '*' : '(opsional)'}<textarea disabled={saving} value={notes} onChange={(event) => setNotes(event.target.value)} required={status === 'needs_revision'} maxLength={2000} rows={3} className="mt-2 w-full rounded-xl border border-gray-200 dark:border-gray-600 p-3 bg-white dark:bg-gray-700" placeholder="Contoh: Nomor pada formulir belum sesuai dokumen." /></label>
-        </div>
+      {certificate && <>
+        <CertificateDocument key={certificate.revision} productId={productId} documentName={certificate.documentName} />
+        <form onSubmit={save} className="mt-5">
+          <label className="text-sm font-bold text-gray-600 dark:text-gray-300">Catatan untuk supplier<textarea ref={notesInput} disabled={saving || stale} value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={2000} rows={3} className="mt-2 w-full rounded-xl border border-gray-200 dark:border-gray-600 p-3 bg-white dark:bg-gray-700" placeholder="Wajib diisi jika meminta revisi. Jelaskan data atau dokumen yang perlu diperbaiki." /></label>
         <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">Tinjau kecocokan nomor, penerbit, produk/lot, tanggal, dan keterbacaan berkas. Status ini hanya mencatat pemeriksaan dokumen oleh admin.</p>
-        <button disabled={saving || loading} className="mt-5 rounded-xl bg-green-600 px-5 py-3 font-bold text-white disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan Pemeriksaan'}</button>
-      </form>}
+        {certificateExpired(certificate) && <p className="mt-3 text-sm text-rose-700 dark:text-rose-300">Masa berlaku telah berakhir. Minta supplier memperbarui dokumen sebelum menyetujui.</p>}
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button name="decision" value="reviewed" disabled={saving || loading || stale || certificateExpired(certificate)} className="rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white disabled:opacity-50">{saving ? 'Menyimpan...' : 'Setujui Sertifikasi'}</button>
+          <button name="decision" value="needs_revision" disabled={saving || loading || stale} className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 font-bold text-rose-700 dark:bg-rose-900/20 dark:text-rose-200 disabled:opacity-50">Minta Revisi</button>
+        </div>
+      </form></>}
     </>}
   </section>;
 }

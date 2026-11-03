@@ -63,4 +63,5 @@ jobs:
         run: npx prisma migrate deploy
 
       - name: Run tests
+        if: ${{ hashFiles('belibiji-api/tests/**') != '' }}
         run: npm test

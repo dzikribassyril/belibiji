@@ -5,7 +5,9 @@ import { getToken } from "@/lib/api/auth";
 import Header from "@/app/components/Header";
 import CertificationFields from '@/app/components/CertificationFields';
 import SupplierCertificationList from './SupplierCertificationList';
-import { certificateFileError } from '@/lib/certification';
+import { certificateFormError } from '@/lib/certification';
+import { certificationApi } from '@/lib/api/certification';
+import { getApiBaseUrl } from '@/lib/api-config';
 
 export default function SupplyDataPage() {
   const router = useRouter();
@@ -23,7 +25,7 @@ export default function SupplyDataPage() {
         return;
       }
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+        const apiUrl = getApiBaseUrl();
         const res = await fetch(`${apiUrl}/api/v1/supply/suppliers/me`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store'
@@ -54,18 +56,12 @@ export default function SupplyDataPage() {
     if (!supplierId) return;
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const file = formData.get('certificateFile');
-    if (formData.get('hasCertificate') === 'true') {
-      const error = certificateFileError(file instanceof File ? file : null);
-      if (error) { setMessage(error); return; }
-      const issuedAt = String(formData.get('certificateIssuedAt'));
-      const expiresAt = String(formData.get('certificateExpiresAt') || '');
-      if (expiresAt && expiresAt < issuedAt) { setMessage('Masa berlaku tidak boleh sebelum tanggal terbit.'); return; }
-    }
+    const error = certificateFormError(formData);
+    if (error) { setMessage(error); return; }
     setLoading(true); setMessage('');
     
     const token = getToken(); 
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+    const apiUrl = getApiBaseUrl();
 
     try {
       // --- PROSES 1: Daftarkan Seed Variety (Data Benih) ---
@@ -113,18 +109,7 @@ export default function SupplyDataPage() {
       for (const [key, value] of formData.entries()) {
         if (key === 'hasCertificate' || key.startsWith('certificate')) productData.append(key, value);
       }
-      const resProduct = await fetch(`${apiUrl}/api/v1/supply/suppliers/${supplierId}/products`, {
-        method: 'POST',
-        headers: { 
-          'Authorization': `Bearer ${token}` 
-        },
-        body: productData,
-      });
-
-      if (!resProduct.ok) {
-        const errorProd = await resProduct.json();
-        throw new Error(errorProd.message || "Gagal membuat pengajuan produk.");
-      }
+      await certificationApi.createProduct(supplierId, productData);
 
       // --- FINISH ---
       form.reset();
@@ -160,7 +145,7 @@ export default function SupplyDataPage() {
             "linear-gradient(to right, rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/asset/marketplace.png')",
         }}
       >
-        <h1 className="text-6xl mb-5 max-w-6xl font-black">
+        <h1 className="text-4xl md:text-6xl mb-5 max-w-6xl font-black">
           Ajukan Produk Baru
         </h1>
         <p className="text-xl max-w-2xl">
@@ -177,7 +162,7 @@ export default function SupplyDataPage() {
             <div className="h-full bg-gradient-to-r from-yellow-400 to-green-500 w-full transition-all duration-500"></div>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-10 md:p-14">
+          <form onSubmit={handleSubmit} className="p-6 md:p-14">
             <h2 className="text-3xl font-black mb-8 text-gray-800 dark:text-white tracking-tight">
               Detail Produk &amp; Benih
             </h2>
