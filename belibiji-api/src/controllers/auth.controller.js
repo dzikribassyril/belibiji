@@ -15,7 +15,26 @@ const buildVerifyRedirectUrl = (status, message, detail) => {
 };
 export const signUp = async(req,res,next)=>{
     try {
-        const { name,email,password,phone,address,city,province } = req.body
+        const { name,email,password,phone,address,city,province } = req.body;
+
+        // Validasi input
+        if (!name || !email || !password || !phone || !address || !city || !province) {
+            return res.status(400).json({ message: 'name, email, password, phone, address, city, and province are required' });
+        }
+
+        if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+            return res.status(400).json({ message: 'name, email, and password must be strings' });
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: 'Invalid email format' });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        }
+
         const existingUser = await prisma.user.findUnique({
             where:{email}
         })

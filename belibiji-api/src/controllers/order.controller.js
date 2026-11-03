@@ -1,6 +1,8 @@
 import prisma from '../config/db.js';
 import snap from '../config/snap.js';
 
+const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
+
 const orderInclude = {
 	customer: {
 		select: {
@@ -70,6 +72,12 @@ export const getOrderById = async (req, res, next) => {
 export const getOrdersByCustomer = async (req, res, next) => {
     try {
         const { customerId } = req.params;
+        const userId = req.user?.userId;
+
+        // User hanya boleh melihat order miliknya sendiri
+        if (customerId !== userId && req.user?.role !== 'ADMIN') {
+            return res.status(403).json({ message: 'Forbidden: You can only access your own orders' });
+        }
 
         const orders = await prisma.order.findMany({
 			where: { customerId },
@@ -130,10 +138,6 @@ export const createOrder = async (req, res, next) => {
 					throw new Error(`product ${item.productId} not found`);
 				}
 
-				if (product.quantity < item.quantity) {
-					throw new Error(`insufficient stock for product ${item.productId}`);
-				}
-
 				const itemPrice = parseFloat(product.price) * item.quantity;
 				totalPrice += itemPrice;
 
@@ -142,6 +146,17 @@ export const createOrder = async (req, res, next) => {
 					quantity: item.quantity,
 					price: product.price,
 				});
+			}
+
+			// Kurangi stok ATOMIK (verifikasi + decrement dalam satu statement)
+			for (const item of items) {
+				const updated = await tx.product.updateMany({
+					where: { productId: item.productId, quantity: { gte: item.quantity } },
+					data: { quantity: { decrement: item.quantity } },
+				});
+				if (updated.count === 0) {
+					throw new Error(`insufficient stock for product ${item.productId}`);
+				}
 			}
 
 			totalPrice += parsedShippingCost;
@@ -170,14 +185,6 @@ export const createOrder = async (req, res, next) => {
 				},
 			});
 
-			// Update stock for all products
-			for (const item of items) {
-				await tx.product.update({
-					where: { productId: item.productId },
-					data: { quantity: { decrement: item.quantity } },
-				});
-			}
-
 			// Update payment with transaction reference
 			await tx.payment.update({
 				where: { paymentId: payment.paymentId },
@@ -190,10 +197,30 @@ export const createOrder = async (req, res, next) => {
 		// Generate Midtrans transaction (outside transaction)
 		const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
 		const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+		// Susun item_details dengan konsistensi rounding:
+		// jumlah semua item_details harus === gross_amount, kalau tidak Midtrans menolak.
+		const grossAmount = Math.round(result.order.totalPrice);
+		const itemDetails = result.order.orderItems.map((item) => ({
+			id: item.productId,
+			price: Math.round(parseFloat(item.price)),
+			quantity: item.quantity,
+			name: `Product ${item.productId}`,
+		}));
+		itemDetails.push({
+			id: 'SHIPPING',
+			price: Math.round(parsedShippingCost),
+			quantity: 1,
+			name: 'Shipping Cost',
+		});
+		const itemDetailsSum = itemDetails.reduce((sum, detail) => sum + detail.price * detail.quantity, 0);
+		if (itemDetailsSum !== grossAmount && itemDetails.length > 1) {
+			itemDetails[0].price += grossAmount - itemDetailsSum;
+		}
+
 		const midtransParameter = {
 			transaction_details: {
 				order_id: `ORDER-${result.order.orderId}`,
-				gross_amount: Math.round(result.order.totalPrice),
+				gross_amount: grossAmount,
 			},
 			customer_details: {
 				first_name: customer.name || 'Customer',
@@ -204,20 +231,7 @@ export const createOrder = async (req, res, next) => {
 			finish_redirect_url: `${appUrl}/order/${result.order.orderId}?status=success`,
 			unfinish_redirect_url: `${appUrl}/order/${result.order.orderId}?status=pending`,
 			error_redirect_url: `${appUrl}/order/${result.order.orderId}?status=error`,
-			item_details: [
-				...result.order.orderItems.map((item) => ({
-					id: item.productId,
-					price: Math.round(parseFloat(item.price)),
-					quantity: item.quantity,
-					name: `Product ${item.productId}`,
-				})),
-				{
-					id: 'SHIPPING',
-					price: Math.round(parsedShippingCost),
-					quantity: 1,
-					name: 'Shipping Cost',
-				},
-			],
+			item_details: itemDetails,
 			callbacks: {
 				finish: `${baseUrl}/order/finish`,
 				error: `${baseUrl}/order/finish`,
@@ -232,7 +246,27 @@ export const createOrder = async (req, res, next) => {
 			notification_url: midtransParameter.notification_url,
 		});
 
-		const midtransTransaction = await snap.createTransaction(midtransParameter);
+		const midtransTransaction = await snap.createTransaction(midtransParameter).catch(async (snapError) => {
+			// Snap gagal setelah order dibuat → rollback: kembalikan stok & tandai gagal
+			await prisma.$transaction(async (tx) => {
+				const items = await tx.orderItem.findMany({ where: { orderId: result.order.orderId } });
+				for (const item of items) {
+					await tx.product.update({
+						where: { productId: item.productId },
+						data: { quantity: { increment: item.quantity } },
+					});
+				}
+				await tx.payment.updateMany({
+					where: { orderId: result.order.orderId },
+					data: { paymentStatus: 'failed' },
+				});
+				await tx.order.update({
+					where: { orderId: result.order.orderId },
+					data: { orderStatus: 'cancelled' },
+				});
+			});
+			throw snapError;
+		});
 
 		return res.status(201).json({
 			message: 'order created successfully',
@@ -257,10 +291,36 @@ export const updateOrderStatus = async (req, res, next) => {
         if (!orderStatus) {
             return res.status(400).json({ message: 'orderStatus is required' });
         }
+        if (!ORDER_STATUSES.includes(orderStatus)) {
+            return res.status(400).json({
+                message: `orderStatus must be one of: ${ORDER_STATUSES.join(', ')}`,
+            });
+        }
 
-        const existingOrder = await prisma.order.findUnique({ where: { orderId } });
+        const existingOrder = await prisma.order.findUnique({
+            where: { orderId },
+            include: { orderItems: true, payment: true },
+        });
         if (!existingOrder) {
             return res.status(404).json({ message: 'order not found' });
+        }
+
+        // Pembatalan via admin juga harus mengembalikan stok (sekaligus mencegah double-restore)
+        if (orderStatus === 'cancelled' && existingOrder.orderStatus !== 'cancelled') {
+            const restored = await prisma.order.updateMany({
+                where: { orderId, orderStatus: { not: 'cancelled' } },
+                data: { orderStatus },
+            });
+            if (restored.count > 0) {
+                for (const item of existingOrder.orderItems) {
+                    await prisma.product.update({
+                        where: { productId: item.productId },
+                        data: { quantity: { increment: item.quantity } },
+                    });
+                }
+            }
+            const order = await prisma.order.findUnique({ where: { orderId }, include: orderInclude });
+            return res.status(200).json({ message: 'order status updated successfully', data: order });
         }
 
         const order = await prisma.order.update({
@@ -290,10 +350,22 @@ export const deleteOrder = async (req, res, next) => {
         if(existingOrder.customerId !== userId && req.user?.role !== 'ADMIN'){
             return res.status(403).json({ message: 'Forbidden: You can only access your own order' });
         }
-        // Delete related order items and payment
-        await prisma.orderItem.deleteMany({ where: { orderId } });
-        await prisma.payment.deleteMany({ where: { orderId } });
-        await prisma.order.delete({ where: { orderId } });
+        // Delete related order items, payment, and order atomically; restore stock first
+        const existingItems = await prisma.orderItem.findMany({ where: { orderId } });
+        await prisma.$transaction(async (tx) => {
+            // Stok hanya dikembalikan jika pembayaran belum selesai
+            if (existingOrder.payment?.paymentStatus === 'pending' || ['failed', 'cancelled', 'expired'].includes(existingOrder.payment?.paymentStatus)) {
+                for (const item of existingItems) {
+                    await tx.product.update({
+                        where: { productId: item.productId },
+                        data: { quantity: { increment: item.quantity } },
+                    });
+                }
+            }
+            await tx.orderItem.deleteMany({ where: { orderId } });
+            await tx.payment.deleteMany({ where: { orderId } });
+            await tx.order.delete({ where: { orderId } });
+        });
 
         return res.status(200).json({ message: 'order deleted successfully' });
     } catch (error) {
@@ -310,10 +382,10 @@ export const getOrderPaymentToken = async (req, res, next) => {
 			where: { orderId },
 			include: { payment: true }
 		})
-		if(!order){
+		if (!order || !order.payment) {
 			return res.status(404).json({ message: 'order not found' });
 		}
-		// Hanya user yang donasi atau admin yang bisa akses
+		// Hanya user yang membeli atau admin yang bisa akses
 		if (order.customerId !== userId && req.user?.role !== 'ADMIN') {
 			return res.status(403).json({ message: 'Forbidden: You can only access your own order' });
 		}
@@ -371,19 +443,49 @@ export const cancelOrder = async (req, res, next) => {
         }
 
         // ✅ Only allow cancelling pending orders
-        if (order.payment.paymentStatus !== 'pending') {
-            return res.status(400).json({ 
-                message: `Cannot cancel order with status: ${order.payment.paymentStatus}` 
+        if (!order.payment || order.payment.paymentStatus !== 'pending') {
+            return res.status(400).json({
+                message: `Cannot cancel order with status: ${order.payment?.paymentStatus || 'unknown'}`
             });
         }
-        await prisma.order.update({
-            where: { orderId },
-            data: { orderStatus: 'cancelled' }
+
+        // Atomic guard: hanya cancel jika pembayaran masih pending (mencegah race dengan webhook).
+        // Stok dikembalikan di transaksi yang sama agar tidak hangus.
+        await prisma.$transaction(async (tx) => {
+            const cancelledPayments = await tx.payment.updateMany({
+                where: { orderId, paymentStatus: 'pending' },
+                data: { paymentStatus: 'cancelled' }
+            });
+            if (cancelledPayments.count === 0) {
+                throw new Error('PAYMENT_NOT_PENDING');
+            }
+            const items = await tx.orderItem.findMany({ where: { orderId } });
+            for (const item of items) {
+                await tx.product.update({
+                    where: { productId: item.productId },
+                    data: { quantity: { increment: item.quantity } },
+                });
+            }
+            await tx.order.update({
+                where: { orderId, orderStatus: { not: 'cancelled' } },
+                data: { orderStatus: 'cancelled' }
+            });
+        }).catch((txError) => {
+            if (txError.message === 'PAYMENT_NOT_PENDING') {
+                const conflictError = new Error('Order is already being processed and cannot be cancelled');
+                conflictError.statusCode = 409;
+                throw conflictError;
+            }
+            throw txError;
         });
-		await prisma.payment.updateMany({
-            where: { orderId },
-            data: { paymentStatus: 'cancelled' }
-        });
+
+        // Batalkan juga transaksi di sisi Midtrans agar tidak bisa dibayar lagi.
+        // Ini best-effort: kalau gagal, webhook tetap punya guard status cancelled.
+        try {
+            await snap.transaction.cancel(`ORDER-${orderId}`);
+        } catch (snapError) {
+            console.warn('Failed to cancel Midtrans transaction (webhook guard will handle it):', snapError.message || snapError);
+        }
 
         // ✅ Fetch updated order dengan includes
         const cancelledOrder = await prisma.order.findUnique({

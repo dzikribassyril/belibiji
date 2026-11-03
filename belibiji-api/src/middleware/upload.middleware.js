@@ -2,6 +2,12 @@ import multer from 'multer';
 
 const storage = multer.memoryStorage(); // Store in memory before uploading to Supabase
 
+// Sanitasi nama file agar aman dipakai sebagai path Supabase
+export const sanitizeFileName = (originalname) =>
+  `${Date.now()}_${(originalname || 'file')
+    .replace(/[\\/]+/g, '_') // strip path traversal
+    .replace(/[^\w.\-]+/g, '_')}`;
+
 const upload = multer({
   storage,
   fileFilter: (req, file, cb) => {

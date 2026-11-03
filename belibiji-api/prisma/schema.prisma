@@ -95,6 +95,7 @@ model User {
   productReviews ProductReview[]
   supplier       Supplier?
   articles       EducationArticle[]
+  articleLikes   ArticleLike[]
 
   @@map("users")
 }
@@ -196,7 +197,7 @@ model Order {
   orderStatus     OrderStatus @default(pending) @map("order_status")
   createdAt       DateTime    @default(now()) @map("created_at")
 
-  customer   User        @relation(fields: [customerId], references: [userId])
+  customer   User        @relation(fields: [customerId], references: [userId], onDelete: Cascade)
   orderItems OrderItem[]
   payment    Payment?
 
@@ -261,7 +262,7 @@ model Donation {
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
   campaign ConservationCampaign @relation(fields: [campaignId], references: [campaignId])
-  user     User                 @relation(fields: [userId], references: [userId])
+  user     User                 @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@map("donations")
 }
@@ -341,11 +342,25 @@ model EducationArticle {
   steps            ArticleStep[]
   references       ArticleReference[]
   quickGuides      QuickSeedGuide[]
+  articleLikes     ArticleLike[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("education_articles")
+}
+
+model ArticleLike {
+  articleLikeId String   @id @default(uuid()) @map("article_like_id")
+  articleId     String   @map("article_id")
+  userId        String   @map("user_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  article EducationArticle @relation(fields: [articleId], references: [articleId], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([articleId, userId])
+  @@map("article_likes")
 }
 
 model ArticleGrowthParameter {

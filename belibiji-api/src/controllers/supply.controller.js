@@ -1,6 +1,22 @@
 import prisma from '../config/db.js';
 import { readCertification, certificationPrivateSelect, resetCertificationReview, withProductLock, certificationError } from '../services/certificationService.js';
 
+// Pastikan user yang login adalah pemilik supplier (atau admin)
+const assertSupplierOwnership = async (req, supplierId) => {
+	const supplier = await prisma.supplier.findUnique({ where: { supplierId } });
+	if (!supplier) {
+		const error = new Error('supplier not found');
+		error.statusCode = 404;
+		throw error;
+	}
+	if (req.user?.userId !== supplier.userId && req.user?.role !== 'ADMIN') {
+		const error = new Error('Forbidden: supplier does not belong to you');
+		error.statusCode = 403;
+		throw error;
+	}
+	return supplier;
+};
+
 const supplierProductInclude = {
 	certification: { select: certificationPrivateSelect },
 	variety: {
@@ -385,10 +401,7 @@ export const createSupplyProduct = async (req, res, next) => {
 			return res.status(400).json({ message: 'quantity cannot be negative' });
 		}
 
-		const supplier = await prisma.supplier.findUnique({ where: { supplierId } });
-		if (!supplier) {
-			return res.status(404).json({ message: 'supplier not found' });
-		}
+		const supplier = await assertSupplierOwnership(req, supplierId);
 
 		if (supplier.verificationStatus !== 'verified') {
 			return res.status(400).json({
@@ -445,6 +458,9 @@ export const updateSupplyProduct = async (req, res, next) => {
 		if (existingProduct.supplierId !== supplierId) {
 			return res.status(403).json({ message: 'product does not belong to this supplier' });
 		}
+
+		// Verifikasi pemilik supplier (atau admin)
+		await assertSupplierOwnership(req, supplierId);
 
 		if (varietyId !== undefined) {
 			const variety = await prisma.seedVariety.findUnique({ where: { varietyId } });
@@ -524,6 +540,9 @@ export const updateSupplyProductImage = async (req, res, next) => {
 			return res.status(403).json({ message: 'product does not belong to this supplier' });
 		}
 
+		// Verifikasi pemilik supplier (atau admin)
+		await assertSupplierOwnership(req, supplierId);
+
 		const updatedProduct = await prisma.product.update({
 			where: { productId },
 			data: { imageUrl },
@@ -552,6 +571,9 @@ export const deleteSupplyProduct = async (req, res, next) => {
 			return res.status(403).json({ message: 'product does not belong to this supplier' });
 		}
 
+		// Verifikasi pemilik supplier (atau admin)
+		await assertSupplierOwnership(req, supplierId);
+
 		await prisma.product.delete({ where: { productId } });
 
 		return res.status(200).json({
@@ -569,6 +591,11 @@ export const getSupplierProducts = async (req, res, next) => {
 		const supplier = await prisma.supplier.findUnique({ where: { supplierId } });
 		if (!supplier) {
 			return res.status(404).json({ message: 'supplier not found' });
+		}
+
+		// Hanya pemilik supplier (atau admin) yang boleh melihat produknya
+		if (req.user?.userId !== supplier.userId && req.user?.role !== 'ADMIN') {
+			return res.status(403).json({ message: 'Forbidden: supplier does not belong to you' });
 		}
 
 		const products = await prisma.product.findMany({

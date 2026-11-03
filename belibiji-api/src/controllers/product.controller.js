@@ -1,6 +1,7 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
 import { certificationPublicSelect, assertCertificationPublishable, resetCertificationReview, withProductLock } from '../services/certificationService.js';
+import { sanitizeFileName } from '../middleware/upload.middleware.js';
 
 const productStatuses = ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'];
 
@@ -164,7 +165,7 @@ export const createProduct = async (req, res, next)=>{
 		let uploadImageUrl = null;
 		if (imageFile) {
 			try {
-				const fileName = `products/${Date.now()}_${imageFile.originalname}`;
+				const fileName = `products/${sanitizeFileName(imageFile.originalname)}`;
 				const { data, error } = await supabase.storage
 				.from('gambar_product') // Your bucket name
 				.upload(fileName, imageFile.buffer, {
@@ -250,7 +251,7 @@ export const updateProduct = async (req,res,next)=>{
                 }
 
                 // Upload new image
-                const fileName = `products/${Date.now()}_${imageFile.originalname}`;
+                const fileName = `products/${sanitizeFileName(imageFile.originalname)}`;
                 const { data, error } = await supabase.storage
                     .from('gambar_product')
                     .upload(fileName, imageFile.buffer, {

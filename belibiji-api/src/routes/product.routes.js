@@ -192,7 +192,7 @@ productRoute.post('/review/:reviewId/analyze', authenticate, authorizeAdmin, ana
 
 productRoute.get('/review/:orderItemId',authenticate,getReview);
 
-productRoute.post('/review', authenticate, upload.any(), createProductReview);
-productRoute.patch('/:reviewId/review', authenticate, upload.any(), updateProductReview);
+productRoute.post('/review', authenticate, upload.single('imageFile'), createProductReview);
+productRoute.patch('/:reviewId/review', authenticate, upload.single('imageFile'), updateProductReview);
 productRoute.delete('/:reviewId/review', authenticate, deleteProductReview);
 export default productRoute;
