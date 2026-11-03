@@ -30,6 +30,12 @@ enum CertificationStatus {
   needs_revision
 }
 
+enum SeedClass {
+  BR // Benih Sebar - Label Biru
+  BP // Benih Pokok - Label Ungu
+  BD // Benih Dasar - Label Putih
+}
+
 enum ProductCategory {
   vegetable
   fruit
@@ -45,12 +51,6 @@ enum ProductStatus {
   ready
   out_of_stock
   closed
-}
-
-enum CertificationStatus {
-  pending
-  reviewed
-  needs_revision
 }
 
 enum OrderStatus {
@@ -168,7 +168,8 @@ model ProductCertification {
   productId    String              @id @map("product_id")
   number       String              @db.VarChar(120)
   issuer       String              @db.VarChar(200)
-  issuedAt     DateTime            @db.Date @map("issued_at")
+  seedClass    SeedClass           @map("seed_class")
+  issuedAt     DateTime?           @db.Date @map("issued_at")
   expiresAt    DateTime?           @db.Date @map("expires_at")
   lotNumber    String?             @db.VarChar(120) @map("lot_number")
   documentName String              @map("document_name")
