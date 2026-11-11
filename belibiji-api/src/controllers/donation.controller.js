@@ -1,7 +1,9 @@
 import prisma from '../config/db.js';
+import { randomUUID } from 'node:crypto';
 import snap from '../config/snap.js';
 import supabase from '../config/supabase.js';
 import { sanitizeFileName } from '../middleware/upload.middleware.js';
+import { changeDonationPayment, deleteDonationWithAccounting } from '../services/donationAccountingService.js';
 
 // const campaignDonationInclude = {
 //     donations:{
@@ -140,7 +142,7 @@ export const createConservationCampaign = async (req, res, next) => {
 export const updateConservationCampaign = async (req, res, next) => {
     try {
         const { campaignId } = req.params;
-        const { title, description, targetAmount, startDate, endDate, status, collectedAmount } = req.body;
+        const { title, description, targetAmount, startDate, endDate, status } = req.body;
         const imageFile = req.file;
         const campaign = await prisma.conservationCampaign.findUnique({
             where: { campaignId }
@@ -194,8 +196,7 @@ export const updateConservationCampaign = async (req, res, next) => {
                 ...(startDate && { startDate: new Date(startDate) }),
                 ...(endDate && { endDate: new Date(endDate) }),
                 ...(imageUrl && { image_url: imageUrl }),  // ← Add this
-                ...(status && { status }),
-                ...(collectedAmount !== undefined && { collectedAmount: parseFloat(collectedAmount) })
+                ...(status && { status })
             }
         });
 
@@ -272,17 +273,19 @@ export const createDonation = async (req, res, next) => {
             where:{userId},
         });
 
+        const donationId = randomUUID();
+        const orderId = `DONATION-${donationId}`;
         const donation = await prisma.donation.create({
             data: {
+                donationId,
                 campaignId,
                 userId,
                 amount: Math.round(parsedAmount),
                 paymentMethod:'snap',
                 paymentStatus:'pending',
+                transactionReference: orderId,
             }
         });
-
-        const orderId = `DONATION-${donation.donationId}`;
 
         const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
         const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
@@ -316,16 +319,17 @@ export const createDonation = async (req, res, next) => {
             error_redirect_url: midtransParameter.error_redirect_url,
             notification_url: midtransParameter.notification_url,
         });
-        const midtransTransaction = await snap.createTransaction(midtransParameter);
-
-        const updatedDonation = await prisma.donation.update({
-            where: { donationId: donation.donationId },
-            data: { transactionReference: String(orderId) },
-        }); 
+        let midtransTransaction;
+        try {
+            midtransTransaction = await snap.createTransaction(midtransParameter);
+        } catch (snapError) {
+            await changeDonationPayment(prisma, donation.donationId, 'failed', {}, 'pending');
+            throw snapError;
+        }
 
         return res.status(201).json({
             message: 'Donation created successfully',
-            data: updatedDonation ,
+            data: donation,
             payment: {
                 token: midtransTransaction.token,
                 redirect_url: midtransTransaction.redirect_url,
@@ -483,8 +487,8 @@ export const retryDonationPayment = async (req, res, next) => {
             return res.status(403).json({ message: 'Forbidden' });
         }
 
-        // Allow retry for pending, expired, or failed
-        if (!['pending', 'expired', 'failed'].includes(donation.paymentStatus)) {
+        // A pending donation already has a payment attempt; don't replace it.
+        if (!['expired', 'failed'].includes(donation.paymentStatus)) {
             return res.status(400).json({ 
                 message: `Cannot retry donation with status: ${donation.paymentStatus}` 
             });
@@ -502,18 +506,28 @@ export const retryDonationPayment = async (req, res, next) => {
             }
         }
 
-        // Reset to pending and get new token
-        await prisma.donation.update({
-            where: { donationId },
-            data: { paymentStatus: 'pending' }
-        });
+        const reference = `DONATION-${donationId}-${randomUUID()}`;
+        const pending = await changeDonationPayment(prisma, donationId, 'pending', {
+            transactionReference: reference,
+        }, donation.paymentStatus);
+        if (!pending) return res.status(409).json({ message: 'Donation status has changed' });
 
-        const midtransTransaction = await snap.createTransaction({
-            transaction_details: {
-                order_id: donation.transactionReference,
-                gross_amount: donation.amount,
-            },
-        });
+        let midtransTransaction;
+        try {
+            midtransTransaction = await snap.createTransaction({
+                transaction_details: {
+                    order_id: reference,
+                    gross_amount: Math.round(Number(donation.amount)),
+                },
+            });
+        } catch (snapError) {
+            // Only revert our own attempt; a successful webhook may have won.
+            await prisma.donation.updateMany({
+                where: { donationId, paymentStatus: 'pending', transactionReference: reference },
+                data: { paymentStatus: donation.paymentStatus, transactionReference: donation.transactionReference },
+            });
+            throw snapError;
+        }
 
         return res.json({
             message: 'Got new payment token',
@@ -546,40 +560,19 @@ export const updateDonation = async (req, res, next) => {
             return res.status(403).json({ message: 'Forbidden: You can only update your own donations' });
         }
 
-        const oldPaymentStatus = donation.paymentStatus;
-        
-        const updatedDonation = await prisma.donation.update({
-            where: { donationId },
-            data: {
-                ...(paymentStatus && { paymentStatus }),
-                ...(paymentMethod && { paymentMethod }),
-                ...(paymentDate && { paymentDate: new Date(paymentDate) }),
-                ...(transactionReference && { transactionReference })
-            }
+        const allowedStatuses = ['pending', 'paid', 'failed', 'cancelled', 'expired'];
+        if (paymentStatus !== undefined && !allowedStatuses.includes(paymentStatus)) {
+            return res.status(400).json({ message: 'Invalid payment status' });
+        }
+        if (paymentDate && Number.isNaN(new Date(paymentDate).getTime())) {
+            return res.status(400).json({ message: 'Invalid payment date' });
+        }
+        const updatedDonation = await changeDonationPayment(prisma, donationId, paymentStatus, {
+            ...(paymentMethod !== undefined && { paymentMethod }),
+            ...(paymentDate !== undefined && { paymentDate: new Date(paymentDate) }),
+            ...(transactionReference !== undefined && { transactionReference }),
         });
-
-        // Update campaign collected amount if payment status changes to 'paid'
-        if (paymentStatus === 'paid' && oldPaymentStatus !== 'paid') {
-            await prisma.conservationCampaign.update({
-                where: { campaignId: donation.campaignId },
-                data: {
-                    collectedAmount: {
-                        increment: donation.amount
-                    }
-                }
-            });
-        }
-        // Reverse the increment if payment status changes from 'paid' to something else
-        else if (oldPaymentStatus === 'paid' && paymentStatus !== 'paid') {
-            await prisma.conservationCampaign.update({
-                where: { campaignId: donation.campaignId },
-                data: {
-                    collectedAmount: {
-                        decrement: donation.amount
-                    }
-                }
-            });
-        }
+        if (!updatedDonation) return res.status(409).json({ message: 'Donation changed; retry the update' });
 
         return res.status(200).json({
             message: 'Donation updated successfully',
@@ -607,21 +600,12 @@ export const deleteDonation = async (req, res, next) => {
         return res.status(403).json({ message: 'Forbidden: You can only access your own donation' });
         }
 
-        // If donation was paid, decrement campaign's collected amount
-        if (donation.paymentStatus === 'paid') {
-            await prisma.conservationCampaign.update({
-                where: { campaignId: donation.campaignId },
-                data: {
-                    collectedAmount: {
-                        decrement: donation.amount
-                    }
-                }
-            });
+        if (donation.paymentStatus === 'pending') {
+            return res.status(409).json({ message: 'Cancel the pending donation before deleting it' });
         }
-
-        await prisma.donation.delete({
-            where: { donationId }
-        });
+        if (!await deleteDonationWithAccounting(prisma, donationId)) {
+            return res.status(409).json({ message: 'Donation status has changed' });
+        }
 
         return res.status(200).json({
             message: 'Donation deleted successfully'
@@ -658,10 +642,8 @@ export const getDonationPaymentToken = async (req, res, next) => {
     const diffHours = (now - createdAt) / (1000 * 60 * 60);
 
     if (diffHours > 24) {
-      await prisma.donation.update({
-        where: { donationId },
-        data: { paymentStatus: 'expired' },
-      });
+      const expired = await changeDonationPayment(prisma, donationId, 'expired', {}, 'pending');
+      if (!expired) return res.status(409).json({ message: 'Donation payment status has changed' });
       return res.status(400).json({ message: 'Donation has expired, please create a new donation' });
     }
 

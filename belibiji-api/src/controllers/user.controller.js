@@ -1,6 +1,7 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
 import { sanitizeFileName } from '../middleware/upload.middleware.js';
+import { deleteUserWithDonationAccounting } from '../services/donationAccountingService.js';
 
 const userSelect = {
   userId: true,
@@ -168,14 +169,10 @@ export const deleteUser = async (req, res, next) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // Delete profile image if exists
-    if (existingUser.imageUrl) {
-      await deleteImageFromSupabase(existingUser.imageUrl);
+    if (!await deleteUserWithDonationAccounting(prisma, userId)) {
+      return res.status(409).json({ message: 'Resolve orders and pending donations before deleting the user' });
     }
-
-    await prisma.user.delete({
-      where: { userId },
-    });
+    if (existingUser.imageUrl) await deleteImageFromSupabase(existingUser.imageUrl);
 
     return res.status(200).json({ message: 'User deleted successfully' });
   } catch (error) {
@@ -205,33 +202,10 @@ export const deleteUserById = async (req, res, next) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // Delete profile image if exists
-    if (existingUser.imageUrl) {
-      await deleteImageFromSupabase(existingUser.imageUrl);
+    if (!await deleteUserWithDonationAccounting(prisma, userId)) {
+      return res.status(409).json({ message: 'Resolve orders and pending donations before deleting the user' });
     }
-
-    // Semua penghapusan dilakukan dalam satu transaksi agar atomik
-    await prisma.$transaction(async (tx) => {
-      // Delete product reviews
-      await tx.productReview.deleteMany({
-        where: { userId },
-      });
-
-      // Delete donations
-      await tx.donation.deleteMany({
-        where: { userId },
-      });
-
-      // Delete supplier if exists
-      await tx.supplier.deleteMany({
-        where: { userId },
-      });
-
-      // Finally delete the user
-      await tx.user.delete({
-        where: { userId },
-      });
-    });
+    if (existingUser.imageUrl) await deleteImageFromSupabase(existingUser.imageUrl);
 
     return res.status(200).json({ message: 'User deleted successfully' });
   } catch (error) {

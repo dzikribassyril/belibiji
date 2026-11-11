@@ -1,5 +1,7 @@
 import prisma from '../config/db.js';
 import snap from '../config/snap.js';
+import { applyOrderPaymentNotification } from '../services/orderPaymentService.js';
+import { changeDonationPayment } from '../services/donationAccountingService.js';
 
 export const midtransNotification = async (req, res, next) => {
   try {
@@ -36,16 +38,16 @@ export const midtransNotification = async (req, res, next) => {
 
     // Bedakan berdasarkan prefix
     if (order_id.startsWith('DONATION-')) {
-      const donationId = order_id.replace('DONATION-', '');
-
-      const donation = await prisma.donation.findUnique({
-        where: { donationId },
+      const donation = await prisma.donation.findFirst({
+        where: { transactionReference: order_id },
       });
 
       if (!donation) {
-        console.warn('Donation not found:', donationId);
-        return res.status(404).json({ message: 'Donation not found' });
+        // An old attempt or a deleted donation must not alter campaign totals.
+        console.warn('Donation attempt not found:', order_id);
+        return res.status(200).json({ status: 'OK' });
       }
+      const { donationId } = donation;
 
       // Verifikasi nominal donasi
       if (gross_amount !== undefined) {
@@ -57,54 +59,14 @@ export const midtransNotification = async (req, res, next) => {
         }
       }
 
-      const oldPaymentStatus = donation.paymentStatus;
-
-      // GUARD: jangan "menghidupkan" donasi yang sudah terminal atau sudah dicancel.
-      if (oldPaymentStatus !== 'pending') {
-        console.log('Donation skipped (terminal/cancelled status):', {
-          donationId,
-          oldPaymentStatus,
-          newStatusAttempt: paymentStatus,
-        });
-        return res.status(200).json({ status: 'OK' });
+      // Only a pending donation can transition via a notification. An atomic
+      // conditional update makes duplicate/concurrent notifications idempotent.
+      if (donation.paymentStatus === 'pending' && paymentStatus !== 'pending') {
+        await changeDonationPayment(prisma, donationId, paymentStatus, {
+          paymentMethod: payment_type,
+          ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
+        }, 'pending', order_id);
       }
-
-      // Transaksi atomik: update donasi + increment collectedAmount bersamaan
-      await prisma.$transaction(async (tx) => {
-        const updatedDonation = await tx.donation.update({
-          where: { donationId },
-          data: {
-            paymentStatus,
-            paymentMethod: payment_type,
-            ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
-          },
-        });
-
-        if (paymentStatus === 'paid' && oldPaymentStatus !== 'paid') {
-          await tx.conservationCampaign.update({
-            where: { campaignId: donation.campaignId },
-            data: {
-              collectedAmount: { increment: donation.amount },
-            },
-          });
-          console.log('Campaign Amount Incremented:', donation.campaignId, '+', donation.amount);
-        } else if (oldPaymentStatus === 'paid' && paymentStatus !== 'paid') {
-          await tx.conservationCampaign.update({
-            where: { campaignId: donation.campaignId },
-            data: {
-              collectedAmount: { decrement: donation.amount },
-            },
-          });
-          console.log('Campaign Amount Decremented:', donation.campaignId, '-', donation.amount);
-        }
-
-        console.log('Donation Updated:', {
-          donationId,
-          oldStatus: oldPaymentStatus,
-          newStatus: updatedDonation.paymentStatus,
-          amount: donation.amount,
-        });
-      });
 
     } else if (order_id.startsWith('ORDER-')) {
       const orderId = order_id.replace('ORDER-', '');
@@ -129,69 +91,8 @@ export const midtransNotification = async (req, res, next) => {
         }
       }
 
-      const oldPaymentStatus = order.payment?.paymentStatus;
-      const oldOrderStatus = order.orderStatus;
-
-      // GUARD: jangan menghidupkan order yang sudah dicancel/dibayar sebelumnya.
-      if (
-        oldOrderStatus === 'cancelled' ||
-        (oldPaymentStatus && oldPaymentStatus !== 'pending')
-      ) {
-        // Kecuali transisi dari failed/expired via retry potongan pembayaran yang sah
-        const retryable = ['failed', 'expired'].includes(oldPaymentStatus) && paymentStatus === 'paid' && oldOrderStatus !== 'cancelled';
-        if (!retryable) {
-          console.log('Order skipped (terminal/cancelled status):', {
-            orderId,
-            oldPaymentStatus,
-            oldOrderStatus,
-            newStatusAttempt: paymentStatus,
-          });
-          return res.status(200).json({ status: 'OK' });
-        }
-      }
-
-      // Kembalikan stok bila pembayaran gagal/expired/cancelled (satu kali saja)
-      const shouldRestoreStock = ['failed', 'cancelled', 'expired'].includes(paymentStatus);
-
-      // Transaksi atomik: payment + order status + stok bersamaan
-      await prisma.$transaction(async (tx) => {
-        const updatedPayments = await tx.payment.updateMany({
-          where: { orderId, paymentStatus: { in: shouldRestoreStock ? ['pending'] : ['pending', 'failed', 'expired'] } },
-          data: {
-            paymentStatus,
-            paymentMethod: payment_type,
-            ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
-          },
-        });
-
-        console.log('Payments Updated:', {
-          orderId,
-          newStatus: paymentStatus,
-          updatedCount: updatedPayments.count
-        });
-
-        if (paymentStatus === 'paid') {
-          await tx.order.update({
-            where: { orderId },
-            data: { orderStatus: 'processing' },
-          });
-          console.log('Order Status Changed to Processing:', orderId);
-        } else if (shouldRestoreStock && updatedPayments.count > 0) {
-          const cancelledOrder = await tx.order.updateMany({
-            where: { orderId, orderStatus: { not: 'cancelled' } },
-            data: { orderStatus: 'cancelled' },
-          });
-          if (cancelledOrder.count > 0) {
-            for (const item of order.orderItems) {
-              await tx.product.update({
-                where: { productId: item.productId },
-                data: { quantity: { increment: item.quantity } },
-              });
-            }
-          }
-          console.log('Order Status Changed to Cancelled (stock restored):', orderId);
-        }
-      });
+      const changed = await applyOrderPaymentNotification(prisma, orderId, paymentStatus, payment_type);
+      console.log('Order payment notification:', { orderId, paymentStatus, changed });
 
     } else {
       console.error('Unknown order type:', order_id);
