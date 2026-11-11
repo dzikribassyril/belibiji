@@ -66,7 +66,7 @@ export default function AdminCertificationsPage() {
     <Modal open={Boolean(selected)} onClose={() => setSelected(null)} title={`Tinjauan: ${selected?.productName ?? ''}`} maxWidth="max-w-4xl">
       {selected && <>
         <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">Supplier: {selected.supplier?.farmName ?? 'Tidak tersedia'}</p>
-        <CertificationReview key={selected.productId} productId={selected.productId} onReviewed={() => void load()} />
+        <CertificationReview key={selected.productId} productId={selected.productId} />
         <Link href={`/admin/products/${selected.productId}`} className="font-bold text-sm text-green-700 dark:text-green-300 underline">Buka detail produk dan ulasan</Link>
       </>}
     </Modal>

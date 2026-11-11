@@ -147,7 +147,7 @@ export default function AdminProductDetailPage() {
             </div>
           </div>
 
-          <CertificationReview productId={productId} onReviewed={() => { fetch(`${API}/api/v1/product/${productId}`).then((res) => res.json()).then((json) => setProduct(json.data ?? null)).catch(console.error); }} />
+          <CertificationReview productId={productId} />
 
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             <StatCard icon="🧾" label="Total Ulasan" value={summary.total} color="blue" />
