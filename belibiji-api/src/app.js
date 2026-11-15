@@ -28,6 +28,8 @@ const swaggerUiOptions = {
 // CORS: hanya izinkan origin frontend yang dikonfigurasi.
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  'https://belibiji.vercel.app',
+  'https://belibiji-git-deployment-bangalek29s-projects.vercel.app',
   'http://localhost:3000',
 ].filter(Boolean);
 
