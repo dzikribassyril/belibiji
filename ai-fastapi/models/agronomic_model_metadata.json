@@ -1,0 +1,32 @@
+{
+  "model_type": "RandomForestClassifier",
+  "model_version": "ecocrop-synthetic-v1",
+  "training_source": "EcoCrop profiles with reproducibly simulated conditions",
+  "training_profiles": 102,
+  "training_samples": 9792,
+  "test_roc_auc_grouped_by_commodity": 0.9418,
+  "feature_names": [
+    "temperature",
+    "rainfall",
+    "altitude",
+    "soilPh",
+    "temperature_opt_min",
+    "temperature_opt_max",
+    "temperature_abs_min",
+    "temperature_abs_max",
+    "rainfall_opt_min",
+    "rainfall_opt_max",
+    "rainfall_abs_min",
+    "rainfall_abs_max",
+    "altitude_opt_min",
+    "altitude_opt_max",
+    "altitude_abs_min",
+    "altitude_abs_max",
+    "soilPh_opt_min",
+    "soilPh_opt_max",
+    "soilPh_abs_min",
+    "soilPh_abs_max"
+  ],
+  "random_state": 42,
+  "limitation": "Labels are simulated from EcoCrop ranges, not real planting outcomes."
+}

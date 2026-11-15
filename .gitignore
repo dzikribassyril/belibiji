@@ -32,9 +32,14 @@ __pycache__/
 .ipynb_checkpoints/
 *.egg-info/
 
-# Generated AI models and training metadata
-# Keep Python source, training scripts, requirements and reference datasets tracked
-/ai-fastapi/models/
+# Track only the inference artifacts required by the deployed AI service.
+/ai-fastapi/models/*
+!/ai-fastapi/models/sentiment_model.pkl
+!/ai-fastapi/models/tfidf_vectorizer.pkl
+!/ai-fastapi/models/label_encoder.pkl
+!/ai-fastapi/models/model_metadata.json
+!/ai-fastapi/models/agronomic_suitability_model.pkl
+!/ai-fastapi/models/agronomic_model_metadata.json
 
 # Tests, test configuration, authentication fixtures and reports
 tests/
