@@ -52,7 +52,7 @@ export default function AdminProductsPage() {
 
   const load = () => {
     setLoading(true);
-    fetch(`${API}/api/v1/product`).then(r => r.json()).then(d => { const a = d.data ?? []; setProducts(a); setFiltered(a); }).catch(console.error).finally(() => setLoading(false));
+    fetch(`${API}/api/v1/product/admin/all`, { headers: authH() }).then(r => r.json()).then(d => { const a = d.data ?? []; setProducts(a); setFiltered(a); }).catch(console.error).finally(() => setLoading(false));
   };
 
   useEffect(() => {

@@ -176,7 +176,7 @@ export const midtransNotification = async (req, res, next) => {
           updatedCount: updatedPayments.count
         });
 
-        if (paymentStatus === 'paid') {
+        if (paymentStatus === 'paid' && updatedPayments.count > 0) {
           await tx.order.update({
             where: { orderId },
             data: { orderStatus: 'processing' },

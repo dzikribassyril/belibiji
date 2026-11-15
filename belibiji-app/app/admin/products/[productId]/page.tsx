@@ -54,7 +54,7 @@ export default function AdminProductDetailPage() {
     if (!productId) return;
     const controller = new AbortController();
     Promise.all([
-      fetch(`${API}/api/v1/product/${productId}`, { signal: controller.signal }).then((r) => r.json()),
+      fetch(`${API}/api/v1/product/admin/${productId}`, { headers: authH(), signal: controller.signal }).then((r) => r.json()),
       fetch(`${API}/api/v1/product/review/admin/all?productId=${productId}`, { headers: authH(), signal: controller.signal }).then((r) => r.json()),
     ])
       .then(([productRes, reviewRes]) => {

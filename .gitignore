@@ -43,6 +43,8 @@ __tests__/
 __mocks__/
 e2e/
 *.test.*
+!belibiji-api/src/controllers/donation.consistency.test.js
+!belibiji-api/src/controllers/order.cancellation.test.js
 *.spec.*
 test_*.py
 *_test.py
@@ -72,3 +74,5 @@ logs/
 *.temp
 .DS_Store
 Thumbs.db
+
+image/

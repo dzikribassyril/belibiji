@@ -1,0 +1,15 @@
+ALTER TABLE "products" ADD COLUMN "package_quantity" INTEGER, ADD COLUMN "package_unit" TEXT, ADD COLUMN "planting_note" TEXT;
+ALTER TABLE "products" ADD CONSTRAINT "products_package_check" CHECK (("package_quantity" IS NULL AND "package_unit" IS NULL) OR ("package_quantity" IS NOT NULL AND "package_unit" IS NOT NULL AND "package_quantity" > 0 AND "package_unit" IN ('butir', 'gram')));
+UPDATE "products" SET package_quantity = (regexp_match(description, 'Isi kemasan: ([0-9]+) (butir|gram)'))[1]::integer, package_unit = (regexp_match(description, 'Isi kemasan: ([0-9]+) (butir|gram)'))[2] WHERE description ~ 'Isi kemasan: ([0-9]+) (butir|gram)';
+ALTER TABLE "conservation_campaigns" ADD COLUMN "summary" TEXT, ADD COLUMN "activity_focus" TEXT;
+UPDATE "conservation_campaigns" SET summary = 'Dukung pendataan, penyimpanan, dan penanaman benih Padi Pandan Wangi.', activity_focus = 'Penyimpanan dan penanaman' WHERE title = 'Jaga Benih Padi Pandan Wangi untuk Musim Tanam Mendatang';
+UPDATE "conservation_campaigns" SET summary = 'Dukung penanaman dan pengamatan benih Padi Rojolele.', activity_focus = 'Penanaman dan seleksi benih' WHERE title = 'Dukung Penanaman dan Seleksi Benih Padi Rojolele';
+UPDATE "conservation_campaigns" SET summary = 'Dukung pencatatan asal dan penyimpanan benih jagung lokal.', activity_focus = 'Pendataan dan penyimpanan' WHERE title = 'Dukung Pendataan dan Penyimpanan Benih Jagung Lokal';
+ALTER TABLE "donations" ADD COLUMN "message" VARCHAR(500);
+CREATE TABLE "product_images" ("image_id" TEXT NOT NULL, "product_id" TEXT NOT NULL, "image_url" TEXT NOT NULL, "image_type" TEXT NOT NULL, "display_order" INTEGER NOT NULL DEFAULT 0, CONSTRAINT "product_images_pkey" PRIMARY KEY ("image_id"), CONSTRAINT "product_images_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("product_id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE INDEX "product_images_product_id_display_order_idx" ON "product_images"("product_id", "display_order");
+CREATE TABLE "campaign_updates" ("update_id" TEXT NOT NULL, "campaign_id" TEXT NOT NULL, "title" TEXT NOT NULL, "content" TEXT NOT NULL, "published_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "image_url" TEXT, CONSTRAINT "campaign_updates_pkey" PRIMARY KEY ("update_id"), CONSTRAINT "campaign_updates_campaign_id_fkey" FOREIGN KEY ("campaign_id") REFERENCES "conservation_campaigns"("campaign_id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE INDEX "campaign_updates_campaign_id_published_at_idx" ON "campaign_updates"("campaign_id", "published_at");
+ALTER TABLE "product_images" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "campaign_updates" ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE "product_images", "campaign_updates" FROM anon, authenticated;

@@ -151,7 +151,7 @@ export const createOrder = async (req, res, next) => {
 			// Kurangi stok ATOMIK (verifikasi + decrement dalam satu statement)
 			for (const item of items) {
 				const updated = await tx.product.updateMany({
-					where: { productId: item.productId, quantity: { gte: item.quantity } },
+					where: { productId: item.productId, status: 'ready', quantity: { gte: item.quantity } },
 					data: { quantity: { decrement: item.quantity } },
 				});
 				if (updated.count === 0) {
@@ -188,7 +188,7 @@ export const createOrder = async (req, res, next) => {
 			// Update payment with transaction reference
 			await tx.payment.update({
 				where: { paymentId: payment.paymentId },
-				data: { transactionReference: String(order.orderId) },
+				data: { transactionReference: `ORDER-${order.orderId}` },
 			});
 
 			return { order, payment };
@@ -246,26 +246,12 @@ export const createOrder = async (req, res, next) => {
 			notification_url: midtransParameter.notification_url,
 		});
 
-		const midtransTransaction = await snap.createTransaction(midtransParameter).catch(async (snapError) => {
-			// Snap gagal setelah order dibuat → rollback: kembalikan stok & tandai gagal
-			await prisma.$transaction(async (tx) => {
-				const items = await tx.orderItem.findMany({ where: { orderId: result.order.orderId } });
-				for (const item of items) {
-					await tx.product.update({
-						where: { productId: item.productId },
-						data: { quantity: { increment: item.quantity } },
-					});
-				}
-				await tx.payment.updateMany({
-					where: { orderId: result.order.orderId },
-					data: { paymentStatus: 'failed' },
-				});
-				await tx.order.update({
-					where: { orderId: result.order.orderId },
-					data: { orderStatus: 'cancelled' },
-				});
-			});
-			throw snapError;
+		const midtransTransaction = await snap.createTransaction(midtransParameter);
+		await prisma.payment.update({
+			where: { paymentId: result.payment.paymentId },
+			data: { transactionReference: `ORDER-${result.order.orderId}`, snapToken: midtransTransaction.token, snapRedirectUrl: midtransTransaction.redirect_url },
+		}).catch((error) => {
+			console.error('Payment token could not be saved; reconciliation required:', result.order.orderId, error.message);
 		});
 
 		return res.status(201).json({
@@ -305,22 +291,15 @@ export const updateOrderStatus = async (req, res, next) => {
             return res.status(404).json({ message: 'order not found' });
         }
 
-        // Pembatalan via admin juga harus mengembalikan stok (sekaligus mencegah double-restore)
-        if (orderStatus === 'cancelled' && existingOrder.orderStatus !== 'cancelled') {
-            const restored = await prisma.order.updateMany({
-                where: { orderId, orderStatus: { not: 'cancelled' } },
-                data: { orderStatus },
-            });
-            if (restored.count > 0) {
-                for (const item of existingOrder.orderItems) {
-                    await prisma.product.update({
-                        where: { productId: item.productId },
-                        data: { quantity: { increment: item.quantity } },
-                    });
-                }
+        if (orderStatus === 'cancelled') {
+            if (existingOrder.orderStatus === 'cancelled') {
+                return res.status(200).json({ message: 'order already cancelled', data: existingOrder });
             }
-            const order = await prisma.order.findUnique({ where: { orderId }, include: orderInclude });
-            return res.status(200).json({ message: 'order status updated successfully', data: order });
+            return cancelOrder(req, res, next);
+        }
+        if (existingOrder.orderStatus === 'cancelled' ||
+            (['confirmed', 'processing', 'shipped', 'delivered'].includes(orderStatus) && existingOrder.payment?.paymentStatus !== 'paid')) {
+            return res.status(409).json({ message: 'Order status is incompatible with its payment status' });
         }
 
         const order = await prisma.order.update({
@@ -343,25 +322,17 @@ export const deleteOrder = async (req, res, next) => {
         const { orderId } = req.params;
         const userId = req.user?.userId;
 
-        const existingOrder = await prisma.order.findUnique({ where: { orderId } });
+        const existingOrder = await prisma.order.findUnique({ where: { orderId }, include: { payment: true } });
         if (!existingOrder) {
             return res.status(404).json({ message: 'order not found' });
         }
         if(existingOrder.customerId !== userId && req.user?.role !== 'ADMIN'){
             return res.status(403).json({ message: 'Forbidden: You can only access your own order' });
         }
-        // Delete related order items, payment, and order atomically; restore stock first
-        const existingItems = await prisma.orderItem.findMany({ where: { orderId } });
+        if (existingOrder.orderStatus !== 'cancelled' || !['failed', 'cancelled', 'expired'].includes(existingOrder.payment?.paymentStatus)) {
+            return res.status(409).json({ message: 'Cancel an unpaid order before deleting it' });
+        }
         await prisma.$transaction(async (tx) => {
-            // Stok hanya dikembalikan jika pembayaran belum selesai
-            if (existingOrder.payment?.paymentStatus === 'pending' || ['failed', 'cancelled', 'expired'].includes(existingOrder.payment?.paymentStatus)) {
-                for (const item of existingItems) {
-                    await tx.product.update({
-                        where: { productId: item.productId },
-                        data: { quantity: { increment: item.quantity } },
-                    });
-                }
-            }
             await tx.orderItem.deleteMany({ where: { orderId } });
             await tx.payment.deleteMany({ where: { orderId } });
             await tx.order.delete({ where: { orderId } });
@@ -398,24 +369,16 @@ export const getOrderPaymentToken = async (req, res, next) => {
         const diffHours = (now - createdAt) / (1000 * 60 * 60);
 
         if (diffHours > 24) {
-            await prisma.order.update({
-                where: { orderId },
-                data: { orderStatus: 'expired' },
-            });
-            return res.status(400).json({ message: 'Order has expired, please create a new order' });
+            return res.status(400).json({ message: 'Payment token has expired; cancel the order and create a new order' });
         }
-
-        const midtransTransaction = await snap.createTransaction({
-            transaction_details: {
-                order_id: order.payment.transactionReference,
-                gross_amount: order.totalPrice,
-            },
-        });
+        if (!order.payment.snapToken) {
+            return res.status(409).json({ message: 'Payment token unavailable; cancel the order and create a new order' });
+        }
 
         return res.json({
             data: {
-                token: midtransTransaction.token,
-                redirect_url: midtransTransaction.redirect_url,
+                token: order.payment.snapToken,
+                redirect_url: order.payment.snapRedirectUrl,
             }
         });
 	} catch (error) {
@@ -449,6 +412,14 @@ export const cancelOrder = async (req, res, next) => {
             });
         }
 
+        // Confirm cancellation with Midtrans before releasing reserved stock.
+        try {
+            await snap.transaction.cancel(`ORDER-${orderId}`);
+        } catch (error) {
+            console.warn('Midtrans cancellation failed:', error.message);
+            return res.status(409).json({ message: 'Payment cancellation could not be confirmed; order remains pending' });
+        }
+
         // Atomic guard: hanya cancel jika pembayaran masih pending (mencegah race dengan webhook).
         // Stok dikembalikan di transaksi yang sama agar tidak hangus.
         await prisma.$transaction(async (tx) => {
@@ -478,14 +449,6 @@ export const cancelOrder = async (req, res, next) => {
             }
             throw txError;
         });
-
-        // Batalkan juga transaksi di sisi Midtrans agar tidak bisa dibayar lagi.
-        // Ini best-effort: kalau gagal, webhook tetap punya guard status cancelled.
-        try {
-            await snap.transaction.cancel(`ORDER-${orderId}`);
-        } catch (snapError) {
-            console.warn('Failed to cancel Midtrans transaction (webhook guard will handle it):', snapError.message || snapError);
-        }
 
         // ✅ Fetch updated order dengan includes
         const cancelledOrder = await prisma.order.findUnique({

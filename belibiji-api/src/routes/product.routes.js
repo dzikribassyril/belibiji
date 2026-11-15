@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createProduct, deleteProduct, getPopularProducts, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
+import { addProductImage, createProduct, deleteProduct, getPopularProducts, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import upload from "../middleware/upload.middleware.js";
 import { getProductCertification, reviewProductCertification, downloadCertificate } from '../controllers/certification.controller.js';
@@ -291,6 +291,9 @@ productRoute.get('/:productId/certification/document', authenticate, authorizeAd
  *         $ref: '#/components/responses/BadRequest'
 */
 productRoute.get('/',getProducts);
+productRoute.get('/admin/all', authenticate, authorizeAdmin, getProducts);
+productRoute.get('/admin/:productId', authenticate, authorizeAdmin, getProductById);
+productRoute.post('/admin/:productId/images', authenticate, authorizeAdmin, addProductImage);
 /**
  * @swagger
  * /api/v1/product/popular:

@@ -2,6 +2,7 @@ interface Campaign {
   campaignId: string;
   title: string;
   description: string;
+  summary?: string | null;
   targetAmount: number;
   collectedAmount: number;
   image_url?: string;
@@ -44,7 +45,7 @@ export default function CampaignCard({ campaign, onClick }: CampaignCardProps) {
           {campaign.title}
         </h3>
         <p className="text-xs md:text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-2 min-h-[2rem] md:min-h-[2.5rem]">
-          {campaign.description}
+          {campaign.summary || campaign.description}
         </p>
 
         {/* Progress Bar */}

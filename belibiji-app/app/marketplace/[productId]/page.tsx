@@ -55,6 +55,10 @@ interface Product {
   price: number;
   quantity: number;
   imageUrl: string | null;
+  packageQuantity?: number | null;
+  packageUnit?: string | null;
+  plantingNote?: string | null;
+  images?: { imageId: string; imageUrl: string; imageType: string }[];
   description: string | null;
   createdAt: string;
   supplier: Supplier;
@@ -97,6 +101,7 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [addingToCart, setAddingToCart] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
@@ -246,11 +251,11 @@ export default function ProductDetail() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           {/* Product Image Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm flex items-center justify-center transition-colors">
-            {product.imageUrl ? (
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center transition-colors">
+            {selectedImage || product.imageUrl ? (
               <div className="relative w-full h-96">
                 <Image
-                  src={product.imageUrl}
+                  src={selectedImage || product.imageUrl || ''}
                   alt={product.productName}
                   fill
                   priority
@@ -265,6 +270,10 @@ export default function ProductDetail() {
                 </div>
               </div>
             )}
+            {(product.images?.length ?? 0) > 0 && <div className="flex flex-wrap gap-3 mt-4" aria-label="Galeri produk">
+              {product.imageUrl && <button type="button" onClick={() => setSelectedImage(null)} className="min-h-11 px-3 border rounded-lg">Gambar utama</button>}
+              {product.images?.map((image, index) => <button type="button" key={image.imageId} onClick={() => setSelectedImage(image.imageUrl)} className="min-h-11 px-3 border rounded-lg">{image.imageType} {index + 1}</button>)}
+            </div>}
           </div>
 
           {/* Product Info Section */}
@@ -310,6 +319,8 @@ export default function ProductDetail() {
               <p className="text-gray-700 dark:text-gray-300">
                 Stok Tersedia: <span className="font-bold text-gray-900 dark:text-white">{product.quantity} unit</span>
               </p>
+              {product.packageQuantity && product.packageUnit && <p className="text-gray-700 dark:text-gray-300 mt-2">Isi kemasan: {product.packageQuantity} {product.packageUnit}</p>}
+              {product.plantingNote && <p className="text-gray-700 dark:text-gray-300 mt-2">Petunjuk tanam: {product.plantingNote}</p>}
             </div>
 
             {/* Description */}

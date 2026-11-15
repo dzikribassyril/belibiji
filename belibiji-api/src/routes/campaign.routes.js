@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
 	createConservationCampaign,
+	createCampaignUpdate,
 	deleteConservationCampaign,
 	getConservationCampaign,
 	getConservationCampaignById,
@@ -22,6 +23,8 @@ import { midtransNotification } from "../controllers/midtrans.controller.js";
 import upload from "../middleware/upload.middleware.js";
 
 const campaignRoute = Router();
+campaignRoute.get('/admin/conservations', authenticate, authorizeAdmin, getConservationCampaign);
+campaignRoute.post('/admin/conservations/:campaignId/updates', authenticate, authorizeAdmin, createCampaignUpdate);
 
 /**
  * @swagger

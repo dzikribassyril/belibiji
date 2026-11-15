@@ -217,11 +217,6 @@ export const deleteUserById = async (req, res, next) => {
         where: { userId },
       });
 
-      // Delete donations
-      await tx.donation.deleteMany({
-        where: { userId },
-      });
-
       // Delete supplier if exists
       await tx.supplier.deleteMany({
         where: { userId },
