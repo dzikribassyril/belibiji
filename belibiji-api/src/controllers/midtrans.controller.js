@@ -28,9 +28,11 @@ export const midtransNotification = async (req, res, next) => {
       paymentStatus = 'paid';
     } else if (transaction_status === 'settlement') {
       paymentStatus = 'paid';
-    } else if (['cancelled', 'deny'].includes(transaction_status)) {
+    } else if (transaction_status === 'deny') {
       paymentStatus = 'failed';
-    } else if (transaction_status === 'expired') {
+    } else if (['cancel', 'cancelled'].includes(transaction_status)) {
+      paymentStatus = 'cancelled';
+    } else if (['expire', 'expired'].includes(transaction_status)) {
       paymentStatus = 'expired';
     }
 
@@ -71,14 +73,18 @@ export const midtransNotification = async (req, res, next) => {
 
       // Transaksi atomik: update donasi + increment collectedAmount bersamaan
       await prisma.$transaction(async (tx) => {
-        const updatedDonation = await tx.donation.update({
-          where: { donationId },
+        const updatedDonation = await tx.donation.updateMany({
+          where: { donationId, paymentStatus: 'pending' },
           data: {
             paymentStatus,
             paymentMethod: payment_type,
             ...(paymentStatus === 'paid' && { paymentDate: new Date() }),
           },
         });
+
+        // Concurrent notifications may both have read pending before this
+        // transaction. Only the request that wins this update adjusts totals.
+        if (updatedDonation.count === 0) return;
 
         if (paymentStatus === 'paid' && oldPaymentStatus !== 'paid') {
           await tx.conservationCampaign.update({
@@ -101,7 +107,7 @@ export const midtransNotification = async (req, res, next) => {
         console.log('Donation Updated:', {
           donationId,
           oldStatus: oldPaymentStatus,
-          newStatus: updatedDonation.paymentStatus,
+          newStatus: paymentStatus,
           amount: donation.amount,
         });
       });
