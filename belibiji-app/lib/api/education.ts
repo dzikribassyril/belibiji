@@ -162,7 +162,7 @@ export async function getEducationArticles(params?: {
 
     if (Array.isArray(json.data) && json.data.length > 0) {
       const serverArticles: EducationArticle[] = json.data.map(mapBackendArticleToEducationArticle);
-      const customArticles = getLocalCustomArticles();
+      const customArticles = getLocalCustomArticles().map(mapBackendArticleToEducationArticle);
       const deletedIds = getLocalDeletedArticleIds();
 
       // Merge custom articles (replace or prepend)
@@ -182,7 +182,7 @@ export async function getEducationArticles(params?: {
   }
 
   // Graceful client fallback using staticArticles & local custom
-  const customArticles = getLocalCustomArticles();
+  const customArticles = getLocalCustomArticles().map(mapBackendArticleToEducationArticle);
   const deletedIds = getLocalDeletedArticleIds();
   const baseMap = new Map<string, EducationArticle>();
   customArticles.forEach((a) => baseMap.set(a.id, a));
@@ -207,8 +207,8 @@ export async function getEducationArticles(params?: {
       (a) =>
         a.title.toLowerCase().includes(q) ||
         a.summary.toLowerCase().includes(q) ||
-        a.author.name.toLowerCase().includes(q) ||
-        a.tags.some((t) => t.toLowerCase().includes(q))
+        (a.author?.name || (a as any).authorName || '').toLowerCase().includes(q) ||
+        (a.tags && a.tags.some((t) => t.toLowerCase().includes(q)))
     );
   }
   if (params?.sortBy === 'popular') {
@@ -486,6 +486,11 @@ export async function updateEducationArticle(
   const updatedData: any = {
     ...articleData,
     imageUrl: localPreviewUrl || articleData.imageUrl,
+    author: {
+      name: articleData.authorName || articleData.author?.name || 'Pakar Agronomi BeliBiji',
+      role: articleData.authorRole || articleData.author?.role || 'Spesialis Budidaya',
+      avatar: articleData.authorAvatar || articleData.author?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+    },
     id,
   };
   saveLocalCustomArticle(updatedData);

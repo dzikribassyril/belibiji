@@ -287,8 +287,15 @@ export default function Marketplace() {
         <div className="mb-12">
           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide mb-6">Populer</h2>
           {popularLoading ? (
-            <div className="text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
-              Memuat produk populer...
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="rounded-3xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm animate-pulse">
+                  <div className="h-48 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                  <div className="h-3 w-1/2 rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-6 w-1/3 rounded bg-gray-200 dark:bg-gray-700" />
+                </div>
+              ))}
             </div>
           ) : popularProducts.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -332,14 +339,33 @@ export default function Marketplace() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide">Semua Produk</h2>
           
-          <input
-            type="text"
-            placeholder="Cari produk di sini..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={handleSearchRedirect}
-            className="w-full md:w-96 px-5 py-2.5 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-full outline-none text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-all shadow-sm"
-          />
+          <div className="relative w-full md:w-96">
+            <input
+              type="text"
+              placeholder="Cari benih, varietas, atau kategori..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleSearchRedirect}
+              className="w-full pl-11 pr-10 py-2.5 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-full outline-none text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-green-500 focus:ring-4 focus:ring-green-100 dark:focus:ring-green-900 transition-all shadow-xs"
+            />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.2} stroke="currentColor" className="w-5 h-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+              </svg>
+            </div>
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full p-1 transition"
+                title="Hapus pencarian"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                  <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Category Tabs */}
@@ -376,9 +402,17 @@ export default function Marketplace() {
               <motion.div 
                 key="loading"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                className="text-center py-20 text-gray-500 dark:text-gray-400"
+                className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
               >
-                Memuat produk...
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <div key={n} className="rounded-3xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm animate-pulse">
+                    <div className="h-52 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                    <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                    <div className="h-3 w-1/2 rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                    <div className="h-6 w-1/3 rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                    <div className="h-9 w-full rounded-xl bg-gray-200 dark:bg-gray-700" />
+                  </div>
+                ))}
               </motion.div>
             ) : (
               <motion.div 
@@ -391,11 +425,18 @@ export default function Marketplace() {
               >
                 {displayProducts
                   .filter(p => {
-                    if (selectedCategory === 'all') return true;
-                    if (p.category === selectedCategory) return true;
-                    if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
-                    if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
-                    return false;
+                    const matchCat =
+                      selectedCategory === 'all' ||
+                      p.category === selectedCategory ||
+                      (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) ||
+                      (selectedCategory === 'vegetable' && p.category === 'Sayuran');
+                    const q = searchTerm.trim().toLowerCase();
+                    const matchQuery =
+                      !q ||
+                      p.productName.toLowerCase().includes(q) ||
+                      (p.variety?.name || '').toLowerCase().includes(q) ||
+                      (CATEGORY_MAP[p.category] || p.category).toLowerCase().includes(q);
+                    return matchCat && matchQuery;
                   })
                   .map((product) => (
                   <SeedCard
@@ -416,14 +457,21 @@ export default function Marketplace() {
                 ))}
                 
                 {displayProducts.filter(p => {
-                    if (selectedCategory === 'all') return true;
-                    if (p.category === selectedCategory) return true;
-                    if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
-                    if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
-                    return false;
+                    const matchCat =
+                      selectedCategory === 'all' ||
+                      p.category === selectedCategory ||
+                      (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) ||
+                      (selectedCategory === 'vegetable' && p.category === 'Sayuran');
+                    const q = searchTerm.trim().toLowerCase();
+                    const matchQuery =
+                      !q ||
+                      p.productName.toLowerCase().includes(q) ||
+                      (p.variety?.name || '').toLowerCase().includes(q) ||
+                      (CATEGORY_MAP[p.category] || p.category).toLowerCase().includes(q);
+                    return matchCat && matchQuery;
                 }).length === 0 && (
                    <div className="col-span-full text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700">
-                     Belum ada produk di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
+                     Belum ada produk yang cocok {searchTerm ? `dengan "${searchTerm}" ` : ''}di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
                    </div>
                 )}
               </motion.div>

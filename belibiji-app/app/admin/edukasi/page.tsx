@@ -155,8 +155,8 @@ export default function AdminEdukasiPage() {
         !search ||
         art.title.toLowerCase().includes(search.toLowerCase()) ||
         art.summary.toLowerCase().includes(search.toLowerCase()) ||
-        art.author.name.toLowerCase().includes(search.toLowerCase()) ||
-        art.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()));
+        (art.author?.name || (art as any).authorName || '').toLowerCase().includes(search.toLowerCase()) ||
+        (art.tags && art.tags.some((t) => t.toLowerCase().includes(search.toLowerCase())));
 
       const matchCategory =
         selectedCategory === 'all' ||
@@ -517,15 +517,15 @@ export default function AdminEdukasiPage() {
                         <div className="space-y-1 text-xs">
                           <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
                             <span>🌡️</span>
-                            <span className="font-semibold">{art.growthParameters.temperature.split('(')[0]}</span>
+                            <span className="font-semibold">{art.growthParameters.temperature?.split('(')[0] || '—'}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
                             <span>💧</span>
-                            <span className="font-semibold">{art.growthParameters.soilMoisture.split('(')[0]}</span>
+                            <span className="font-semibold">{art.growthParameters.soilMoisture?.split('(')[0] || '—'}</span>
                           </div>
                           <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 text-[11px]">
                             <span>⏳</span>
-                            <span>{art.growthParameters.germinationDays}</span>
+                            <span>{art.growthParameters.germinationDays || '—'}</span>
                           </div>
                         </div>
                       ) : (
@@ -536,8 +536,12 @@ export default function AdminEdukasiPage() {
                     {/* Penulis */}
                     <td className="px-5 py-4">
                       <div className="text-xs">
-                        <div className="font-bold text-gray-900 dark:text-white">{art.author.name}</div>
-                        <div className="text-gray-400 text-[11px] line-clamp-1">{art.author.role}</div>
+                        <div className="font-bold text-gray-900 dark:text-white">
+                          {art.author?.name || (art as any).authorName || 'Pakar Agronomi'}
+                        </div>
+                        <div className="text-gray-400 text-[11px] line-clamp-1">
+                          {art.author?.role || (art as any).authorRole || 'Spesialis Budidaya'}
+                        </div>
                       </div>
                     </td>
 

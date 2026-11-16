@@ -54,7 +54,7 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
   return (
     <article
       onClick={() => onClick(article.id)}
-      className="group relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700/80 shadow-sm hover:shadow-xl dark:hover:shadow-gray-900/60 transition-all duration-300 cursor-pointer overflow-hidden transform hover:-translate-y-1"
+      className="group relative flex flex-col justify-between bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden transform hover:-translate-y-1"
     >
       {/* Cover Image & Overlays */}
       <div className="relative h-52 w-full overflow-hidden bg-gray-100 dark:bg-gray-700">
@@ -69,28 +69,28 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
         />
 
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
         {/* Badges Top */}
         <div className="absolute top-3 left-3 right-3 flex justify-between items-center pointer-events-none">
-          <span className="px-3 py-1 text-xs font-bold rounded-full bg-white/95 dark:bg-gray-900/90 text-green-800 dark:text-green-300 shadow-md backdrop-blur-sm border border-white/50 dark:border-gray-700">
+          <span className="px-3 py-1 text-xs font-bold rounded-full bg-white dark:bg-gray-900 text-green-800 dark:text-green-300 shadow-md border border-gray-100 dark:border-gray-700">
             {article.category}
           </span>
         </div>
 
         {/* Author Pill Bottom */}
-        <div className="absolute bottom-3 left-3 flex items-center gap-2 pointer-events-none">
+        <div className="absolute bottom-3 left-3 flex items-center gap-2 pointer-events-none bg-black/50 px-2.5 py-1.5 rounded-full">
           <img
-            src={article.author.avatar}
-            alt={article.author.name}
+            src={article.author?.avatar || '/asset/belibiji-logo.png'}
+            alt={article.author?.name || 'Penulis'}
             className="w-7 h-7 rounded-full object-cover border-2 border-white shadow-sm"
             onError={(e) => {
               (e.target as HTMLImageElement).src = '/asset/belibiji-logo.png';
             }}
           />
-          <div className="text-white text-xs drop-shadow-sm font-medium">
-            <span className="block font-semibold leading-tight">{article.author.name}</span>
-            <span className="text-[10px] text-gray-200">{article.author.role}</span>
+          <div className="text-white text-xs font-medium pr-1">
+            <span className="block font-semibold leading-tight">{article.author?.name || 'Pakar Agronomi'}</span>
+            <span className="text-[10px] text-gray-200">{article.author?.role || 'Agronomist'}</span>
           </div>
         </div>
       </div>
@@ -100,7 +100,7 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
         <div>
           {/* Published Date */}
           <div className="flex items-center justify-between gap-2 mb-3">
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
+            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
               {article.publishedAt}
             </span>
           </div>
@@ -111,7 +111,7 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
           </h3>
 
           {/* Summary */}
-          <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 leading-relaxed mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed mb-4">
             {article.summary}
           </p>
 
@@ -120,7 +120,7 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
             {article.tags.slice(0, 3).map((tag, idx) => (
               <span
                 key={idx}
-                className="text-[11px] font-medium text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-700/60 hover:bg-green-50 dark:hover:bg-green-900/30 hover:text-green-700 dark:hover:text-green-400 px-2 py-0.5 rounded-md transition"
+                className="text-[11px] font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-green-100 dark:hover:bg-green-900 hover:text-green-800 dark:hover:text-green-300 px-2.5 py-0.5 rounded-md transition"
               >
                 #{tag}
               </span>
@@ -145,8 +145,8 @@ export default function EducationCard({ article, onClick }: EducationCardProps) 
               onClick={handleLike}
               className={`flex items-center gap-1.5 transition px-2.5 py-1 rounded-full cursor-pointer ${
                 isLiked
-                  ? 'text-red-500 bg-red-50 dark:bg-red-950/40 font-semibold'
-                  : 'text-gray-400 hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  ? 'text-red-600 dark:text-red-300 bg-red-100 dark:bg-red-900 font-semibold'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-red-500 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
               title="Sukai panduan ini"
             >

@@ -158,6 +158,9 @@ export default function ProductDetail() {
 
       // Save to cookie
       document.cookie = `belibiji_cart=${encodeURIComponent(JSON.stringify(cart))}; path=/`;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('belibiji_cart_updated'));
+      }
 
       setShowSuccessModal(true);
       setQuantity(1);

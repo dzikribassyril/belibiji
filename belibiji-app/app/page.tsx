@@ -297,16 +297,36 @@ export default function MainPage() {
       <Header />
 
       {/* Hero Section */}
-      <section className="flex flex-col items-center justify-center text-center py-20 px-5 bg-white" style={{
+      <section className="flex flex-col items-center justify-center text-center py-24 px-5 bg-white" style={{
         backgroundImage:
-          "linear-gradient(to right, rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/asset/home.png')",
+          "linear-gradient(to right, rgba(15,23,42,0.7), rgba(22,101,52,0.55)), url('/asset/home.png')",
         backgroundPosition: 'right 60%',
         backgroundSize: 'cover',
       }}>
         <FadeIn direction="up" delay={0.1} duration={0.8}>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-green-100 mt-4 mb-8 mx-0 leading-tight drop-shadow-lg max-w-4xl">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-400 text-gray-900 text-xs font-extrabold uppercase tracking-wider shadow-sm">
+            🌱 Ekosistem Benih &amp; Pertanian Berkelanjutan
+          </span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mt-5 mb-5 mx-auto leading-tight drop-shadow-lg max-w-4xl">
             Solusi Benih Unggul dalam Satu Genggaman.
           </h1>
+          <p className="text-base md:text-lg text-gray-100 max-w-2xl mx-auto mb-8 leading-relaxed">
+            Temukan benih bersertifikasi langsung dari penangkar terpercaya, pelajari panduan agronomi, dan dukung pelestarian varietas lokal Indonesia.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button
+              onClick={() => router.push('/marketplace')}
+              className="px-7 py-3.5 rounded-full bg-gradient-to-r from-yellow-400 to-green-500 text-white font-extrabold text-sm md:text-base shadow-lg hover:brightness-105 hover:scale-105 transition cursor-pointer"
+            >
+              Jelajahi Marketplace →
+            </button>
+            <button
+              onClick={() => router.push('/edukasi')}
+              className="px-7 py-3.5 rounded-full bg-white text-green-900 font-extrabold text-sm md:text-base shadow-md hover:bg-green-50 transition cursor-pointer"
+            >
+              📖 Panduan Menanam
+            </button>
+          </div>
         </FadeIn>
       </section>
 
@@ -317,14 +337,23 @@ export default function MainPage() {
             <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-wide">Benih Populer</h2>
             <button
               onClick={() => router.push('/marketplace')}
-              className="text-green-600 font-bold hover:underline text-sm"
+              className="text-green-600 dark:text-green-400 font-bold hover:underline text-sm"
             >
               Lihat Semua →
             </button>
           </div>
 
           {popularLoading ? (
-            <div className="text-center py-10 text-gray-400 italic">Memuat benih unggul...</div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="rounded-3xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4 animate-pulse">
+                  <div className="h-44 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                  <div className="h-3 w-1/2 rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-6 w-1/3 rounded bg-gray-200 dark:bg-gray-700" />
+                </div>
+              ))}
+            </div>
           ) : popularProducts.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {popularProducts.slice(0, 4).map((seed, index) => (
@@ -389,7 +418,16 @@ export default function MainPage() {
           </div>
 
           {campaignLoading ? (
-            <div className="text-center py-10 text-gray-400 italic">Memuat kampanye...</div>
+            <div className="grid gap-6 md:grid-cols-3">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="rounded-3xl bg-white dark:bg-gray-800 p-5 shadow-md animate-pulse">
+                  <div className="h-40 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-5 w-3/4 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                  <div className="h-3 w-full rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700" />
+                </div>
+              ))}
+            </div>
           ) : campaigns.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-3">
               {campaigns.map((campaign, index) => (
@@ -584,42 +622,58 @@ export default function MainPage() {
 
       {/* Product Detail Modal */}
       {selectedSeed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xl h-full max-h-[85vh] flex flex-col rounded-3xl bg-white p-6 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setSelectedSeed(null)}
+        >
+          <div
+            className="w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-gray-800 p-6 shadow-2xl border border-gray-100 dark:border-gray-700"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between gap-4 flex-shrink-0 mb-4">
               <div>
-                <p className="text-xs tracking-[0.3em] text-green-600 font-bold">Detail Produk</p>
-                <h3 className="mt-1 text-2xl font-black text-gray-900">{selectedSeed.productName}</h3>
+                <p className="text-xs uppercase tracking-[0.2em] text-green-600 dark:text-green-400 font-bold">Detail Produk</p>
+                <h3 className="mt-1 text-2xl font-black text-gray-900 dark:text-white">{selectedSeed.productName}</h3>
               </div>
-              <button onClick={() => setSelectedSeed(null)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:bg-red-100 transition">✕</button>
+              <button
+                onClick={() => setSelectedSeed(null)}
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-red-100 dark:hover:bg-red-900 hover:text-red-600 transition"
+              >
+                ✕
+              </button>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 flex-shrink-0">
-              <div className="rounded-2xl overflow-hidden bg-gray-100 h-44 border">
-                <img src={selectedSeed.imageUrl || '/asset/placeholder.jpg'} alt={selectedSeed.productName} className="h-full w-full object-cover" />
+              <div className="rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-700 h-44 border border-gray-200 dark:border-gray-600">
+                <img
+                  src={selectedSeed.imageUrl || '/asset/placeholder.jpg'}
+                  alt={selectedSeed.productName}
+                  onError={(e) => { e.currentTarget.src = '/asset/placeholder.jpg'; }}
+                  className="h-full w-full object-cover"
+                />
               </div>
-              <div className="space-y-3">
-                <div className="rounded-xl bg-green-50 p-3 border border-green-100">
-                  <p className="text-[10px] text-gray-400 font-bold tracking-wider">Kategori</p>
-                  <p className="font-bold text-gray-900">{selectedSeed.category}</p>
+              <div className="space-y-2.5">
+                <div className="rounded-xl bg-green-50 dark:bg-gray-900 p-3 border border-green-100 dark:border-gray-700">
+                  <p className="text-[10px] uppercase text-gray-500 dark:text-gray-400 font-bold tracking-wider">Kategori</p>
+                  <p className="font-bold text-gray-900 dark:text-white">{CATEGORY_MAP[selectedSeed.category] || selectedSeed.category}</p>
                 </div>
-                <div className="rounded-xl bg-yellow-50 p-3 border border-yellow-100">
-                  <p className="text-[10px] text-gray-400 font-bold tracking-wider">Harga</p>
-                  <p className="font-bold text-yellow-700">Rp {selectedSeed.price.toLocaleString('id-ID')}</p>
+                <div className="rounded-xl bg-yellow-50 dark:bg-gray-900 p-3 border border-yellow-100 dark:border-gray-700">
+                  <p className="text-[10px] uppercase text-gray-500 dark:text-gray-400 font-bold tracking-wider">Harga</p>
+                  <p className="font-bold font-mono text-yellow-700 dark:text-yellow-400">Rp {selectedSeed.price.toLocaleString('id-ID')}</p>
                 </div>
-                <div className="rounded-xl bg-green-50 p-3 border border-green-100 flex flex-col justify-center">
-                  <p className="text-[10px] text-gray-400 font-bold tracking-wider mb-2">Jumlah Beli</p>
+                <div className="rounded-xl bg-green-50 dark:bg-gray-900 p-3 border border-green-100 dark:border-gray-700 flex flex-col justify-center">
+                  <p className="text-[10px] uppercase text-gray-500 dark:text-gray-400 font-bold tracking-wider mb-1.5">Jumlah Beli</p>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setBuyQty(Math.max(1, buyQty - 1))}
-                      className="w-6 h-6 rounded-md bg-white border border-green-200 shadow-sm flex items-center justify-center font-bold text-green-700 hover:bg-green-100"
+                      className="w-7 h-7 rounded-md bg-white dark:bg-gray-800 border border-green-200 dark:border-gray-600 shadow-xs flex items-center justify-center font-bold text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-gray-700"
                     >
                       −
                     </button>
-                    <span className="font-bold text-gray-900 w-6 text-center">{buyQty}</span>
+                    <span className="font-bold text-gray-900 dark:text-white w-6 text-center">{buyQty}</span>
                     <button
-                      onClick={() => setBuyQty(Math.min(selectedSeed.quantity, buyQty + 1))}
-                      className="w-6 h-6 rounded-md bg-white border border-green-200 shadow-sm flex items-center justify-center font-bold text-green-700 hover:bg-green-100"
+                      onClick={() => setBuyQty(Math.min(selectedSeed.quantity || 99, buyQty + 1))}
+                      className="w-7 h-7 rounded-md bg-white dark:bg-gray-800 border border-green-200 dark:border-gray-600 shadow-xs flex items-center justify-center font-bold text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-gray-700"
                     >
                       +
                     </button>
@@ -627,22 +681,30 @@ export default function MainPage() {
                 </div>
               </div>
 
-              <div className="col-span-2 sm:col-span-2 rounded-xl bg-gray-50 p-3 border border-gray-200 flex justify-between items-center mt-2">
-                <span className="text-xs font-bold text-gray-500 tracking-wider">Total Harga</span>
-                <span className="text-lg font-black text-green-600">Rp {(selectedSeed.price * buyQty).toLocaleString('id-ID')}</span>
+              <div className="col-span-2 sm:col-span-2 rounded-xl bg-gray-50 dark:bg-gray-900 p-3 border border-gray-200 dark:border-gray-700 flex justify-between items-center mt-1">
+                <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total Harga</span>
+                <span className="text-lg font-black font-mono text-green-600 dark:text-green-400">Rp {(selectedSeed.price * buyQty).toLocaleString('id-ID')}</span>
               </div>
             </div>
 
-            <div className="mt-6 rounded-2xl bg-gray-50 p-4 border border-gray-200 flex flex-col flex-grow min-h-0">
-              <p className="text-xs font-bold text-gray-400 mb-2">Deskripsi Produk</p>
-              <div className="overflow-y-auto pr-2 text-sm text-gray-700 leading-relaxed">
-                {selectedSeed.description}
+            <div className="mt-4 rounded-2xl bg-gray-50 dark:bg-gray-900 p-4 border border-gray-200 dark:border-gray-700 flex flex-col flex-grow min-h-0">
+              <div className="flex items-center justify-between mb-1.5">
+                <p className="text-xs font-bold text-gray-500 dark:text-gray-400">Deskripsi Produk</p>
+                <button
+                  onClick={() => router.push(`/marketplace/${selectedSeed.productId}`)}
+                  className="text-xs font-bold text-green-600 dark:text-green-400 hover:underline"
+                >
+                  Lihat Halaman Lengkap &amp; Ulasan →
+                </button>
+              </div>
+              <div className="overflow-y-auto pr-2 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                {selectedSeed.description || 'Benih pilihan berkualitas tinggi dari mitra penangkar BeliBiji.'}
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t flex flex-col gap-3 flex-shrink-0">
-              <button onClick={handleAddToCart} className="w-full rounded-xl border-2 border-green-500 bg-transparent py-2.5 text-sm font-bold text-green-600 dark:text-green-400 transition hover:bg-green-50 dark:hover:bg-green-900/20">Tambah ke Keranjang</button>
-              <button onClick={handleBuyNowModal} className="w-full rounded-xl bg-green-600 py-3 text-sm font-bold text-white transition hover:bg-green-700 shadow-md">Beli Sekarang</button>
+            <div className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-700 flex sm:flex-row flex-col gap-3 flex-shrink-0">
+              <button onClick={handleAddToCart} className="flex-1 rounded-xl border-2 border-green-500 bg-transparent py-2.5 text-sm font-bold text-green-600 dark:text-green-400 transition hover:bg-green-50 dark:hover:bg-gray-700">Tambah ke Keranjang</button>
+              <button onClick={handleBuyNowModal} className="flex-1 rounded-xl bg-green-600 py-3 text-sm font-bold text-white transition hover:bg-green-700 shadow-md">Beli Sekarang</button>
             </div>
           </div>
         </div>

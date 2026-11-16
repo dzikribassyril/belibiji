@@ -116,8 +116,8 @@ function EdukasiContent() {
         article.title.toLowerCase().includes(q) ||
         article.summary.toLowerCase().includes(q) ||
         article.category.toLowerCase().includes(q) ||
-        article.author.name.toLowerCase().includes(q) ||
-        article.tags.some((tag) => tag.toLowerCase().includes(q));
+        (article.author?.name || (article as any).authorName || '').toLowerCase().includes(q) ||
+        (article.tags && article.tags.some((tag) => tag.toLowerCase().includes(q)));
 
       return matchCategory && matchSearch;
     }).sort((a, b) => {
@@ -146,7 +146,7 @@ function EdukasiContent() {
         }}
       >
         <div className="max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full bg-yellow-400/90 text-gray-900 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 mb-4 rounded-full bg-yellow-400 text-gray-900 text-xs font-bold uppercase tracking-wider shadow-sm">
             <span>🌱</span> Pusat Literasi &amp; Edukasi Pertanian
           </div>
           <h1 className="text-4xl md:text-6xl mb-4 font-black tracking-tight leading-tight">
@@ -203,9 +203,9 @@ function EdukasiContent() {
           </div>
         </div>
 
-        {/* Natural Category Icons & Sort Controls (No Slider, No Text) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-3.5 sm:p-4 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
-          {/* Natural Icon-Only Buttons */}
+        {/* Category Pills & Sort Controls */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-4 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700">
+          {/* Category Pill Buttons (Icon + Name) */}
           <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
               const catId = cat.slug || cat.id;
@@ -217,21 +217,17 @@ function EdukasiContent() {
                   onClick={() => handleCategoryChange(catId)}
                   title={cat.name}
                   aria-label={cat.name}
-                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                  className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'bg-green-600 dark:bg-green-500 text-white shadow-md shadow-green-600/30 scale-105 ring-2 ring-green-400/80 dark:ring-green-300'
-                      : 'bg-gray-50 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-950/40 hover:scale-105 border border-gray-200/70 dark:border-gray-600/70'
+                      ? 'bg-green-600 dark:bg-green-500 text-white shadow-md ring-2 ring-green-300 dark:ring-green-400'
+                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-green-50 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600'
                   }`}
                 >
-                  <span className="leading-none select-none">{cat.icon || '🌱'}</span>
+                  <span className="text-base leading-none select-none">{cat.icon || '🌱'}</span>
+                  <span>{(cat as any).label || cat.name}</span>
                 </button>
               );
             })}
-
-            {/* Subtle Active Category Name */}
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 pl-2">
-              {activeCategoryObj.name}
-            </span>
           </div>
 
           {/* Sort Filter */}

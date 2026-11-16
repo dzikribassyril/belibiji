@@ -176,7 +176,7 @@ export default function EducationDetailPage({ params }: PageProps) {
 
           <Link
             href="/edukasi"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 bg-green-50 dark:bg-green-900/30 px-3.5 py-1.5 rounded-full transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 dark:text-green-300 hover:text-green-800 dark:hover:text-green-200 bg-green-100 dark:bg-gray-700 px-3.5 py-1.5 rounded-full transition"
           >
             ← Kembali ke Edukasi
           </Link>
@@ -189,11 +189,11 @@ export default function EducationDetailPage({ params }: PageProps) {
         <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-gray-700 mb-8">
           {/* Metadata badges */}
           <div className="flex flex-wrap items-center gap-2.5 mb-4">
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">
               {article.category}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 font-medium bg-gray-50 dark:bg-gray-700/60 px-2.5 py-1 rounded-full">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 text-gray-400">
+            <span className="inline-flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 font-medium bg-gray-100 dark:bg-gray-700 px-2.5 py-1 rounded-full">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400">
                 <path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
                 <path fillRule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clipRule="evenodd" />
               </svg>
@@ -209,16 +209,16 @@ export default function EducationDetailPage({ params }: PageProps) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-gray-100 dark:border-gray-700">
             <div className="flex items-center gap-3">
               <img
-                src={article.author.avatar}
-                alt={article.author.name}
+                src={article.author?.avatar || '/asset/belibiji-logo.png'}
+                alt={article.author?.name || 'Penulis'}
                 className="w-11 h-11 rounded-full object-cover border-2 border-green-400"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = '/asset/belibiji-logo.png';
                 }}
               />
               <div>
-                <h4 className="font-bold text-gray-900 dark:text-white text-sm">{article.author.name}</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{article.author.role}</p>
+                <h4 className="font-bold text-gray-900 dark:text-white text-sm">{article.author?.name || 'Pakar Agronomi'}</h4>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{article.author?.role || 'Agronomist BeliBiji'}</p>
               </div>
             </div>
 
@@ -228,8 +228,8 @@ export default function EducationDetailPage({ params }: PageProps) {
                 onClick={handleToggleLike}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
                   isLiked
-                    ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50'
-                    : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
+                    ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200 border-red-300 dark:border-red-700'
+                    : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
                 }`}
               >
                 <span>❤️ {currentLikes} Suka</span>
@@ -240,8 +240,8 @@ export default function EducationDetailPage({ params }: PageProps) {
                 onClick={handleToggleSave}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
                   saved
-                    ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700'
-                    : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
+                    ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 border-yellow-300 dark:border-yellow-700'
+                    : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
                 }`}
               >
                 <span>{saved ? '★ Tersimpan' : '☆ Simpan'}</span>
@@ -250,7 +250,7 @@ export default function EducationDetailPage({ params }: PageProps) {
               <button
                 type="button"
                 onClick={handleShare}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 bg-white dark:bg-gray-700 transition flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 bg-white dark:bg-gray-700 transition flex items-center gap-1.5 cursor-pointer"
               >
                 <span>🔗 {copied ? 'Tersalin!' : 'Bagikan'}</span>
               </button>
@@ -272,14 +272,14 @@ export default function EducationDetailPage({ params }: PageProps) {
 
         {/* Key Takeaways Callout Box */}
         {article.keyPoints && article.keyPoints.length > 0 && (
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-6 border-2 border-green-200 dark:border-green-800 mb-8 shadow-sm">
-            <div className="flex items-center gap-2 text-green-900 dark:text-green-300 font-bold text-base mb-3">
+          <div className="bg-emerald-50 dark:bg-gray-800 rounded-2xl p-6 border-2 border-emerald-300 dark:border-emerald-700 mb-8 shadow-sm">
+            <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-300 font-bold text-base mb-3">
               <span className="text-xl">💡</span> Poin Kunci Pembelajaran
             </div>
-            <ul className="space-y-2 text-sm text-green-950 dark:text-green-100 font-medium">
+            <ul className="space-y-2 text-sm text-gray-800 dark:text-gray-200 font-medium">
               {article.keyPoints.map((point, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="text-green-600 dark:text-green-400 font-bold mt-0.5">✓</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">✓</span>
                   <span>{point}</span>
                 </li>
               ))}
@@ -340,8 +340,8 @@ export default function EducationDetailPage({ params }: PageProps) {
 
           const target = getMarketplaceTarget();
           return (
-            <div className="bg-gradient-to-r from-yellow-100 via-green-100 to-emerald-100 dark:from-yellow-900/20 dark:via-green-900/20 dark:to-emerald-900/20 rounded-3xl p-6 md:p-8 text-center border border-green-200 dark:border-green-800 mb-12 shadow-sm">
-              <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center text-2xl mx-auto mb-3 shadow-xs">
+            <div className="bg-emerald-50 dark:bg-gray-800 rounded-3xl p-6 md:p-8 text-center border-2 border-emerald-200 dark:border-emerald-700 mb-12 shadow-sm">
+              <div className="w-12 h-12 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center text-2xl mx-auto mb-3 shadow-xs">
                 🌱
               </div>
               <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-2">

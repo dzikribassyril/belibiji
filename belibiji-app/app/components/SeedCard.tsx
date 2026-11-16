@@ -112,7 +112,7 @@ export default function SeedCard({
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 line-clamp-2">{subtitle}</p>
 
           <div className="mt-auto mb-4">
-            <span className="text-[22px] font-black text-green-600 dark:text-green-400">
+            <span className="text-[22px] font-black font-mono text-green-600 dark:text-green-400">
               {price.toString().toLowerCase().includes('rp') ? price : `Rp ${(priceNumber || parseInt(price.replace(/[^0-9]/g, '')) || 0).toLocaleString('id-ID')}`}
             </span>
           </div>

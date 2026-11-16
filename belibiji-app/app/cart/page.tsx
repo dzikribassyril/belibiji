@@ -95,9 +95,14 @@ export default function CartPage() {
                 {cartItems.map((item) => (
                   <div key={item.productId} className="bg-white dark:bg-gray-800 p-4 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-4 transition hover:shadow-md">
                     {/* Gambar/Emoji */}
-                    <div className="w-20 h-20 bg-green-100 dark:bg-green-900 rounded-2xl flex items-center justify-center text-4xl">
-                      {item.image && typeof item.image === 'string' && item.image.startsWith('http') ? (
-                        <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-2xl" />
+                    <div className="w-20 h-20 bg-green-100 dark:bg-green-900 rounded-2xl flex items-center justify-center text-4xl overflow-hidden shrink-0">
+                      {item.image && typeof item.image === 'string' && (item.image.startsWith('http') || item.image.startsWith('/')) ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          onError={(e) => { e.currentTarget.src = '/asset/placeholder.jpg'; }}
+                          className="w-full h-full object-cover rounded-2xl"
+                        />
                       ) : item.image ? (
                         item.image
                       ) : (
