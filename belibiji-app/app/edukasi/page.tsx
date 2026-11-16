@@ -28,13 +28,13 @@ function EdukasiContent() {
     setMounted(true);
 
     const handleStorageChange = () => {
-      getEducationArticles({ category: selectedCategory, q: searchTerm, sortBy }).then((arts) => {
+      getEducationArticles().then((arts) => {
         setArticles(arts);
       });
     };
     window.addEventListener('belibiji_edu_storage_change', handleStorageChange);
     return () => window.removeEventListener('belibiji_edu_storage_change', handleStorageChange);
-  }, [selectedCategory, searchTerm, sortBy]);
+  }, []);
 
   // Sync state if URL query params change
   useEffect(() => {
@@ -44,7 +44,7 @@ function EdukasiContent() {
     if (cat !== null) setSelectedCategory(cat);
   }, [searchParams]);
 
-  // Fetch categories & articles from API
+  // Fetch categories & all articles once from API (filtering/sorting is done client-side)
   useEffect(() => {
     let isSubscribed = true;
     
@@ -55,7 +55,7 @@ function EdukasiContent() {
     });
 
     setLoading(true);
-    getEducationArticles({ category: selectedCategory, q: searchTerm, sortBy })
+    getEducationArticles()
       .then((arts) => {
         if (isSubscribed) {
           setArticles(arts);
@@ -68,7 +68,7 @@ function EdukasiContent() {
     return () => {
       isSubscribed = false;
     };
-  }, [selectedCategory, searchTerm, sortBy]);
+  }, []);
 
   // Handle enter key search redirect/update URL
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -83,7 +83,7 @@ function EdukasiContent() {
     if (category && category !== 'all') params.set('category', category);
 
     const newQueryString = params.toString();
-    router.push(newQueryString ? `/edukasi?${newQueryString}` : '/edukasi');
+    router.push(newQueryString ? `/edukasi?${newQueryString}` : '/edukasi', { scroll: false });
   };
 
   const handleClearSearch = () => {
@@ -264,8 +264,20 @@ function EdukasiContent() {
           )}
         </div>
 
-        {/* Grid Results / Empty State */}
-        {filteredArticles.length === 0 ? (
+        {/* Grid Results / Loading / Empty State */}
+        {loading && filteredArticles.length === 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm animate-pulse">
+                <div className="h-48 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                <div className="h-4 w-1/3 rounded bg-gray-200 dark:bg-gray-700 mb-3" />
+                <div className="h-6 w-3/4 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                <div className="h-4 w-full rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                <div className="h-8 w-1/2 rounded bg-gray-200 dark:bg-gray-700" />
+              </div>
+            ))}
+          </div>
+        ) : filteredArticles.length === 0 ? (
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-12 text-center shadow-sm border border-gray-100 dark:border-gray-700 my-6 max-w-lg mx-auto">
             <div className="w-16 h-16 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
               🔍
@@ -280,7 +292,7 @@ function EdukasiContent() {
               onClick={() => {
                 setSearchTerm('');
                 setSelectedCategory('all');
-                router.push('/edukasi');
+                router.push('/edukasi', { scroll: false });
               }}
               className="px-6 py-2.5 bg-gradient-to-r from-yellow-400 to-green-500 text-white font-bold rounded-full shadow-md hover:brightness-105 transition cursor-pointer"
             >

@@ -41,6 +41,9 @@ export default function EducationDetailPage({ params }: PageProps) {
   const [article, setArticle] = useState<EducationArticle | null>(() => {
     return staticArticles.find((a) => a.id === articleId || a.slug === articleId) || null;
   });
+  const [loadingArticle, setLoadingArticle] = useState<boolean>(() => {
+    return !staticArticles.some((a) => a.id === articleId || a.slug === articleId);
+  });
 
   useEffect(() => {
     setMounted(true);
@@ -49,11 +52,18 @@ export default function EducationDetailPage({ params }: PageProps) {
   // Fetch live article from API
   useEffect(() => {
     let isMounted = true;
-    getEducationArticleById(articleId).then((live) => {
-      if (isMounted && live) {
-        setArticle(live);
-      }
-    });
+    setLoadingArticle((prev) => (!article ? true : prev));
+    getEducationArticleById(articleId)
+      .then((live) => {
+        if (isMounted && live) {
+          setArticle(live);
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoadingArticle(false);
+        }
+      });
     return () => {
       isMounted = false;
     };
@@ -130,6 +140,23 @@ export default function EducationDetailPage({ params }: PageProps) {
       setTimeout(() => setCopied(false), 2500);
     }
   };
+
+  if (loadingArticle && !article) {
+    return (
+      <div className="bg-green-50 dark:bg-gray-900 min-h-screen flex flex-col justify-between transition-colors">
+        <Header />
+        <main className="max-w-4xl mx-auto px-5 py-8 w-full flex-1">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-gray-700 mb-8 animate-pulse">
+            <div className="h-6 w-32 bg-gray-200 dark:bg-gray-700 rounded-full mb-4" />
+            <div className="h-10 w-3/4 bg-gray-200 dark:bg-gray-700 rounded-xl mb-6" />
+            <div className="h-12 w-full bg-gray-200 dark:bg-gray-700 rounded-xl" />
+          </div>
+          <div className="h-80 w-full bg-gray-200 dark:bg-gray-800 rounded-3xl animate-pulse mb-8" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!article) {
     return (
