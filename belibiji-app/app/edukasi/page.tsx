@@ -203,9 +203,9 @@ function EdukasiContent() {
           </div>
         </div>
 
-        {/* Category Pills & Sort Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-4 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700">
-          {/* Category Pill Buttons (Icon + Name) */}
+        {/* Category Icon Buttons & Sort Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-3.5 sm:p-4 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700">
+          {/* Icon-Only Buttons with Hover Tooltip */}
           <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
               const catId = cat.slug || cat.id;
@@ -215,19 +215,28 @@ function EdukasiContent() {
                   key={catId}
                   type="button"
                   onClick={() => handleCategoryChange(catId)}
-                  title={cat.name}
                   aria-label={cat.name}
-                  className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 cursor-pointer ${
+                  className={`group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'bg-green-600 dark:bg-green-500 text-white shadow-md ring-2 ring-green-300 dark:ring-green-400'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-green-50 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600'
+                      ? 'bg-green-600 dark:bg-green-500 text-white shadow-md scale-105 ring-2 ring-green-400 dark:ring-green-300'
+                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-green-100 dark:hover:bg-gray-600 hover:scale-105 border border-gray-200 dark:border-gray-600'
                   }`}
                 >
-                  <span className="text-base leading-none select-none">{cat.icon || '🌱'}</span>
-                  <span>{(cat as any).label || cat.name}</span>
+                  <span className="leading-none select-none">{cat.icon || '🌱'}</span>
+
+                  {/* Custom Hover Tooltip */}
+                  <span className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gray-900 dark:bg-gray-100 px-2.5 py-1 text-xs font-bold text-white dark:text-gray-900 opacity-0 shadow-lg transition-all duration-200 group-hover:-translate-y-0.5 group-hover:opacity-100 z-20">
+                    {cat.name}
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-gray-900 dark:bg-gray-100" />
+                  </span>
                 </button>
               );
             })}
+
+            {/* Active Category Name */}
+            <span className="text-xs font-bold text-gray-600 dark:text-gray-300 pl-2">
+              {activeCategoryObj.name}
+            </span>
           </div>
 
           {/* Sort Filter */}

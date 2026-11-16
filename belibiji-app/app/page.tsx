@@ -308,9 +308,6 @@ export default function MainPage() {
         backgroundSize: 'cover',
       }}>
         <FadeIn direction="up" delay={0.1} duration={0.8}>
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-400 text-gray-900 text-xs font-extrabold uppercase tracking-wider shadow-sm">
-            🌱 Ekosistem Benih &amp; Pertanian Berkelanjutan
-          </span>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mt-5 mb-5 mx-auto leading-tight drop-shadow-lg max-w-4xl">
             Solusi Benih Unggul dalam Satu Genggaman.
           </h1>

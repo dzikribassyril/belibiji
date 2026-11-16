@@ -204,11 +204,11 @@ export default function SeedCard({
 
       {/* Success Modal */}
       {successModal && (
-        <div 
+        <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
           onClick={(e) => { e.stopPropagation(); setSuccessModal(false); }}
         >
-          <div 
+          <div
             className="w-full max-w-sm rounded-3xl bg-white dark:bg-gray-800 p-8 shadow-2xl flex flex-col items-center text-center gap-4"
             onClick={(e) => e.stopPropagation()}
           >
@@ -217,15 +217,15 @@ export default function SeedCard({
             </div>
             <h3 className="font-black text-gray-900 dark:text-white text-xl">Berhasil Ditambahkan!</h3>
             <p className="text-gray-600 dark:text-gray-400 font-medium">{title} telah masuk ke keranjang belanja Anda.</p>
-            
+
             <div className="flex w-full gap-3 mt-4">
-              <button 
+              <button
                 onClick={(e) => { e.stopPropagation(); setSuccessModal(false); }}
                 className="flex-1 py-3 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 dark:text-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition"
               >
                 Lanjut Belanja
               </button>
-              <button 
+              <button
                 onClick={(e) => { e.stopPropagation(); router.push('/cart'); }}
                 className="flex-1 py-3 rounded-xl font-bold text-white bg-green-500 hover:bg-green-600 transition shadow-md"
               >

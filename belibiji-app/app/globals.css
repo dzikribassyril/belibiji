@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:is(.dark *));
+
 :root {
   --background: #f8fdf5;
   --foreground: #1a2e1a;
@@ -35,14 +36,18 @@ body {
 }
 
 /* ── Headings: DM Serif Display ─────────────────────── */
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-display);
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
 /* h4–h6 stay in Plus Jakarta Sans but bold */
-h4, h5, h6 {
+h4,
+h5,
+h6 {
   font-family: var(--font-sans);
   font-weight: 700;
 }
@@ -61,7 +66,12 @@ h4, h5, h6 {
 }
 
 /* ── Navigation & buttons: Plus Jakarta Sans semibold ── */
-nav, button, .btn, input, select, textarea {
+nav,
+button,
+.btn,
+input,
+select,
+textarea {
   font-family: var(--font-sans);
 }
 
