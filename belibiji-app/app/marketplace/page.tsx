@@ -10,10 +10,12 @@ import { getToken } from '@/lib/api/auth';
 import { CATEGORY_MAP } from '@/lib/categories';
 import FadeIn from '@/app/components/FadeIn';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { ProductCertification } from '@/lib/certification';
 
 const SEED_CATEGORIES = ['grain', 'vegetable', 'fruit', 'herb', 'flower', 'other'];
 
 interface Product {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -28,6 +30,7 @@ interface Product {
 }
 
 interface PopularProduct {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -165,6 +168,7 @@ export default function Marketplace() {
         if (json.data && Array.isArray(json.data)) {
           const normalized = json.data.map((item: any) => ({
             productId: item.productId,
+            certification: item.certification ?? null,
             productName: item.productName,
             category: item.category,
             price: Number(item.price) || 0,
@@ -302,6 +306,7 @@ export default function Marketplace() {
               {popularProducts.slice(0, 4).map((seed, index) => (
                 <FadeIn key={seed.productId} direction="up" delay={0.1 * index}>
                   <PopularProductCard
+                    certification={seed.certification}
                     title={seed.productName}
                     subtitle={CATEGORY_MAP[seed.category] || seed.category}
                     image={seed.imageUrl ?? '/asset/placeholder.jpg'}
@@ -331,7 +336,7 @@ export default function Marketplace() {
           <RecommendationForm onSubmit={findAgronomicRecommendations} loading={recommendationLoading} />
           {recommendationModel && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">{recommendationModel === 'rules-fallback' ? 'Skor aturan digunakan sementara layanan model tidak tersedia.' : `Diperingkat oleh model ML: ${recommendationModel}.`}</p>}
           {recommendations.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {recommendations.slice(0, 4).map((seed) => <PopularProductCard key={seed.productId} title={seed.productName} subtitle={`${CATEGORY_MAP[seed.category] || seed.category} · kecocokan ${seed.score}%`} image={seed.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${seed.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${seed.productId}`)} />)}
+            {recommendations.slice(0, 4).map((seed) => <PopularProductCard certification={seed.certification} key={seed.productId} title={seed.productName} subtitle={`${CATEGORY_MAP[seed.category] || seed.category} · kecocokan ${seed.score}%`} image={seed.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${seed.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${seed.productId}`)} />)}
           </div>}
         </section>
 
@@ -440,6 +445,7 @@ export default function Marketplace() {
                   })
                   .map((product) => (
                   <SeedCard
+                    certification={product.certification}
                     key={product.productId}
                     productId={product.productId}
                     title={product.productName}

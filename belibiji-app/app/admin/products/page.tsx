@@ -6,6 +6,8 @@ import { getToken } from '@/lib/api/auth';
 import StatusBadge from '../components/StatusBadge';
 import Modal from '../components/Modal';
 import ConfirmDialog from '@/app/components/ConfirmDialog';
+import CertificationBadge from '@/app/components/CertificationBadge';
+import type { ProductCertification } from '@/lib/certification';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 type Cat = 'vegetable' | 'fruit' | 'grain' | 'herb' | 'flower' | 'other';
@@ -13,6 +15,7 @@ const CATS: Cat[] = ['vegetable', 'fruit', 'grain', 'herb', 'flower', 'other'];
 const STATUSES = ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'];
 
 interface Product {
+  certification?: ProductCertification | null;
   productId: string; productName: string; category: Cat;
   status: string; price: number; quantity: number; imageUrl?: string;
   description?: string; createdAt: string;
@@ -49,7 +52,7 @@ export default function AdminProductsPage() {
 
   const load = () => {
     setLoading(true);
-    fetch(`${API}/api/v1/product`).then(r => r.json()).then(d => { const a = d.data ?? []; setProducts(a); setFiltered(a); }).catch(console.error).finally(() => setLoading(false));
+    fetch(`${API}/api/v1/product/admin/all`, { headers: authH() }).then(r => r.json()).then(d => { const a = d.data ?? []; setProducts(a); setFiltered(a); }).catch(console.error).finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -155,7 +158,7 @@ export default function AdminProductsPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-400 mb-6 font-medium">Kelola katalog produk benih yang tersedia di marketplace.</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-gray-400 font-medium">Kelola katalog produk benih yang tersedia di marketplace.</p><Link href="/admin/certifications" className="text-sm font-bold text-green-700 dark:text-green-300 underline">Tinjauan Sertifikasi Benih →</Link></div>
 
       {toast && <div className={`mb-5 px-5 py-4 rounded-xl text-sm font-bold border animate-in slide-in-from-top-2 duration-300 ${toast.type === 'success' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800'}`}>{toast.msg}</div>}
 
@@ -223,6 +226,7 @@ export default function AdminProductsPage() {
                         {p.productName}
                       </Link>
                       {p.variety && <div className="font-mono text-xs text-slate-400 dark:text-slate-500 mt-0.5">{p.variety.name}</div>}
+                      <div className="mt-2"><CertificationBadge certification={p.certification} /></div>
                     </td>
                     <td className="px-6 py-4"><StatusBadge status={p.category} /></td>
                     <td className="px-6 py-4"><StatusBadge status={p.status} /></td>
@@ -236,7 +240,7 @@ export default function AdminProductsPage() {
                         <Link
                           href={`/admin/products/${p.productId}`}
                           className="w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-all active:scale-90"
-                          title="Detail & Ulasan"
+                          title="Detail, Sertifikasi & Ulasan"
                         >
                           🧾
                         </Link>
@@ -287,6 +291,11 @@ export default function AdminProductsPage() {
             </>
           )}
           <div className="col-span-2"><label className={labelCls}>Deskripsi</label><textarea className={`${inputCls} resize-y min-h-[80px]`} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Deskripsi produk..." /></div>
+          {editProduct?.certification && <div className="col-span-2 rounded-xl bg-green-50 dark:bg-green-900/20 p-4 text-sm text-green-900 dark:text-green-200">
+            <CertificationBadge certification={editProduct.certification} />
+            <p className="mt-2">Periksa dokumen sebelum menayangkan produk. Perubahan nama atau kategori memerlukan pemeriksaan ulang dan akan mengembalikan produk yang tayang ke tahap pengajuan.</p>
+            <Link href={`/admin/products/${editProduct.productId}`} className="inline-block mt-2 font-bold underline">Buka pemeriksaan dokumen</Link>
+          </div>}
         </div>
         <div className="flex gap-3 justify-end pt-5 mt-4 border-t border-gray-100 dark:border-gray-700">
           <button onClick={() => setModalOpen(false)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">Batal</button>

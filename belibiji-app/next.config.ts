@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "shostgmkrgwxbiqnnqhv.supabase.co",
+      },
+      {
+        protocol: "https",
         hostname: "hplvjolfjlbucbwqpixy.supabase.co",
       },
       {
@@ -13,6 +17,9 @@ const nextConfig: NextConfig = {
         hostname: "cdn.example.com",
       },
     ],
+  },
+  turbopack: {
+    root: __dirname,
   },
 };
 

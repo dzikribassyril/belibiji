@@ -18,6 +18,9 @@ interface Campaign {
   campaignId: string;
   title: string;
   description: string;
+  summary?: string | null;
+  activityFocus?: string | null;
+  updates?: { updateId: string; title: string; content: string; publishedAt: string }[];
   targetAmount: number;
   collectedAmount: number;
   image_url?: string;
@@ -125,7 +128,8 @@ export default function CampaignDetail() {
         },
         body: JSON.stringify({
           campaignId: campaignId,
-          amount: parseFloat(donationAmount)
+          amount: parseFloat(donationAmount),
+          message: donationMessage.trim()
         })
       });
 
@@ -223,6 +227,8 @@ export default function CampaignDetail() {
             <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
               {campaign.title}
             </h1>
+            {campaign.activityFocus && <p className="text-green-700 dark:text-green-400 mb-3">Fokus: {campaign.activityFocus}</p>}
+            {campaign.summary && <p className="text-gray-700 dark:text-gray-300 mb-6">{campaign.summary}</p>}
 
             {/* Category Badge */}
             {campaign.category && (
@@ -247,6 +253,17 @@ export default function CampaignDetail() {
                 {campaign.description}
               </p>
             </div>
+
+            {campaign.updates && campaign.updates.length > 0 && (
+              <section className="bg-white dark:bg-gray-800 rounded-3xl p-6 mb-6">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Perkembangan Kampanye</h2>
+                {campaign.updates.map((update) => <article key={update.updateId} className="mb-5 last:mb-0">
+                  <h3 className="font-bold text-gray-900 dark:text-white">{update.title}</h3>
+                  <time className="text-sm text-gray-600 dark:text-gray-400" dateTime={update.publishedAt}>{new Date(update.publishedAt).toLocaleDateString('id-ID')}</time>
+                  <p className="whitespace-pre-wrap text-gray-700 dark:text-gray-300 mt-2">{update.content}</p>
+                </article>)}
+              </section>
+            )}
 
             {/* Donation Activity */}
             {donations.length > 0 && (
@@ -329,6 +346,7 @@ export default function CampaignDetail() {
                     onChange={(e) => setDonationMessage(e.target.value)}
                     placeholder="Tulis pesan atau doa Anda"
                     rows={3}
+                    maxLength={500}
                     className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 bg-transparent rounded-lg outline-none focus:border-green-500 text-gray-900 dark:text-white resize-none"
                   />
                 </div>

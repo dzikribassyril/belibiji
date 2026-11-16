@@ -44,7 +44,7 @@ export default function AdminCampaignsPage() {
 
   const load = () => {
     setLoading(true);
-    fetch(`${API}/api/v1/campaign/conservations`).then(r => r.json()).then(d => { const a = d.data ?? []; setCampaigns(a); setFiltered(a); }).catch(console.error).finally(() => setLoading(false));
+    fetch(`${API}/api/v1/campaign/admin/conservations`, { headers: authH() }).then(r => r.json()).then(d => { const a = d.data ?? []; setCampaigns(a); setFiltered(a); }).catch(console.error).finally(() => setLoading(false));
   };
 
   useEffect(() => {

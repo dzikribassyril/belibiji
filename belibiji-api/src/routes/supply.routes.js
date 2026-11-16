@@ -21,6 +21,8 @@ import {
 	updateWarehouse,
 } from "../controllers/supply.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
+import { authorizeSupplierOwner, uploadCertificate } from '../middleware/certification.middleware.js';
+import { downloadCertificate } from '../controllers/certification.controller.js';
 
 const supplyRoute = Router();
 
@@ -167,7 +169,7 @@ supplyRoute.patch('/admin/suppliers/:supplierId/verify', authenticate, authorize
  *         $ref: '#/components/responses/Unauthorized'
  */
 supplyRoute.get('/seed-varieties', authenticate, getSeedVarieties);
-supplyRoute.post('/seed-varieties', authenticate, createSeedVariety);
+supplyRoute.post('/seed-varieties', authenticate, authorizeAdmin, createSeedVariety);
 
 /**
  * @swagger
@@ -346,10 +348,117 @@ supplyRoute.delete('/warehouses/:warehouseId', authenticate, authorizeAdmin, del
 
 /**
  * @swagger
+ * tags:
+ *   - name: Supply
+ *     description: Supplier product submissions and certificate documents
+ * components:
+ *   schemas:
+ *     SupplyProductFields:
+ *       type: object
+ *       properties:
+ *         varietyId:
+ *           type: string
+ *           format: uuid
+ *         warehouseId:
+ *           type: string
+ *           format: uuid
+ *         productName:
+ *           type: string
+ *         category:
+ *           type: string
+ *           enum: [vegetable, fruit, grain, herb, flower, other]
+ *         price:
+ *           type: number
+ *           minimum: 0
+ *         quantity:
+ *           type: integer
+ *           minimum: 0
+ *         imageUrl:
+ *           type: string
+ *           nullable: true
+ *         description:
+ *           type: string
+ *           nullable: true
+ *     SupplyCertificationFields:
+ *       type: object
+ *       description: >-
+ *         Certificate fields are optional for products without a certificate. When hasCertificate is true,
+ *         certificateNumber, certificateIssuer and certificateSeedClass are required; certificateFile is also required for a new certificate.
+ *         An existing certificate file is retained when no replacement file is uploaded.
+ *       properties:
+ *         hasCertificate:
+ *           type: boolean
+ *           description: Select true to supply certificate metadata or false to remove/omit the certificate. On PATCH, omit all certificate fields to keep the current certificate unchanged.
+ *         certificateFile:
+ *           type: string
+ *           format: binary
+ *           description: PDF, JPG/JPEG or PNG, maximum 5 MB (5242880 bytes). Required for a new certificate; optional when retaining the existing document.
+ *         certificateNumber:
+ *           type: string
+ *           maxLength: 120
+ *           description: Free text copied from the certificate, required when hasCertificate is true. No fixed numbering pattern is enforced.
+ *         certificateIssuer:
+ *           type: string
+ *           maxLength: 200
+ *           description: Free-text issuer name, such as BPSB, LSSM or another institution; required when hasCertificate is true.
+ *         certificateSeedClass:
+ *           $ref: '#/components/schemas/SeedClass'
+ *         certificateLotNumber:
+ *           type: string
+ *           maxLength: 120
+ *           nullable: true
+ *           description: Optional lot number; omitted, empty or null values are stored as null.
+ *         certificateIssuedAt:
+ *           type: string
+ *           format: date
+ *           nullable: true
+ *           description: Optional issue date (YYYY-MM-DD), not in the future. Omitted, empty or null values are stored as null.
+ *         certificateExpiresAt:
+ *           type: string
+ *           format: date
+ *           nullable: true
+ *           description: Optional expiry date (YYYY-MM-DD). Must not precede the issue date when both are supplied. May be supplied without an issue date.
+ *     SupplyProductCreateRequest:
+ *       allOf:
+ *         - $ref: '#/components/schemas/SupplyProductFields'
+ *         - $ref: '#/components/schemas/SupplyCertificationFields'
+ *         - type: object
+ *           required: [varietyId, warehouseId, productName, category, price, quantity]
+ *     SupplyProductUpdateRequest:
+ *       allOf:
+ *         - $ref: '#/components/schemas/SupplyProductFields'
+ *         - $ref: '#/components/schemas/SupplyCertificationFields'
+ *     SupplyProduct:
+ *       allOf:
+ *         - $ref: '#/components/schemas/Product'
+ *         - type: object
+ *           properties:
+ *             certification:
+ *               $ref: '#/components/schemas/ProductCertificationMetadata'
+ *     SupplyProductResponse:
+ *       type: object
+ *       properties:
+ *         message:
+ *           type: string
+ *         data:
+ *           $ref: '#/components/schemas/SupplyProduct'
+ *     SupplyProductListResponse:
+ *       type: object
+ *       properties:
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/SupplyProduct'
  * /api/v1/supply/suppliers/{supplierId}/products:
  *   post:
- *     tags: [Products]
- *     summary: Create supplier product
+ *     tags: [Supply]
+ *     summary: Submit a supplier product with optional seed certification
+ *     description: >-
+ *       Requires the verified supplier owner or admin token. Use multipart/form-data to upload a certificate.
+ *       JSON is supported for a product without a new document upload.
+ *       If hasCertificate is true, number, issuer, seed class and a document are required.
+ *       Lot number, issue date and expiry date are optional. A new certificate starts pending admin review.
+ *       Without a certificate, omit certificate fields or set hasCertificate to false without a file.
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -357,22 +466,42 @@ supplyRoute.delete('/warehouses/:warehouseId', authenticate, authorizeAdmin, del
  *     requestBody:
  *       required: true
  *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             $ref: '#/components/schemas/SupplyProductCreateRequest'
+ *           encoding:
+ *             certificateFile:
+ *               contentType: application/pdf, image/jpeg, image/png
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/ProductCreateRequest'
+ *             $ref: '#/components/schemas/SupplyProductCreateRequest'
  *     responses:
  *       201:
  *         description: Product created
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/MessageProductResponse'
+ *               $ref: '#/components/schemas/SupplyProductResponse'
  *       400:
  *         $ref: '#/components/responses/BadRequest'
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         description: Access is restricted to the verified supplier owner or admin.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ *       413:
+ *         description: Certificate document exceeds the 5 MB limit.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *   get:
- *     tags: [Products]
+ *     tags: [Supply]
  *     summary: Get supplier products
  *     security:
  *       - bearerAuth: []
@@ -384,19 +513,48 @@ supplyRoute.delete('/warehouses/:warehouseId', authenticate, authorizeAdmin, del
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/ProductListResponse'
+ *               $ref: '#/components/schemas/SupplyProductListResponse'
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-supplyRoute.post('/suppliers/:supplierId/products', authenticate, createSupplyProduct);
-supplyRoute.get('/suppliers/:supplierId/products', authenticate, getSupplierProducts);
-supplyRoute.get('/suppliers/:supplierId/products', getSupplierProducts);
+supplyRoute.post('/suppliers/:supplierId/products', authenticate, authorizeSupplierOwner, uploadCertificate, createSupplyProduct);
+supplyRoute.get('/suppliers/:supplierId/products', authenticate, authorizeSupplierOwner, getSupplierProducts);
+
+/**
+ * @swagger
+ * /api/v1/supply/suppliers/{supplierId}/products/{productId}/certification/document:
+ *   get:
+ *     tags: [Supply]
+ *     summary: Download a product certificate document (supplier owner)
+ *     description: The supplier owner or admin can download the original document. A supplier cannot access another supplier's certificate.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/SupplierIdParam'
+ *       - $ref: '#/components/parameters/ProductIdParam'
+ *     responses:
+ *       200:
+ *         $ref: '#/components/responses/CertificationDocument'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+supplyRoute.get('/suppliers/:supplierId/products/:productId/certification/document', authenticate, authorizeSupplierOwner, downloadCertificate);
 /**
  * @swagger
  * /api/v1/supply/suppliers/{supplierId}/products/{productId}:
  *   patch:
- *     tags: [Products]
- *     summary: Update supplier product
+ *     tags: [Supply]
+ *     summary: Update a supplier product or its certificate
+ *     description: >-
+ *       Requires the verified supplier owner or admin token. Omit all certificate fields to preserve the certificate.
+ *       JSON supports metadata-only updates; use multipart/form-data to replace a document.
+ *       To update it, send hasCertificate true with number, issuer and seed class; upload a replacement document only if needed.
+ *       Optional certificate fields omitted during a certificate update become null. Certificate changes reset review to pending
+ *       and return an already published product to requested. To remove the certificate, send hasCertificate false without a file.
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -405,20 +563,36 @@ supplyRoute.get('/suppliers/:supplierId/products', getSupplierProducts);
  *     requestBody:
  *       required: true
  *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             $ref: '#/components/schemas/SupplyProductUpdateRequest'
+ *           encoding:
+ *             certificateFile:
+ *               contentType: application/pdf, image/jpeg, image/png
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/ProductUpdateRequest'
+ *             $ref: '#/components/schemas/SupplyProductUpdateRequest'
  *     responses:
  *       200:
  *         description: Product updated
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/MessageProductResponse'
+ *               $ref: '#/components/schemas/SupplyProductResponse'
  *       400:
  *         $ref: '#/components/responses/BadRequest'
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ *       413:
+ *         description: Certificate document exceeds the 5 MB limit.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *   delete:
  *     tags: [Products]
  *     summary: Delete supplier product
@@ -437,7 +611,7 @@ supplyRoute.get('/suppliers/:supplierId/products', getSupplierProducts);
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-supplyRoute.patch('/suppliers/:supplierId/products/:productId', authenticate, updateSupplyProduct);
+supplyRoute.patch('/suppliers/:supplierId/products/:productId', authenticate, authorizeSupplierOwner, uploadCertificate, updateSupplyProduct);
 
 /**
  * @swagger
@@ -468,8 +642,8 @@ supplyRoute.patch('/suppliers/:supplierId/products/:productId', authenticate, up
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-supplyRoute.patch('/suppliers/:supplierId/products/:productId/image', authenticate, updateSupplyProductImage);
-supplyRoute.delete('/suppliers/:supplierId/products/:productId', authenticate, deleteSupplyProduct);
+supplyRoute.patch('/suppliers/:supplierId/products/:productId/image', authenticate, authorizeSupplierOwner, updateSupplyProductImage);
+supplyRoute.delete('/suppliers/:supplierId/products/:productId', authenticate, authorizeSupplierOwner, deleteSupplyProduct);
 
 export default supplyRoute;
 

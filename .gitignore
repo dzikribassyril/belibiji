@@ -1,0 +1,83 @@
+# Local documentation (including Markdown files outside docs)
+docs/
+*.[mM][dD]
+
+# Node.js dependencies and generated output
+node_modules/
+.pnp
+.pnp.*
+.next/
+.turbo/
+.vercel/
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Local environment files; keep shareable examples
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python environments, bytecode and caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Track only the inference artifacts required by the deployed AI service.
+/ai-fastapi/models/*
+!/ai-fastapi/models/sentiment_model.pkl
+!/ai-fastapi/models/tfidf_vectorizer.pkl
+!/ai-fastapi/models/label_encoder.pkl
+!/ai-fastapi/models/model_metadata.json
+!/ai-fastapi/models/agronomic_suitability_model.pkl
+!/ai-fastapi/models/agronomic_model_metadata.json
+
+# Tests, test configuration, authentication fixtures and reports
+tests/
+test/
+__tests__/
+__mocks__/
+e2e/
+*.test.*
+!belibiji-api/src/controllers/donation.consistency.test.js
+!belibiji-api/src/controllers/order.cancellation.test.js
+*.spec.*
+test_*.py
+*_test.py
+conftest.py
+playwright*.config.*
+vitest.config.*
+jest.config.*
+cypress.config.*
+pytest.ini
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+playwright/.cache/
+playwright/.auth/
+.coverage
+.coverage.*
+htmlcov/
+
+# Logs, temporary files and operating system metadata
+logs/
+*.log
+.cache/
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+image/

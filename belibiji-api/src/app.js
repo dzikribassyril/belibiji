@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import authRouter from './routes/auth.routes.js';
 import supplyRoute from './routes/supply.routes.js';
 import userRouter from './routes/user.routes.js';
@@ -11,13 +12,6 @@ import orderRoute from './routes/order.routes.js';
 import midtransNotifRoute from './routes/midtrans.routes.js';
 import recommendationRoute from './routes/recommendation.routes.js';
 import educationRoute from './routes/education.routes.js';
-
-// Log environment variables for debugging
-console.log('⚙️  Environment Configuration:');
-console.log('  BASE_URL:', process.env.BASE_URL || 'NOT SET');
-console.log('  BASE_URL_NGROK:', process.env.BASE_URL_NGROK || 'NOT SET');
-console.log('  FRONTEND_URL:', process.env.FRONTEND_URL || 'NOT SET');
-console.log('  MIDTRANS_IS_PRODUCTION:', process.env.MIDTRANS_IS_PRODUCTION || 'NOT SET');
 
 const app = express();
 
@@ -31,7 +25,26 @@ const swaggerUiOptions = {
   },
 };
 
-app.use(cors());
+// CORS: hanya izinkan origin frontend yang dikonfigurasi.
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  'https://belibiji.vercel.app',
+  'https://belibiji-git-deployment-bangalek29s-projects.vercel.app',
+  'http://localhost:3000',
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Izinkan request tanpa Origin (curl, webhook Midtrans, health-check)
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+  })
+);
+app.use(helmet());
 app.use(express.json());
 
 app.use('/api/v1/auth', authRouter);
@@ -67,8 +80,15 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;
 
+  // Jangan bocorkan detail error internal ke client
+  const message = statusCode >= 500 ? 'Internal Server Error' : err.message;
+
+  if (statusCode >= 500) {
+    console.error('Unhandled error:', err);
+  }
+
   res.status(statusCode).json({
-    message: err.message || 'Internal Server Error',
+    message,
   });
 });
 
