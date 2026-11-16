@@ -325,7 +325,7 @@ export default function MainPage() {
               onClick={() => router.push('/edukasi')}
               className="px-7 py-3.5 rounded-full bg-white text-green-900 font-extrabold text-sm md:text-base shadow-md hover:bg-green-50 transition cursor-pointer"
             >
-              📖 Panduan Menanam
+              Panduan Menanam
             </button>
           </div>
         </FadeIn>
@@ -334,7 +334,7 @@ export default function MainPage() {
       {/* Popular Seeds Section */}
       <section className="bg-cover bg-center py-10 px-5 rounded-t-3xl -mt-5" >
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg max-w-7xl mx-auto transition-colors">
-          <div className="flex justify-between items-center mb-6 border-b dark:border-gray-700 pb-2">
+          <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-wide">Benih Populer</h2>
             <button
               onClick={() => router.push('/marketplace')}

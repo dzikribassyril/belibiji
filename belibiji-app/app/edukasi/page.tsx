@@ -47,7 +47,7 @@ function EdukasiContent() {
   // Fetch categories & all articles once from API (filtering/sorting is done client-side)
   useEffect(() => {
     let isSubscribed = true;
-    
+
     getEducationCategories().then((cats) => {
       if (isSubscribed && cats.length > 0) {
         setCategories(cats);
@@ -147,10 +147,10 @@ function EdukasiContent() {
       >
         <div className="max-w-4xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 mb-4 rounded-full bg-yellow-400 text-gray-900 text-xs font-bold uppercase tracking-wider shadow-sm">
-            <span>🌱</span> Pusat Literasi &amp; Edukasi Pertanian
+            Pusat Literasi &amp; Edukasi Pertanian
           </div>
           <h1 className="text-4xl md:text-6xl mb-4 font-black tracking-tight leading-tight">
-            Edukasi Beli<span className="text-green-400">Biji</span>
+            Edukasi BeliBiji
           </h1>
           <p className="text-base md:text-xl text-gray-100 max-w-2xl leading-relaxed">
             Kuasai cara menanam biji, manajemen kelembapan tanah, suhu perkecambahan, dan pemilihan jenis media tanam dari para ahli agribisnis.
@@ -216,11 +216,10 @@ function EdukasiContent() {
                   type="button"
                   onClick={() => handleCategoryChange(catId)}
                   aria-label={cat.name}
-                  className={`group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? 'bg-green-600 dark:bg-green-500 text-white shadow-md scale-105 ring-2 ring-green-400 dark:ring-green-300'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-green-100 dark:hover:bg-gray-600 hover:scale-105 border border-gray-200 dark:border-gray-600'
-                  }`}
+                  className={`group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${isActive
+                    ? 'bg-green-600 dark:bg-green-500 text-white shadow-md scale-105 ring-2 ring-green-400 dark:ring-green-300'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-green-100 dark:hover:bg-gray-600 hover:scale-105 border border-gray-200 dark:border-gray-600'
+                    }`}
                 >
                   <span className="leading-none select-none">{cat.icon || '🌱'}</span>
 
