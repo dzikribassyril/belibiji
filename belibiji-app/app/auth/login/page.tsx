@@ -11,12 +11,12 @@ export default function LoginPage() {
   const router = useRouter();
 
   // State untuk menyimpan nilai input dan status UI
-  const [email, setEmail]       = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError]       = useState<string | null>(null);
-  const [info, setInfo]         = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
@@ -152,6 +152,7 @@ export default function LoginPage() {
               >
                 {loading ? 'Memproses…' : 'Masuk'}
               </button>
+
             </form>
 
             <div className={styles.divider}>

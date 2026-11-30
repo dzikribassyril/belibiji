@@ -34,16 +34,9 @@ export default function EducationDetailPage({ params }: PageProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Ref flag to ensure view count is incremented strictly ONCE per page visit
-  const hasIncrementedRef = useRef(false);
-
-  // Article state initialized with static fallback, then updated with live backend data
-  const [article, setArticle] = useState<EducationArticle | null>(() => {
-    return staticArticles.find((a) => a.id === articleId || a.slug === articleId) || null;
-  });
-  const [loadingArticle, setLoadingArticle] = useState<boolean>(() => {
-    return !staticArticles.some((a) => a.id === articleId || a.slug === articleId);
-  });
+  const recordedArticleId = useRef<string | null>(null);
+  const [article, setArticle] = useState<EducationArticle | null>(null);
+  const [loadingArticle, setLoadingArticle] = useState(true);
 
   useEffect(() => {
     setMounted(true);
@@ -52,10 +45,11 @@ export default function EducationDetailPage({ params }: PageProps) {
   // Fetch live article from API
   useEffect(() => {
     let isMounted = true;
-    setLoadingArticle((prev) => (!article ? true : prev));
+    setLoadingArticle(true);
+    setArticle(null);
     getEducationArticleById(articleId)
       .then((live) => {
-        if (isMounted && live) {
+        if (isMounted) {
           setArticle(live);
         }
       })
@@ -73,14 +67,14 @@ export default function EducationDetailPage({ params }: PageProps) {
     if (!article) return;
 
     // 1. Increment view count exactly once
-    if (!hasIncrementedRef.current) {
-      hasIncrementedRef.current = true;
+    if (recordedArticleId.current !== article.id) {
+      recordedArticleId.current = article.id;
       const updatedViews = incrementArticleViews(article.id, article.views || 0);
       setViews(updatedViews);
 
       // Record to backend API
       recordEducationView(article.id).then((serverViews) => {
-        if (serverViews !== null) {
+        if (serverViews !== null && recordedArticleId.current === article.id) {
           setViews(serverViews);
         }
       });

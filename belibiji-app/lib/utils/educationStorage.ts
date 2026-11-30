@@ -1,6 +1,5 @@
 // Utility to manage client-side state for education articles (Views, Likes, Last Viewed)
 // Stored in localStorage and synchronized with backend API.
-import { recordEducationView } from '@/lib/api/education';
 
 const STORAGE_KEYS = {
   VIEWS_PREFIX: 'belibiji_edu_views_',
@@ -79,9 +78,6 @@ export const incrementArticleViews = (articleId: string, initialViews: number = 
     const updated = current + 1;
     localStorage.setItem(`${STORAGE_KEYS.VIEWS_PREFIX}${articleId}`, updated.toString());
     dispatchEduUpdateEvent();
-
-    // Async sync with backend
-    recordEducationView(articleId).catch(() => {});
 
     return updated;
   } catch (e) {

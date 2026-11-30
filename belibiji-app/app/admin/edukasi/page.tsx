@@ -38,6 +38,7 @@ interface FormState {
   authorAvatar: string;
   tags: string;
   keyPoints: string;
+  steps: NonNullable<EducationArticle['steps']>;
   temperature: string;
   soilMoisture: string;
   soilType: string;
@@ -63,6 +64,7 @@ const defaultFormData: FormState = {
   authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
   tags: 'Benih, Persemaian, Suhu Semai',
   keyPoints: 'Perhatikan kelembapan media tanam tidak becek\nJaga suhu optimal persemaian',
+  steps: [],
   temperature: '25°C – 32°C',
   soilMoisture: '60% – 70%',
   soilType: 'Tanah gembur lempung + kompos matang',
@@ -102,9 +104,7 @@ export default function AdminEdukasiPage() {
     const token = getToken();
 
     getEducationArticles().then((arts) => {
-      if (arts.length > 0) {
-        setArticles(arts);
-      }
+      setArticles(arts);
     });
 
     getEducationCategories().then((cats) => {
@@ -213,6 +213,7 @@ export default function AdminEdukasiPage() {
       authorAvatar: art.author?.avatar || '',
       tags: art.tags ? art.tags.join(', ') : '',
       keyPoints: art.keyPoints ? art.keyPoints.join('\n') : '',
+      steps: art.steps ?? [],
       temperature: art.growthParameters?.temperature || '',
       soilMoisture: art.growthParameters?.soilMoisture || '',
       soilType: art.growthParameters?.soilType || '',
@@ -224,6 +225,29 @@ export default function AdminEdukasiPage() {
     });
     setFilePreview(null);
     setModalFormOpen(true);
+  };
+
+  const handleAddStep = () => {
+    setFormData((prev) => ({
+      ...prev,
+      steps: [
+        ...prev.steps,
+        {
+          stepNumber: Math.max(0, ...prev.steps.map((step) => step.stepNumber)) + 1,
+          title: '',
+          description: '',
+        },
+      ],
+    }));
+  };
+
+  const handleChangeStep = (stepNumber: number, field: 'title' | 'description', value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      steps: prev.steps.map((step) =>
+        step.stepNumber === stepNumber ? { ...step, [field]: value } : step
+      ),
+    }));
   };
 
   const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -246,6 +270,17 @@ export default function AdminEdukasiPage() {
     e.preventDefault();
     if (!formData.title.trim() || !formData.summary.trim() || !formData.content.trim()) {
       showToast('error', 'Mohon lengkapi judul, ringkasan, dan isi materi.');
+      return;
+    }
+
+    const steps = formData.steps.map((step, index) => ({
+      stepNumber: index + 1,
+      title: step.title.trim(),
+      description: step.description.trim(),
+    }));
+    const incompleteStep = steps.find((step) => !step.title || !step.description);
+    if (incompleteStep) {
+      showToast('error', `Lengkapi judul dan deskripsi langkah ${incompleteStep.stepNumber}.`);
       return;
     }
 
@@ -272,7 +307,7 @@ export default function AdminEdukasiPage() {
           .toLowerCase()
           .replace(/[^\w\s-]/g, '')
           .replace(/\s+/g, '-'),
-      categoryId: formData.categoryId,
+      categoryId: categoryObj?.id ?? formData.categoryId,
       category: categoryObj?.name || formData.categoryName || 'Cara Menanam Biji',
       categorySlug: formData.categoryId,
       summary: formData.summary.trim(),
@@ -285,6 +320,7 @@ export default function AdminEdukasiPage() {
       authorAvatar: formData.authorAvatar.trim() || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
       tags: tagsArray,
       keyPoints: keyPointsArray,
+      steps,
       growthParameters: {
         seedType: formData.title,
         temperature: formData.temperature,
@@ -311,13 +347,22 @@ export default function AdminEdukasiPage() {
           setArticles((prev) =>
             prev.map((a) => (a.id === formData.id ? { ...a, ...updated } : a))
           );
+          const savedSteps = updated.steps ?? [];
+          if (steps.length !== savedSteps.length || steps.some((step, index) =>
+            step.stepNumber !== savedSteps[index].stepNumber ||
+            step.title !== savedSteps[index].title ||
+            step.description !== savedSteps[index].description
+          )) {
+            showToast('error', 'Server belum menyimpan perubahan langkah praktik. Isian tetap tersedia.');
+            return;
+          }
           showToast('success', 'Perubahan materi edukasi berhasil disimpan!');
         }
       }
       setModalFormOpen(false);
     } catch (err) {
       console.error('Error submitting article:', err);
-      showToast('error', 'Terjadi kesalahan saat memproses data.');
+      showToast('error', err instanceof Error && !(err instanceof TypeError) ? err.message : 'Gagal menyimpan artikel. Periksa koneksi lalu coba lagi.');
     } finally {
       setIsSubmitting(false);
     }
@@ -1060,6 +1105,57 @@ export default function AdminEdukasiPage() {
               />
             </div>
           </div>
+
+          <fieldset className="space-y-3">
+            <legend className="w-full text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 border-b pb-1 border-gray-200 dark:border-gray-700">
+              Langkah-Langkah Praktik Langsung
+            </legend>
+            {formData.steps.map((step, index) => (
+              <div key={step.stepNumber} className="space-y-2 rounded-xl border border-gray-200 dark:border-gray-700 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className="text-xs font-bold text-gray-700 dark:text-gray-300">Langkah {index + 1}</h5>
+                  <button
+                    type="button"
+                    aria-label={`Hapus langkah ${index + 1}`}
+                    onClick={() => setFormData((prev) => ({
+                      ...prev,
+                      steps: prev.steps.filter((item) => item.stepNumber !== step.stepNumber),
+                    }))}
+                    className="text-xs font-bold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                  >
+                    Hapus
+                  </button>
+                </div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
+                  Judul Langkah
+                  <input
+                    type="text"
+                    required
+                    value={step.title}
+                    onChange={(e) => handleChangeStep(step.stepNumber, 'title', e.target.value)}
+                    className="mt-1 w-full px-3 py-2 text-sm font-normal bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </label>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
+                  Deskripsi Langkah
+                  <textarea
+                    required
+                    rows={3}
+                    value={step.description}
+                    onChange={(e) => handleChangeStep(step.stepNumber, 'description', e.target.value)}
+                    className="mt-1 w-full px-3 py-2 text-sm font-normal bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </label>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={handleAddStep}
+              className="px-3 py-2 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950 cursor-pointer"
+            >
+              + Tambah Langkah
+            </button>
+          </fieldset>
 
           {/* Form Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">

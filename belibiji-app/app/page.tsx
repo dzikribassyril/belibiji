@@ -309,7 +309,7 @@ export default function MainPage() {
       }}>
         <FadeIn direction="up" delay={0.1} duration={0.8}>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mt-5 mb-5 mx-auto leading-tight drop-shadow-lg max-w-4xl">
-            Solusi Benih Unggul dalam Satu Genggaman.
+            Solusi Benih Unggul dalam <br></br> Satu Genggaman.
           </h1>
           <p className="text-base md:text-lg text-gray-100 max-w-2xl mx-auto mb-8 leading-relaxed">
             Temukan benih bersertifikasi langsung dari penangkar terpercaya, pelajari panduan agronomi, dan dukung pelestarian varietas lokal Indonesia.

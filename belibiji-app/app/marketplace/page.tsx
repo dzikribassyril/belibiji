@@ -94,6 +94,7 @@ export default function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
   const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [recommendationStatus, setRecommendationStatus] = useState<'idle' | 'empty' | 'error'>('idle');
   const [recommendationLoading, setRecommendationLoading] = useState(false);
   const [recommendationModel, setRecommendationModel] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -205,6 +206,7 @@ export default function Marketplace() {
   };
 
   const findAgronomicRecommendations = async (values: { temperature: number; rainfall: number; altitude: number; soilPh: number; category?: string }) => {
+    setRecommendationStatus('idle');
     setRecommendationLoading(true);
     try {
       const response = await fetch(`${apiBaseUrl}/api/v1/recommendations/agronomic`, {
@@ -214,10 +216,13 @@ export default function Marketplace() {
       });
       const json = await response.json();
       if (!response.ok) throw new Error(json.message || 'Gagal mencari rekomendasi');
-      setRecommendations(json.data || []);
+      if (!Array.isArray(json.data)) throw new Error('Respons rekomendasi tidak valid');
+      setRecommendations(json.data);
+      if (json.data.length === 0) setRecommendationStatus('empty');
       setRecommendationModel(json.model || null);
     } catch (error) {
       console.error('Gagal mengambil rekomendasi agrikultur:', error);
+      setRecommendationStatus('error');
       setRecommendations([]);
       setRecommendationModel(null);
     } finally {
@@ -334,6 +339,8 @@ export default function Marketplace() {
             <p className="mt-1 text-gray-600 dark:text-gray-400">Masukkan kondisi lahan untuk mendapatkan urutan produk berdasarkan kecocokan iklim dan tanah.</p>
           </div>
           <RecommendationForm onSubmit={findAgronomicRecommendations} loading={recommendationLoading} />
+          {recommendationStatus === 'error' && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">Gagal memuat rekomendasi. Tekan Cari rekomendasi untuk mencoba lagi.</p>}
+          {recommendationStatus === 'empty' && <p role="status" className="mt-3 text-sm text-gray-600 dark:text-gray-300">Belum ada produk yang cocok dengan kondisi ini.</p>}
           {recommendationModel && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">{recommendationModel === 'rules-fallback' ? 'Skor aturan digunakan sementara layanan model tidak tersedia.' : `Diperingkat oleh model ML: ${recommendationModel}.`}</p>}
           {recommendations.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {recommendations.slice(0, 4).map((seed) => <PopularProductCard certification={seed.certification} key={seed.productId} title={seed.productName} subtitle={`${CATEGORY_MAP[seed.category] || seed.category} · kecocokan ${seed.score}%`} image={seed.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${seed.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${seed.productId}`)} />)}

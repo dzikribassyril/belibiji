@@ -146,9 +146,6 @@ function EdukasiContent() {
         }}
       >
         <div className="max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 mb-4 rounded-full bg-yellow-400 text-gray-900 text-xs font-bold uppercase tracking-wider shadow-sm">
-            Pusat Literasi &amp; Edukasi Pertanian
-          </div>
           <h1 className="text-4xl md:text-6xl mb-4 font-black tracking-tight leading-tight">
             Edukasi BeliBiji
           </h1>
