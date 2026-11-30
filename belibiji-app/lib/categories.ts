@@ -1,5 +1,5 @@
 export const CATEGORY_MAP: Record<string, string> = {
-  grain: 'Biji-bijian',
+  grain: 'Biji-bijian (Serealia)',
   vegetable: 'Sayuran',
   fruit: 'Buah',
   herb: 'Herbal',

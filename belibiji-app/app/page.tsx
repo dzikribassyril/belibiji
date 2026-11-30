@@ -58,7 +58,7 @@ interface Campaign {
 const SEED_CATEGORIES = ['grain', 'herb', 'vegetable', 'fruit', 'flower', 'other'];
 
 const CATEGORY_MAP: Record<string, string> = {
-  grain: 'Biji-bijian',
+  grain: 'Biji-bijian (Serealia)',
   herb: 'Herbal',
   vegetable: 'Sayuran',
   fruit: 'Buah',
