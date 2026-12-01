@@ -1,6 +1,5 @@
 // Utility to manage client-side state for education articles (Views, Likes, Last Viewed)
 // Stored in localStorage and synchronized with backend API.
-import { recordEducationView } from '@/lib/api/education';
 
 const STORAGE_KEYS = {
   VIEWS_PREFIX: 'belibiji_edu_views_',
@@ -79,9 +78,6 @@ export const incrementArticleViews = (articleId: string, initialViews: number = 
     const updated = current + 1;
     localStorage.setItem(`${STORAGE_KEYS.VIEWS_PREFIX}${articleId}`, updated.toString());
     dispatchEduUpdateEvent();
-
-    // Async sync with backend
-    recordEducationView(articleId).catch(() => {});
 
     return updated;
   } catch (e) {
@@ -238,7 +234,22 @@ export const getLocalCustomArticles = (): any[] => {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_CREATED_ARTICLES);
-    return raw ? JSON.parse(raw) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item: any) => {
+      if (!item || typeof item !== 'object') return item;
+      return {
+        ...item,
+        author:
+          item.author && typeof item.author === 'object'
+            ? item.author
+            : {
+                name: item.authorName || 'Pakar Agronomi BeliBiji',
+                role: item.authorRole || 'Spesialis Budidaya',
+                avatar: item.authorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+              },
+      };
+    });
   } catch (e) {
     return [];
   }

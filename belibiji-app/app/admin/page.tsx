@@ -38,10 +38,10 @@ export default function AdminDashboardPage() {
         const [usersRes, productsRes, ordersRes, donStatsRes, campaignsRes, suppliersRes] =
           await Promise.allSettled([
             fetch(`${API}/api/v1/user/admin`, { headers }),
-            fetch(`${API}/api/v1/product`),
+            fetch(`${API}/api/v1/product/admin/all`, { headers }),
             fetch(`${API}/api/v1/order`, { headers }),
             fetch(`${API}/api/v1/campaign/admin/donations/stats`, { headers }),
-            fetch(`${API}/api/v1/campaign/conservations`),
+            fetch(`${API}/api/v1/campaign/admin/conservations`, { headers }),
             fetch(`${API}/api/v1/supply/admin/suppliers`, { headers }),
           ]);
 

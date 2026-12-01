@@ -10,10 +10,12 @@ import { getToken } from '@/lib/api/auth';
 import { CATEGORY_MAP } from '@/lib/categories';
 import FadeIn from '@/app/components/FadeIn';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { ProductCertification } from '@/lib/certification';
 
 const SEED_CATEGORIES = ['grain', 'vegetable', 'fruit', 'herb', 'flower', 'other'];
 
 interface Product {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -28,6 +30,7 @@ interface Product {
 }
 
 interface PopularProduct {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
@@ -91,6 +94,7 @@ export default function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
   const [popularProducts, setPopularProducts] = useState<PopularProduct[]>([]);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [recommendationStatus, setRecommendationStatus] = useState<'idle' | 'empty' | 'error'>('idle');
   const [recommendationLoading, setRecommendationLoading] = useState(false);
   const [recommendationModel, setRecommendationModel] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -165,6 +169,7 @@ export default function Marketplace() {
         if (json.data && Array.isArray(json.data)) {
           const normalized = json.data.map((item: any) => ({
             productId: item.productId,
+            certification: item.certification ?? null,
             productName: item.productName,
             category: item.category,
             price: Number(item.price) || 0,
@@ -201,6 +206,7 @@ export default function Marketplace() {
   };
 
   const findAgronomicRecommendations = async (values: { temperature: number; rainfall: number; altitude: number; soilPh: number; category?: string }) => {
+    setRecommendationStatus('idle');
     setRecommendationLoading(true);
     try {
       const response = await fetch(`${apiBaseUrl}/api/v1/recommendations/agronomic`, {
@@ -210,10 +216,13 @@ export default function Marketplace() {
       });
       const json = await response.json();
       if (!response.ok) throw new Error(json.message || 'Gagal mencari rekomendasi');
-      setRecommendations(json.data || []);
+      if (!Array.isArray(json.data)) throw new Error('Respons rekomendasi tidak valid');
+      setRecommendations(json.data);
+      if (json.data.length === 0) setRecommendationStatus('empty');
       setRecommendationModel(json.model || null);
     } catch (error) {
       console.error('Gagal mengambil rekomendasi agrikultur:', error);
+      setRecommendationStatus('error');
       setRecommendations([]);
       setRecommendationModel(null);
     } finally {
@@ -287,14 +296,22 @@ export default function Marketplace() {
         <div className="mb-12">
           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide mb-6">Populer</h2>
           {popularLoading ? (
-            <div className="text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
-              Memuat produk populer...
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="rounded-3xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm animate-pulse">
+                  <div className="h-48 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                  <div className="h-3 w-1/2 rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                  <div className="h-6 w-1/3 rounded bg-gray-200 dark:bg-gray-700" />
+                </div>
+              ))}
             </div>
           ) : popularProducts.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {popularProducts.slice(0, 4).map((seed, index) => (
                 <FadeIn key={seed.productId} direction="up" delay={0.1 * index}>
                   <PopularProductCard
+                    certification={seed.certification}
                     title={seed.productName}
                     subtitle={CATEGORY_MAP[seed.category] || seed.category}
                     image={seed.imageUrl ?? '/asset/placeholder.jpg'}
@@ -322,9 +339,11 @@ export default function Marketplace() {
             <p className="mt-1 text-gray-600 dark:text-gray-400">Masukkan kondisi lahan untuk mendapatkan urutan produk berdasarkan kecocokan iklim dan tanah.</p>
           </div>
           <RecommendationForm onSubmit={findAgronomicRecommendations} loading={recommendationLoading} />
+          {recommendationStatus === 'error' && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">Gagal memuat rekomendasi. Tekan Cari rekomendasi untuk mencoba lagi.</p>}
+          {recommendationStatus === 'empty' && <p role="status" className="mt-3 text-sm text-gray-600 dark:text-gray-300">Belum ada produk yang cocok dengan kondisi ini.</p>}
           {recommendationModel && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">{recommendationModel === 'rules-fallback' ? 'Skor aturan digunakan sementara layanan model tidak tersedia.' : `Diperingkat oleh model ML: ${recommendationModel}.`}</p>}
           {recommendations.length > 0 && <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {recommendations.slice(0, 4).map((seed) => <PopularProductCard key={seed.productId} title={seed.productName} subtitle={`${CATEGORY_MAP[seed.category] || seed.category} · kecocokan ${seed.score}%`} image={seed.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${seed.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${seed.productId}`)} />)}
+            {recommendations.slice(0, 4).map((seed) => <PopularProductCard certification={seed.certification} key={seed.productId} title={seed.productName} subtitle={`${CATEGORY_MAP[seed.category] || seed.category} · kecocokan ${seed.score}%`} image={seed.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${seed.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${seed.productId}`)} />)}
           </div>}
         </section>
 
@@ -332,14 +351,33 @@ export default function Marketplace() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-wide">Semua Produk</h2>
           
-          <input
-            type="text"
-            placeholder="Cari produk di sini..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={handleSearchRedirect}
-            className="w-full md:w-96 px-5 py-2.5 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-full outline-none text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-green-400 focus:ring-2 focus:ring-green-100 transition-all shadow-sm"
-          />
+          <div className="relative w-full md:w-96">
+            <input
+              type="text"
+              placeholder="Cari benih, varietas, atau kategori..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleSearchRedirect}
+              className="w-full pl-11 pr-10 py-2.5 border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-full outline-none text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-green-500 focus:ring-4 focus:ring-green-100 dark:focus:ring-green-900 transition-all shadow-xs"
+            />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.2} stroke="currentColor" className="w-5 h-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+              </svg>
+            </div>
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-full p-1 transition"
+                title="Hapus pencarian"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                  <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Category Tabs */}
@@ -376,9 +414,17 @@ export default function Marketplace() {
               <motion.div 
                 key="loading"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                className="text-center py-20 text-gray-500 dark:text-gray-400"
+                className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
               >
-                Memuat produk...
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <div key={n} className="rounded-3xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm animate-pulse">
+                    <div className="h-52 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                    <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                    <div className="h-3 w-1/2 rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                    <div className="h-6 w-1/3 rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                    <div className="h-9 w-full rounded-xl bg-gray-200 dark:bg-gray-700" />
+                  </div>
+                ))}
               </motion.div>
             ) : (
               <motion.div 
@@ -391,14 +437,22 @@ export default function Marketplace() {
               >
                 {displayProducts
                   .filter(p => {
-                    if (selectedCategory === 'all') return true;
-                    if (p.category === selectedCategory) return true;
-                    if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
-                    if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
-                    return false;
+                    const matchCat =
+                      selectedCategory === 'all' ||
+                      p.category === selectedCategory ||
+                      (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) ||
+                      (selectedCategory === 'vegetable' && p.category === 'Sayuran');
+                    const q = searchTerm.trim().toLowerCase();
+                    const matchQuery =
+                      !q ||
+                      p.productName.toLowerCase().includes(q) ||
+                      (p.variety?.name || '').toLowerCase().includes(q) ||
+                      (CATEGORY_MAP[p.category] || p.category).toLowerCase().includes(q);
+                    return matchCat && matchQuery;
                   })
                   .map((product) => (
                   <SeedCard
+                    certification={product.certification}
                     key={product.productId}
                     productId={product.productId}
                     title={product.productName}
@@ -416,14 +470,21 @@ export default function Marketplace() {
                 ))}
                 
                 {displayProducts.filter(p => {
-                    if (selectedCategory === 'all') return true;
-                    if (p.category === selectedCategory) return true;
-                    if (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) return true;
-                    if (selectedCategory === 'vegetable' && p.category === 'Sayuran') return true;
-                    return false;
+                    const matchCat =
+                      selectedCategory === 'all' ||
+                      p.category === selectedCategory ||
+                      (selectedCategory === 'grain' && (p.category === 'Padi' || p.category === 'Jagung')) ||
+                      (selectedCategory === 'vegetable' && p.category === 'Sayuran');
+                    const q = searchTerm.trim().toLowerCase();
+                    const matchQuery =
+                      !q ||
+                      p.productName.toLowerCase().includes(q) ||
+                      (p.variety?.name || '').toLowerCase().includes(q) ||
+                      (CATEGORY_MAP[p.category] || p.category).toLowerCase().includes(q);
+                    return matchCat && matchQuery;
                 }).length === 0 && (
                    <div className="col-span-full text-center py-16 text-gray-500 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700">
-                     Belum ada produk di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
+                     Belum ada produk yang cocok {searchTerm ? `dengan "${searchTerm}" ` : ''}di kategori {selectedCategory === 'all' ? 'ini' : CATEGORY_MAP[selectedCategory] || selectedCategory}.
                    </div>
                 )}
               </motion.div>

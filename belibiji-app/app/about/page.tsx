@@ -19,7 +19,7 @@ export default function AboutPage() {
       >
         <FadeIn direction="up" delay={0.1}>
           <h1 className="text-5xl md:text-6xl mb-5 max-w-6xl font-black">
-            Tentang <span className="text-yellow-400">Kami</span>
+            Tentang Kami
           </h1>
         </FadeIn>
         <FadeIn direction="up" delay={0.3}>

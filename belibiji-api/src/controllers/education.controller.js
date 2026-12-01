@@ -1,5 +1,6 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
+import { sanitizeFileName } from '../middleware/upload.middleware.js';
 
 const articleInclude = {
   category: {
@@ -162,42 +163,54 @@ export const incrementArticleViews = async (req, res, next) => {
 };
 
 /**
- * Toggle or update like count (Authenticated user only)
+ * Toggle like per-user (Authenticated user only) — anti-spam via tabel ArticleLike
  */
 export const toggleArticleLike = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { action } = req.body; // 'like' or 'unlike'
 
     const existing = await prisma.educationArticle.findFirst({
       where: {
         OR: [{ articleId: id }, { slug: id }],
       },
-      select: { articleId: true, likes: true },
+      select: { articleId: true },
     });
 
     if (!existing) {
       return res.status(404).json({ message: 'Artikel tidak ditemukan' });
     }
 
-    let newLikes = existing.likes;
-    if (action === 'unlike') {
-      newLikes = Math.max(0, existing.likes - 1);
-    } else {
-      newLikes = existing.likes + 1;
-    }
+    const userId = req.user.userId;
 
-    const updated = await prisma.educationArticle.update({
-      where: { articleId: existing.articleId },
-      data: {
-        likes: newLikes,
-      },
-      select: { articleId: true, likes: true },
+    const result = await prisma.$transaction(async (tx) => {
+      const existingLike = await tx.articleLike.findUnique({
+        where: { articleId_userId: { articleId: existing.articleId, userId } },
+      });
+
+      if (existingLike) {
+        await tx.articleLike.delete({ where: { articleLikeId: existingLike.articleLikeId } });
+        const updated = await tx.educationArticle.update({
+          where: { articleId: existing.articleId },
+          data: { likes: { decrement: 1 } },
+          select: { articleId: true, likes: true },
+        });
+        return { action: 'unliked', updated };
+      }
+
+      await tx.articleLike.create({
+        data: { articleId: existing.articleId, userId },
+      });
+      const updated = await tx.educationArticle.update({
+        where: { articleId: existing.articleId },
+        data: { likes: { increment: 1 } },
+        select: { articleId: true, likes: true },
+      });
+      return { action: 'liked', updated };
     });
 
     return res.status(200).json({
-      message: action === 'unlike' ? 'Batal menyukai artikel' : 'Artikel disukai',
-      data: updated,
+      message: result.action === 'unliked' ? 'Batal menyukai artikel' : 'Artikel disukai',
+      data: result.updated,
     });
   } catch (error) {
     next(error);
@@ -295,13 +308,13 @@ export const createArticle = async (req, res, next) => {
       });
     }
 
-    // Handle image file upload to Supabase Storage if present
-    const file = req.file || (req.files && req.files.length > 0 ? req.files[0] : null);
+    // Handle image file upload to Supabase Storage if present (single file)
+    const file = req.file;
     let finalImageUrl = imageUrl || '';
 
     if (file) {
       try {
-        const fileName = `education/${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`;
+        const fileName = `education/${sanitizeFileName(file.originalname)}`;
         const { error: uploadError } = await supabase.storage
           .from('gambar_product')
           .upload(fileName, file.buffer, {
@@ -419,13 +432,13 @@ export const updateArticle = async (req, res, next) => {
       return res.status(404).json({ message: 'Artikel tidak ditemukan' });
     }
 
-    // Handle image file upload to Supabase Storage if present
-    const file = req.file || (req.files && req.files.length > 0 ? req.files[0] : null);
+    // Handle image file upload to Supabase Storage if present (single file)
+    const file = req.file;
     let finalImageUrl = updateData.imageUrl !== undefined ? updateData.imageUrl : existing.imageUrl;
 
     if (file) {
       try {
-        const fileName = `education/${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`;
+        const fileName = `education/${sanitizeFileName(file.originalname)}`;
         const { error: uploadError } = await supabase.storage
           .from('gambar_product')
           .upload(fileName, file.buffer, {

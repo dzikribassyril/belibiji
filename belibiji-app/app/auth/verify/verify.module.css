@@ -1,12 +1,9 @@
-:root {
+.page {
   --verify-emerald: #0f766e;
   --verify-gold: #f59e0b;
   --verify-cream: #fef3c7;
   --verify-ink: #0f172a;
   --verify-muted: #475569;
-}
-
-.page {
   min-height: 100vh;
   display: flex;
   align-items: center;

@@ -3,12 +3,27 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getToken } from "@/lib/api/auth";
 import Header from "@/app/components/Header";
+import CertificationFields from '@/app/components/CertificationFields';
+import SupplierCertificationList from './SupplierCertificationList';
+import { certificateFormError } from '@/lib/certification';
+import { certificationApi } from '@/lib/api/certification';
+import { getApiBaseUrl } from '@/lib/api-config';
+
+interface SeedVarietyOption {
+  varietyId: string;
+  name: string;
+  plantType: string;
+}
 
 export default function SupplyDataPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [supplierId, setSupplierId] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);
+  const [message, setMessage] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [varieties, setVarieties] = useState<SeedVarietyOption[] | null>(null);
+  const [varietyError, setVarietyError] = useState('');
 
   useEffect(() => {
     const checkStatus = async () => {
@@ -18,7 +33,7 @@ export default function SupplyDataPage() {
         return;
       }
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+        const apiUrl = getApiBaseUrl();
         const res = await fetch(`${apiUrl}/api/v1/supply/suppliers/me`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store'
@@ -44,41 +59,54 @@ export default function SupplyDataPage() {
     checkStatus();
   }, [router]);
 
+  useEffect(() => {
+    if (!supplierId) return;
+    const controller = new AbortController();
+
+    const loadVarieties = async () => {
+      try {
+        const response = await fetch(`${getApiBaseUrl()}/api/v1/supply/seed-varieties`, {
+          headers: { Authorization: `Bearer ${getToken()}` },
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Gagal memuat daftar varietas.');
+        const { data }: { data: SeedVarietyOption[] } = await response.json();
+        if (!controller.signal.aborted) setVarieties(data);
+      } catch {
+        if (!controller.signal.aborted) {
+          setVarietyError('Gagal memuat daftar varietas. Muat ulang halaman untuk mencoba lagi.');
+        }
+      }
+    };
+
+    void loadVarieties();
+    return () => controller.abort();
+  }, [supplierId]);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!supplierId) return;
-    setLoading(true);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const varietyId = formData.get('varietyId');
+    if (typeof varietyId !== 'string' || !varieties?.some((variety) => variety.varietyId === varietyId)) {
+      setMessage('Pilih varietas benih yang tersedia di katalog.');
+      return;
+    }
+    const productName = String(formData.get('productName') ?? '').trim();
+    if (!productName) {
+      setMessage('Nama produk wajib diisi.');
+      return;
+    }
+    const error = certificateFormError(formData);
+    if (error) { setMessage(error); return; }
+    setLoading(true); setMessage('');
     
-    const formData = new FormData(e.currentTarget);
     const token = getToken(); 
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
+    const apiUrl = getApiBaseUrl();
 
     try {
-      // --- PROSES 1: Daftarkan Seed Variety (Data Benih) ---
-      const resVariety = await fetch(`${apiUrl}/api/v1/supply/seed-varieties`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` 
-        },
-        body: JSON.stringify({
-          name: formData.get("name"),
-          plantType: formData.get("plantType"), 
-          originRegion: formData.get("originRegion"),
-          conservationStatus: formData.get("conservationStatus"),
-          description: formData.get("description"),
-        }),
-      });
-
-      if (!resVariety.ok) {
-        const errorVar = await resVariety.json();
-        throw new Error(errorVar.message || "Gagal mendaftarkan varietas benih.");
-      }
-      
-      const varietyData = await resVariety.json();
-      const varietyId = varietyData.data.varietyId;
-
-      // --- PROSES 2: Ambil satu Gudang Default ---
       const resWh = await fetch(`${apiUrl}/api/v1/supply/warehouses`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -87,36 +115,26 @@ export default function SupplyDataPage() {
       if (!whData.data || whData.data.length === 0) throw new Error("Tidak ada gudang tersedia di sistem");
       const warehouseId = whData.data[0].warehouseId;
 
-      // --- PROSES 3: Buat Product Request ---
-      const resProduct = await fetch(`${apiUrl}/api/v1/supply/suppliers/${supplierId}/products`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` 
-        },
-        body: JSON.stringify({
-          varietyId,
-          warehouseId,
-          productName: formData.get("name"),
-          category: 'other', // dummy
-          price: 0, // dummy
-          quantity: 0, // dummy
-          description: formData.get("description")
-        }),
-      });
-
-      if (!resProduct.ok) {
-        const errorProd = await resProduct.json();
-        throw new Error(errorProd.message || "Gagal membuat pengajuan produk.");
+      const productData = new FormData();
+      productData.set('varietyId', varietyId);
+      productData.set('warehouseId', warehouseId);
+      productData.set('productName', productName);
+      productData.set('category', 'other');
+      productData.set('price', '0');
+      productData.set('quantity', '0');
+      productData.set('description', String(formData.get('description') || ''));
+      for (const [key, value] of formData.entries()) {
+        if (key === 'hasCertificate' || key.startsWith('certificate')) productData.append(key, value);
       }
+      await certificationApi.createProduct(supplierId, productData);
 
-      // --- FINISH ---
-      alert("Pengajuan Produk Berhasil! Admin akan meninjau produk Anda.");
-      window.location.href = '/marketplace';
+      form.reset();
+      setRefreshKey((value) => value + 1);
+      setMessage('Pengajuan produk berhasil. Lihat status dan catatan admin di Pengajuan Produk Saya.');
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Integrasi Error:", err);
-      alert("Gagal: " + err.message);
+      setMessage(err instanceof Error ? err.message : 'Gagal membuat pengajuan.');
     } finally {
       setLoading(false);
     }
@@ -143,7 +161,7 @@ export default function SupplyDataPage() {
             "linear-gradient(to right, rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/asset/marketplace.png')",
         }}
       >
-        <h1 className="text-6xl mb-5 max-w-6xl font-black">
+        <h1 className="text-4xl md:text-6xl mb-5 max-w-6xl font-black">
           Ajukan Produk Baru
         </h1>
         <p className="text-xl max-w-2xl">
@@ -153,13 +171,14 @@ export default function SupplyDataPage() {
 
       {/* Main Content */}
       <main className="px-5 py-10 max-w-4xl mx-auto">
+        {message && <p role="status" className="mb-6 rounded-xl bg-white dark:bg-gray-800 border border-green-200 dark:border-gray-600 p-4 text-green-900 dark:text-green-200">{message}</p>}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] overflow-hidden border border-gray-100 dark:border-gray-700">
 
           <div className="h-2.5 bg-gray-100 dark:bg-gray-700 w-full">
             <div className="h-full bg-gradient-to-r from-yellow-400 to-green-500 w-full transition-all duration-500"></div>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-10 md:p-14">
+          <form onSubmit={handleSubmit} className="p-6 md:p-14">
             <h2 className="text-3xl font-black mb-8 text-gray-800 dark:text-white tracking-tight">
               Detail Produk &amp; Benih
             </h2>
@@ -167,28 +186,20 @@ export default function SupplyDataPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
 
               <div className="space-y-2">
-                <label className="block text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Nama Tumbuhan</label>
-                <input type="text" name="name" className="w-full border-b-2 border-gray-200 dark:border-gray-600 focus:border-green-500 outline-none py-2 text-lg text-gray-800 dark:text-gray-200 transition-colors bg-transparent" placeholder="Misal: Padi, Tomat, Cabai" required />
+                <label htmlFor="productName" className="block text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Nama Produk</label>
+                <input id="productName" type="text" name="productName" className="w-full border-b-2 border-gray-200 dark:border-gray-600 focus:border-green-500 outline-none py-2 text-lg text-gray-800 dark:text-gray-200 transition-colors bg-transparent" placeholder="Misal: Benih Padi IR64" required />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Varietas Tumbuhan</label>
-                <input type="text" name="plantType" className="w-full border-b-2 border-gray-200 dark:border-gray-600 focus:border-green-500 outline-none py-2 text-lg text-gray-800 dark:text-gray-200 transition-colors bg-transparent" placeholder="Misal: IR64, Tomat Gondol" required />
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Status Konservasi</label>
-                <select name="conservationStatus" className="w-full border-b-2 border-gray-200 dark:border-gray-600 focus:border-green-500 outline-none py-2 text-lg text-gray-800 dark:text-gray-200 transition-colors bg-transparent cursor-pointer">
-                  <option>Aman (Least Concern)</option>
-                  <option>Rentan (Vulnerable)</option>
-                  <option>Terancam Punah (Endangered)</option>
-                  <option>Kritis (Critically Endangered)</option>
+                <label htmlFor="varietyId" className="block text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Varietas Benih</label>
+                <select id="varietyId" name="varietyId" required defaultValue="" disabled={loading || !varieties?.length} className="w-full border-b-2 border-gray-200 dark:border-gray-600 focus:border-green-500 outline-none py-2 text-lg text-gray-800 dark:text-gray-200 transition-colors bg-transparent cursor-pointer disabled:opacity-50">
+                  <option value="" disabled>{!varieties && !varietyError ? 'Memuat daftar varietas...' : 'Pilih varietas benih'}</option>
+                  {varieties?.map((variety) => (
+                    <option key={variety.varietyId} value={variety.varietyId}>{variety.name} ({variety.plantType})</option>
+                  ))}
                 </select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Lokasi Asal Tumbuhan</label>
-                <input type="text" name="originRegion" className="w-full border-b-2 border-gray-200 dark:border-gray-600 focus:border-green-500 outline-none py-2 text-lg text-gray-800 dark:text-gray-200 transition-colors bg-transparent" placeholder="Contoh: Jawa Barat, Sumatera Utara" required />
+                {varietyError && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{varietyError}</p>}
+                {varieties?.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">Belum ada varietas di katalog. Hubungi admin untuk menambahkan varietas benih.</p>}
               </div>
 
               <div className="md:col-span-2 space-y-2">
@@ -197,6 +208,7 @@ export default function SupplyDataPage() {
               </div>
             </div>
 
+            <CertificationFields key={refreshKey} disabled={loading} />
             <div className="mt-14 flex flex-col md:flex-row items-center justify-between gap-4">
               <button
                 type="button"
@@ -207,7 +219,7 @@ export default function SupplyDataPage() {
               </button>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !varieties?.length}
                 className="w-full md:w-auto bg-gradient-to-r from-yellow-400 to-green-500 text-white px-16 py-4 rounded-xl font-black text-xl shadow-[0_10px_20px_rgba(34,197,94,0.3)] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? "Memproses..." : "Kirim Pengajuan"}
@@ -215,6 +227,7 @@ export default function SupplyDataPage() {
             </div>
           </form>
         </div>
+        {supplierId && <SupplierCertificationList supplierId={supplierId} refreshKey={refreshKey} />}
       </main>
     </div>
   );

@@ -28,13 +28,13 @@ function EdukasiContent() {
     setMounted(true);
 
     const handleStorageChange = () => {
-      getEducationArticles({ category: selectedCategory, q: searchTerm, sortBy }).then((arts) => {
+      getEducationArticles().then((arts) => {
         setArticles(arts);
       });
     };
     window.addEventListener('belibiji_edu_storage_change', handleStorageChange);
     return () => window.removeEventListener('belibiji_edu_storage_change', handleStorageChange);
-  }, [selectedCategory, searchTerm, sortBy]);
+  }, []);
 
   // Sync state if URL query params change
   useEffect(() => {
@@ -44,10 +44,10 @@ function EdukasiContent() {
     if (cat !== null) setSelectedCategory(cat);
   }, [searchParams]);
 
-  // Fetch categories & articles from API
+  // Fetch categories & all articles once from API (filtering/sorting is done client-side)
   useEffect(() => {
     let isSubscribed = true;
-    
+
     getEducationCategories().then((cats) => {
       if (isSubscribed && cats.length > 0) {
         setCategories(cats);
@@ -55,7 +55,7 @@ function EdukasiContent() {
     });
 
     setLoading(true);
-    getEducationArticles({ category: selectedCategory, q: searchTerm, sortBy })
+    getEducationArticles()
       .then((arts) => {
         if (isSubscribed) {
           setArticles(arts);
@@ -68,7 +68,7 @@ function EdukasiContent() {
     return () => {
       isSubscribed = false;
     };
-  }, [selectedCategory, searchTerm, sortBy]);
+  }, []);
 
   // Handle enter key search redirect/update URL
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -83,7 +83,7 @@ function EdukasiContent() {
     if (category && category !== 'all') params.set('category', category);
 
     const newQueryString = params.toString();
-    router.push(newQueryString ? `/edukasi?${newQueryString}` : '/edukasi');
+    router.push(newQueryString ? `/edukasi?${newQueryString}` : '/edukasi', { scroll: false });
   };
 
   const handleClearSearch = () => {
@@ -116,8 +116,8 @@ function EdukasiContent() {
         article.title.toLowerCase().includes(q) ||
         article.summary.toLowerCase().includes(q) ||
         article.category.toLowerCase().includes(q) ||
-        article.author.name.toLowerCase().includes(q) ||
-        article.tags.some((tag) => tag.toLowerCase().includes(q));
+        (article.author?.name || (article as any).authorName || '').toLowerCase().includes(q) ||
+        (article.tags && article.tags.some((tag) => tag.toLowerCase().includes(q)));
 
       return matchCategory && matchSearch;
     }).sort((a, b) => {
@@ -146,11 +146,8 @@ function EdukasiContent() {
         }}
       >
         <div className="max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full bg-yellow-400/90 text-gray-900 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
-            <span>🌱</span> Pusat Literasi &amp; Edukasi Pertanian
-          </div>
           <h1 className="text-4xl md:text-6xl mb-4 font-black tracking-tight leading-tight">
-            Edukasi Beli<span className="text-green-400">Biji</span>
+            Edukasi BeliBiji
           </h1>
           <p className="text-base md:text-xl text-gray-100 max-w-2xl leading-relaxed">
             Kuasai cara menanam biji, manajemen kelembapan tanah, suhu perkecambahan, dan pemilihan jenis media tanam dari para ahli agribisnis.
@@ -203,9 +200,9 @@ function EdukasiContent() {
           </div>
         </div>
 
-        {/* Natural Category Icons & Sort Controls (No Slider, No Text) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-3.5 sm:p-4 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
-          {/* Natural Icon-Only Buttons */}
+        {/* Category Icon Buttons & Sort Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white dark:bg-gray-800 p-3.5 sm:p-4 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700">
+          {/* Icon-Only Buttons with Hover Tooltip */}
           <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
               const catId = cat.slug || cat.id;
@@ -215,21 +212,25 @@ function EdukasiContent() {
                   key={catId}
                   type="button"
                   onClick={() => handleCategoryChange(catId)}
-                  title={cat.name}
                   aria-label={cat.name}
-                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? 'bg-green-600 dark:bg-green-500 text-white shadow-md shadow-green-600/30 scale-105 ring-2 ring-green-400/80 dark:ring-green-300'
-                      : 'bg-gray-50 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-950/40 hover:scale-105 border border-gray-200/70 dark:border-gray-600/70'
-                  }`}
+                  className={`group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-xl flex items-center justify-center transition-all duration-200 cursor-pointer ${isActive
+                    ? 'bg-green-600 dark:bg-green-500 text-white shadow-md scale-105 ring-2 ring-green-400 dark:ring-green-300'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-green-100 dark:hover:bg-gray-600 hover:scale-105 border border-gray-200 dark:border-gray-600'
+                    }`}
                 >
                   <span className="leading-none select-none">{cat.icon || '🌱'}</span>
+
+                  {/* Custom Hover Tooltip */}
+                  <span className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gray-900 dark:bg-gray-100 px-2.5 py-1 text-xs font-bold text-white dark:text-gray-900 opacity-0 shadow-lg transition-all duration-200 group-hover:-translate-y-0.5 group-hover:opacity-100 z-20">
+                    {cat.name}
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-gray-900 dark:bg-gray-100" />
+                  </span>
                 </button>
               );
             })}
 
-            {/* Subtle Active Category Name */}
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 pl-2">
+            {/* Active Category Name */}
+            <span className="text-xs font-bold text-gray-600 dark:text-gray-300 pl-2">
               {activeCategoryObj.name}
             </span>
           </div>
@@ -259,8 +260,20 @@ function EdukasiContent() {
           )}
         </div>
 
-        {/* Grid Results / Empty State */}
-        {filteredArticles.length === 0 ? (
+        {/* Grid Results / Loading / Empty State */}
+        {loading && filteredArticles.length === 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm animate-pulse">
+                <div className="h-48 w-full rounded-2xl bg-gray-200 dark:bg-gray-700 mb-4" />
+                <div className="h-4 w-1/3 rounded bg-gray-200 dark:bg-gray-700 mb-3" />
+                <div className="h-6 w-3/4 rounded bg-gray-200 dark:bg-gray-700 mb-2" />
+                <div className="h-4 w-full rounded bg-gray-200 dark:bg-gray-700 mb-4" />
+                <div className="h-8 w-1/2 rounded bg-gray-200 dark:bg-gray-700" />
+              </div>
+            ))}
+          </div>
+        ) : filteredArticles.length === 0 ? (
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-12 text-center shadow-sm border border-gray-100 dark:border-gray-700 my-6 max-w-lg mx-auto">
             <div className="w-16 h-16 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
               🔍
@@ -275,7 +288,7 @@ function EdukasiContent() {
               onClick={() => {
                 setSearchTerm('');
                 setSelectedCategory('all');
-                router.push('/edukasi');
+                router.push('/edukasi', { scroll: false });
               }}
               className="px-6 py-2.5 bg-gradient-to-r from-yellow-400 to-green-500 text-white font-bold rounded-full shadow-md hover:brightness-105 transition cursor-pointer"
             >

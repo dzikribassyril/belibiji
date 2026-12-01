@@ -5,8 +5,11 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import SeedCard from '@/app/components/SeedCard';
+import type { ProductCertification } from '@/lib/certification';
 
 interface Product {
+  certification?: ProductCertification | null;
+  status: string;
   productId: string;
   productName: string;
   category: string;
@@ -47,11 +50,13 @@ function SearchResultContent() {
         const json = await response.json();
         
         if (json.data) {
-          setProducts(json.data);
-          setTotal(json.total || json.data.length);
+          const visible = json.data.filter((product: Product) => ['ready', 'out_of_stock'].includes(product.status));
+          setProducts(visible);
+          setTotal(visible.length);
         } else if (Array.isArray(json)) {
-          setProducts(json);
-          setTotal(json.length);
+          const visible = json.filter((product: Product) => ['ready', 'out_of_stock'].includes(product.status));
+          setProducts(visible);
+          setTotal(visible.length);
         }
       } catch (error) {
         console.error("Error:", error);
@@ -139,6 +144,7 @@ function SearchResultContent() {
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 {products.map((product) => (
                   <SeedCard
+                    certification={product.certification}
                     key={product.productId}
                     productId={product.productId}
                     title={product.productName}

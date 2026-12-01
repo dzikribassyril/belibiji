@@ -13,6 +13,7 @@ import {
 } from '../controllers/education.controller.js';
 import { authenticate, authorizeAdmin } from '../middleware/auth.middleware.js';
 import upload from '../middleware/upload.middleware.js';
+import rateLimit from '../middleware/rateLimit.middleware.js';
 
 const educationRoute = Router();
 
@@ -108,7 +109,7 @@ educationRoute.get('/articles/:id', getArticleByIdOrSlug);
  *       200:
  *         description: View recorded
  */
-educationRoute.post('/articles/:id/view', incrementArticleViews);
+educationRoute.post('/articles/:id/view', rateLimit({ windowMs: 60 * 1000, max: 10, message: 'Terlalu banyak request view' }), incrementArticleViews);
 
 /**
  * @swagger
@@ -173,7 +174,7 @@ educationRoute.get('/admin/stats', authenticate, authorizeAdmin, getEducationSta
  *       201:
  *         description: Article created
  */
-educationRoute.post('/admin/articles', authenticate, authorizeAdmin, upload.any(), createArticle);
+educationRoute.post('/admin/articles', authenticate, authorizeAdmin, upload.single('imageFile'), createArticle);
 
 /**
  * @swagger
@@ -207,7 +208,7 @@ educationRoute.post('/admin/articles', authenticate, authorizeAdmin, upload.any(
  *       200:
  *         description: Article deleted
  */
-educationRoute.patch('/admin/articles/:id', authenticate, authorizeAdmin, upload.any(), updateArticle);
+educationRoute.patch('/admin/articles/:id', authenticate, authorizeAdmin, upload.single('imageFile'), updateArticle);
 educationRoute.delete('/admin/articles/:id', authenticate, authorizeAdmin, deleteArticle);
 
 export default educationRoute;

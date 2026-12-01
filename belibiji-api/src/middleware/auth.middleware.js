@@ -26,6 +26,11 @@ export const authenticate = async (req, res, next) => {
         req.user = user; // Attach user to request
         next();
     } catch (error) {
+        if (error instanceof jwt.JsonWebTokenError) {
+            const unauthorized = new Error('Invalid or expired token');
+            unauthorized.statusCode = 401;
+            return next(unauthorized);
+        }
         next(error);
     }
 }

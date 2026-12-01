@@ -56,10 +56,10 @@ export default function ArticleContentRenderer({ content }: ArticleContentRender
           return (
             <div
               key={sIdx}
-              className="bg-gray-50/70 dark:bg-gray-800/60 rounded-2xl p-5 md:p-6 border border-gray-100 dark:border-gray-700/80 transition-all hover:border-green-200 dark:hover:border-green-800/50 my-4"
+              className="bg-green-50 dark:bg-gray-900 rounded-2xl p-5 md:p-6 border border-green-200 dark:border-gray-700 transition-all hover:border-green-300 dark:hover:border-green-700 my-4 shadow-xs"
             >
               {/* Modern Header */}
-              <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gray-200/60 dark:border-gray-700/60">
+              <div className="flex items-center gap-3 mb-4 pb-3 border-b border-green-200 dark:border-gray-700">
                 {sectionNumber ? (
                   <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-green-500 to-emerald-400 text-white font-black text-sm flex items-center justify-center shadow-sm shrink-0">
                     {sectionNumber}

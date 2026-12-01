@@ -35,7 +35,7 @@ export default function EducationReferences({ article }: EducationReferencesProp
           href={youtubeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/50 hover:bg-red-100/80 dark:hover:bg-red-900/50 hover:shadow-md transition-all duration-200"
+          className="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-red-50 dark:bg-gray-900 border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-gray-700 hover:shadow-md transition-all duration-200"
         >
           <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
@@ -46,7 +46,7 @@ export default function EducationReferences({ article }: EducationReferencesProp
             <span className="block text-xs font-bold text-red-900 dark:text-red-300 truncate group-hover:underline">
               Video Tutorial YouTube
             </span>
-            <span className="text-[11px] text-red-700/80 dark:text-red-400 truncate block">
+            <span className="text-[11px] text-red-700 dark:text-red-400 truncate block">
               Tonton Praktik Semai &amp; Perawatan ↗
             </span>
           </div>
@@ -57,7 +57,7 @@ export default function EducationReferences({ article }: EducationReferencesProp
           href={researchUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/50 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 hover:shadow-md transition-all duration-200"
+          className="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-blue-50 dark:bg-gray-900 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-gray-700 hover:shadow-md transition-all duration-200"
         >
           <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
@@ -68,7 +68,7 @@ export default function EducationReferences({ article }: EducationReferencesProp
             <span className="block text-xs font-bold text-blue-900 dark:text-blue-300 truncate group-hover:underline">
               Jurnal &amp; Litbang Pertanian
             </span>
-            <span className="text-[11px] text-blue-700/80 dark:text-blue-400 truncate block">
+            <span className="text-[11px] text-blue-700 dark:text-blue-400 truncate block">
               Rujukan Ilmiah Agronomi ↗
             </span>
           </div>
@@ -79,7 +79,7 @@ export default function EducationReferences({ article }: EducationReferencesProp
           href="https://tanamanpangan.pertanian.go.id"
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 hover:shadow-md transition-all duration-200"
+          className="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-emerald-50 dark:bg-gray-900 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-gray-700 hover:shadow-md transition-all duration-200"
         >
           <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
@@ -90,7 +90,7 @@ export default function EducationReferences({ article }: EducationReferencesProp
             <span className="block text-xs font-bold text-emerald-900 dark:text-emerald-300 truncate group-hover:underline">
               Pedoman Standar Teknis
             </span>
-            <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400 truncate block">
+            <span className="text-[11px] text-emerald-700 dark:text-emerald-400 truncate block">
               Kementerian Pertanian RI ↗
             </span>
           </div>
