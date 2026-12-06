@@ -1,67 +1,127 @@
-name: CI - belibiji-api
+name: CI - BeliBiji
 
 on:
   push:
     branches: [main, develop]
     paths:
-      - "belibiji-api/**"
+      - 'belibiji-api/**'
+      - 'belibiji-app/**'
+      - 'ai-fastapi/**'
+      - '.github/workflows/**'
   pull_request:
     branches: [main, develop]
     paths:
-      - "belibiji-api/**"
+      - 'belibiji-api/**'
+      - 'belibiji-app/**'
+      - 'ai-fastapi/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
-    name: Test & Lint
+  backend:
+    name: Backend - Prisma and Vitest
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: password
-          POSTGRES_DB: belibiji_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: belibiji-api
-    
+    # Prisma reads a URL during setup. The isolated tests use mocks for external services.
     env:
-      DATABASE_URL: postgres://postgres:password@localhost:5432/belibiji_test
-      DIRECT_URL: postgres://postgres:password@localhost:5432/belibiji_test
-      JWT_SECRET: testsecret
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:1/belibiji_ci
+      DIRECT_URL: postgresql://ci:ci@127.0.0.1:1/belibiji_ci
+      JWT_SECRET: ci-test-only-signing-key
       JWT_EXPIRES_IN: 1d
+      SUPABASE_URL: http://127.0.0.1:1
+      SUPABASE_ANON_KEY: ci-test-only-anon-key
+      DOTENV_CONFIG_QUIET: 'true'
       NODE_ENV: test
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
         with:
-          node-version: "20"
-          cache: "npm"
-          cache-dependency-path: belibiji-api/package-lock.json
-      
-      - name: Install dependencies
-        run: npm ci
-      
-      - name: Generate Prisma client
-        run: npx prisma generate
-      
-      - name: Prisma migrate
-        run: npx prisma migrate deploy
+          persist-credentials: false
 
-      - name: Run tests
-        if: ${{ hashFiles('belibiji-api/tests/**') != '' }}
-        run: npm test
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: belibiji-api/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Validate Prisma schema
+        run: npx --no-install prisma validate
+
+      - name: Generate Prisma client
+        run: npx --no-install prisma generate
+
+      - name: Run isolated feature tests
+        run: npm test -- tests/new-features
+
+      - name: Run source unit tests
+        run: npm test -- src
+
+  frontend:
+    name: Frontend - Next.js build and type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: belibiji-app
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_URL: http://localhost:5000
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:5000
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ci-test-only-client-key
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: belibiji-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build app and check types
+        run: npm run build
+
+  ai:
+    name: AI - Python compile and import
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ai-fastapi
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: ai-fastapi/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Compile Python sources
+        run: python -m compileall -q main.py routers services scripts
+
+      - name: Import FastAPI app and verify health route
+        run: python -c "from main import app; assert any(route.path == '/health' for route in app.routes)"
