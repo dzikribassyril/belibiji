@@ -185,6 +185,8 @@ export default function SeedVarietiesPage() {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-4">
+            <h2 className="font-black text-green-900 text-lg" style={{ fontFamily: 'var(--font-dm-serif)' }}>Daftar Varietas Benih</h2>
+            <span className="text-sm text-gray-400 font-bold bg-gray-100 px-3 py-1.5 rounded-xl">{filtered.length} Varietas</span>
             <h2 className="font-black text-green-900 dark:text-green-400 text-lg">Daftar Varietas Benih</h2>
             <span className="text-sm text-gray-400 dark:text-gray-500 font-bold bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-xl">{filtered.length} Varietas</span>
           </div>
@@ -245,6 +247,8 @@ export default function SeedVarietiesPage() {
                   <tr key={v.varietyId} className="border-t border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                     <td className="px-4 py-3 text-slate-400 dark:text-slate-500 font-mono text-sm w-8">{i + 1}</td>
                     <td className="px-4 py-3">
+                      <div className="font-black text-sm text-slate-900" style={{ fontFamily: 'var(--font-dm-serif)' }}>{v.name}</div>
+                      {v.description && <div className="text-xs text-gray-400 line-clamp-1 mt-1">{v.description}</div>}
                       <div className="font-black text-sm text-slate-900 dark:text-white">{v.name}</div>
                       {v.description && <div className="text-xs text-gray-400 dark:text-gray-500 line-clamp-1 mt-1">{v.description}</div>}
                     </td>
@@ -294,7 +298,7 @@ export default function SeedVarietiesPage() {
           />
           <div className="bg-white dark:bg-gray-800 text-slate-900 dark:text-white rounded-[2rem] w-full max-w-lg shadow-2xl relative z-10 overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="bg-gradient-to-r from-green-600 to-green-800 px-8 py-6">
-              <h3 className="text-white font-black text-xl">
+              <h3 className="text-white font-black text-xl" style={{ fontFamily: 'var(--font-dm-serif)' }}>
                 {editingId ? '📝 Edit Varietas' : '🌱 Tambah Varietas Baru'}
               </h3>
               <p className="text-white/70 text-sm mt-1">

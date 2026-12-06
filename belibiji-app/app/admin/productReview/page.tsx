@@ -16,6 +16,8 @@ interface Review {
   sentimentConfidence?: number | null;
   sentimentEmoji?: string | null;
   sentimentUpdatedAt?: string | null;
+  images?: string[] | null;
+  imageUrl?: string | null;
   user?: { userId: string; name: string; email: string } | null;
   product?: { productId: string; productName: string; category: string; status: string } | null;
 }
@@ -213,12 +215,27 @@ export default function AdminProductReviewPage() {
                     <td className="px-6 py-4">
                       <div className="font-black text-sm text-green-700 dark:text-green-400">{r.rating}/5</div>
                     </td>
-                    <td className="px-6 py-4 max-w-[180px]">
+                    <td className="px-6 py-4 max-w-[200px]">
                       {r.comment ? (
                         <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-normal break-words">{r.comment}</p>
                       ) : (
                         <span className="text-gray-300 dark:text-gray-600 font-mono text-xs">—</span>
                       )}
+                      {(() => {
+                        const imgs = r.images || (r.imageUrl ? [r.imageUrl] : []);
+                        return imgs.length > 0 ? (
+                          <div className="flex gap-1.5 mt-2 overflow-x-auto py-1">
+                            {imgs.map((url, idx) => (
+                              <img
+                                key={idx}
+                                src={url}
+                                alt={`Foto ${idx + 1}`}
+                                className="w-8 h-8 rounded-lg object-cover border border-gray-200 dark:border-gray-700 shrink-0"
+                              />
+                            ))}
+                          </div>
+                        ) : null;
+                      })()}
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">

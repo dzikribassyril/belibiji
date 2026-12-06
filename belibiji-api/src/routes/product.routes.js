@@ -1,10 +1,231 @@
 import { Router } from "express";
-import { createProduct, deleteProduct, getPopularProducts, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
+import { addProductImage, createProduct, deleteProduct, getPopularProducts, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
 import upload from "../middleware/upload.middleware.js";
+import { getProductCertification, reviewProductCertification, downloadCertificate } from '../controllers/certification.controller.js';
 import { analyzeProductReviewSentiment, createProductReview, deleteProductReview, getAllProductReviewsAdmin, getProductReviews, getProductReviewsForAi, getReview, updateProductReview } from "../controllers/productReview.controller.js";
 
 const productRoute = Router();
+
+/**
+ * @swagger
+ * tags:
+ *   - name: Product Certification
+ *     description: Product certificate metadata and document review by admin
+ * components:
+ *   schemas:
+ *     SeedClass:
+ *       type: string
+ *       enum: [BR, BP, BD]
+ *       description: 'BR = Benih Sebar / Label Biru; BP = Benih Pokok / Label Ungu; BD = Benih Dasar / Label Putih.'
+ *     CertificationStatus:
+ *       type: string
+ *       enum: [pending, reviewed, needs_revision]
+ *       description: 'pending = Menunggu pemeriksaan; reviewed = Dokumen diperiksa; needs_revision = Perlu perbaikan.'
+ *     ProductCertificationMetadata:
+ *       type: object
+ *       nullable: true
+ *       description: Internal metadata for admin or the supplier owner. Document bytes are only returned by the document download endpoint.
+ *       properties:
+ *         number:
+ *           type: string
+ *           maxLength: 120
+ *           example: 02.BPSB-JB/BNH/2026/049
+ *         issuer:
+ *           type: string
+ *           maxLength: 200
+ *           example: BPSB-TPH Jawa Barat
+ *         seedClass:
+ *           $ref: '#/components/schemas/SeedClass'
+ *         issuedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           description: Optional issue date, serialized by the API as an ISO timestamp or null.
+ *         expiresAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *         lotNumber:
+ *           type: string
+ *           maxLength: 120
+ *           nullable: true
+ *         status:
+ *           $ref: '#/components/schemas/CertificationStatus'
+ *         reviewedAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *         documentName:
+ *           type: string
+ *           example: sertifikat-benih.pdf
+ *         documentMime:
+ *           type: string
+ *           enum: [application/pdf, image/jpeg, image/png]
+ *         reviewNotes:
+ *           type: string
+ *           maxLength: 2000
+ *           nullable: true
+ *         revision:
+ *           type: integer
+ *           minimum: 1
+ *           example: 1
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     ProductCertificationResponse:
+ *       type: object
+ *       properties:
+ *         data:
+ *           $ref: '#/components/schemas/ProductCertificationMetadata'
+ *     CertificationReviewRequest:
+ *       type: object
+ *       required: [status, revision]
+ *       properties:
+ *         status:
+ *           type: string
+ *           enum: [reviewed, needs_revision]
+ *         reviewNotes:
+ *           type: string
+ *           maxLength: 2000
+ *           description: Optional for reviewed; a non-empty note is required for needs_revision.
+ *         revision:
+ *           type: integer
+ *           minimum: 1
+ *           description: Use the current revision returned by GET certification. An outdated revision returns HTTP 409.
+ *       example:
+ *         status: reviewed
+ *         reviewNotes: Nomor dan dokumen sudah sesuai.
+ *         revision: 1
+ *     CertificationReviewResponse:
+ *       type: object
+ *       properties:
+ *         message:
+ *           type: string
+ *           example: Pemeriksaan dokumen tersimpan.
+ *         data:
+ *           $ref: '#/components/schemas/ProductCertificationMetadata'
+ *   responses:
+ *     CertificationDocument:
+ *       description: Certificate file downloaded as an attachment. Requires an authorized owner or admin token.
+ *       headers:
+ *         Content-Disposition:
+ *           description: Attachment filename, including the original filename.
+ *           schema:
+ *             type: string
+ *         Cache-Control:
+ *           description: Private document; not cached.
+ *           schema:
+ *             type: string
+ *             example: private, no-store
+ *       content:
+ *         application/pdf:
+ *           schema:
+ *             type: string
+ *             format: binary
+ *         image/jpeg:
+ *           schema:
+ *             type: string
+ *             format: binary
+ *         image/png:
+ *           schema:
+ *             type: string
+ *             format: binary
+ * /api/v1/product/{productId}/certification:
+ *   get:
+ *     tags: [Product Certification]
+ *     summary: Get product certificate metadata (admin)
+ *     description: Returns internal metadata and the current revision for admin review. The data field is null when the product has no certificate. No document bytes are included.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ProductIdParam'
+ *     responses:
+ *       200:
+ *         description: Certificate metadata retrieved, or data is null for a product without a certificate.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ProductCertificationResponse'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+productRoute.get('/:productId/certification', authenticate, authorizeAdmin, getProductCertification);
+
+/**
+ * @swagger
+ * /api/v1/product/{productId}/certification/review:
+ *   patch:
+ *     tags: [Product Certification]
+ *     summary: Review a product certificate (admin)
+ *     description: >-
+ *       Records document review by BeliBiji admin. This is not official verification by the certificate issuer.
+ *       Send status and the current revision from GET certification. reviewNotes is required for needs_revision.
+ *       Expired certificates cannot be marked reviewed. Requesting a revision withdraws an already published product.
+ *       Reviewing a certificate does not automatically publish the product.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ProductIdParam'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CertificationReviewRequest'
+ *     responses:
+ *       200:
+ *         description: Document review saved; use the returned revision for the next review.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CertificationReviewResponse'
+ *       400:
+ *         description: Invalid status/revision, missing correction notes, no certificate, or an expired certificate cannot be approved.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ *       409:
+ *         description: Certificate revision has changed. Reload the current metadata before reviewing again.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+productRoute.patch('/:productId/certification/review', authenticate, authorizeAdmin, reviewProductCertification);
+
+/**
+ * @swagger
+ * /api/v1/product/{productId}/certification/document:
+ *   get:
+ *     tags: [Product Certification]
+ *     summary: Download a product certificate document (admin)
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ProductIdParam'
+ *     responses:
+ *       200:
+ *         $ref: '#/components/responses/CertificationDocument'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+productRoute.get('/:productId/certification/document', authenticate, authorizeAdmin, downloadCertificate);
 
 /**
  * @swagger
@@ -70,6 +291,9 @@ const productRoute = Router();
  *         $ref: '#/components/responses/BadRequest'
 */
 productRoute.get('/',getProducts);
+productRoute.get('/admin/all', authenticate, authorizeAdmin, getProducts);
+productRoute.get('/admin/:productId', authenticate, authorizeAdmin, getProductById);
+productRoute.post('/admin/:productId/images', authenticate, authorizeAdmin, addProductImage);
 /**
  * @swagger
  * /api/v1/product/popular:
@@ -187,7 +411,7 @@ productRoute.post('/review/:reviewId/analyze', authenticate, authorizeAdmin, ana
 
 productRoute.get('/review/:orderItemId',authenticate,getReview);
 
-productRoute.post('/review', authenticate,createProductReview);
-productRoute.patch('/:reviewId/review',authenticate, updateProductReview);
-productRoute.delete('/:reviewId/review',authenticate, deleteProductReview);
+productRoute.post('/review', authenticate, upload.single('imageFile'), createProductReview);
+productRoute.patch('/:reviewId/review', authenticate, upload.single('imageFile'), updateProductReview);
+productRoute.delete('/:reviewId/review', authenticate, deleteProductReview);
 export default productRoute;

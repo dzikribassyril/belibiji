@@ -24,7 +24,7 @@ services:
       - EMAIL_PORT=${EMAIL_PORT}
       - EMAIL_USER=${EMAIL_USER}
       - EMAIL_PASS=${EMAIL_PASS}
-      - AI_SERVICE_URL=${AI_SERVICE_URL}
+      - AI_SERVICE_URL=${AI_SERVICE_URL:-http://ai:8001}
     restart: unless-stopped
 
   app:
@@ -51,8 +51,8 @@ services:
 
   ai:
     build:
-      context: ./ai-fastapi
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ai-fastapi/Dockerfile
     container_name: belibiji-ai
     ports:
       - "8001:8001"

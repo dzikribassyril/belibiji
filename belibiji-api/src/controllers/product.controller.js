@@ -1,11 +1,27 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
+import { certificationPublicSelect, assertCertificationPublishable, resetCertificationReview, withProductLock } from '../services/certificationService.js';
+import { sanitizeFileName } from '../middleware/upload.middleware.js';
 
 const productStatuses = ['requested', 'communicating', 'ready', 'out_of_stock', 'closed'];
+const publicStatuses = ['ready', 'out_of_stock'];
 
 const isValidProductStatus = (status) => productStatuses.includes(status);
 
+export const addProductImage = async (req, res, next) => {
+  try {
+    const { imageUrl, imageType, displayOrder = 0 } = req.body;
+    if (typeof imageUrl !== 'string' || !/^https:\/\//i.test(imageUrl) || !['hasil tanaman', 'kemasan', 'benih'].includes(imageType) || !Number.isInteger(displayOrder) || displayOrder < 0) return res.status(400).json({ message: 'Invalid image details' });
+    const product = await prisma.product.findUnique({ where: { productId: req.params.productId }, select: { productId: true } });
+    if (!product) return res.status(404).json({ message: 'product not found' });
+    const image = await prisma.productImage.create({ data: { productId: product.productId, imageUrl, imageType, displayOrder } });
+    return res.status(201).json({ data: image });
+  } catch (error) { next(error); }
+};
+
 const productInclude = {
+	images: { orderBy: { displayOrder: 'asc' } },
+	certification: { select: certificationPublicSelect },
 	supplier: {
 		select: {
 			supplierId: true,
@@ -33,6 +49,7 @@ const productInclude = {
 			userId: true,
 			rating: true,
 			comment: true,
+			imageUrl: true,
 			createdAt: true,
 			user: {
 				select: {
@@ -86,11 +103,12 @@ export const getProducts = async (req, res , next) => {
 			return res.status(400).json({ message: 'invalid product status' });
 		}
 
+		const isAdmin = req.user?.role === 'ADMIN';
 		const where = {
 			...(supplierId && { supplierId }),
 			...(varietyId && { varietyId }),
 			...(category && { category }),
-			...(status && { status }),
+			status: isAdmin ? (status || undefined) : (status && publicStatuses.includes(status) ? status : { in: status ? [] : publicStatuses }),
 			...(search && {
 				productName: { contains: search, mode: 'insensitive' },
 			}),
@@ -120,7 +138,7 @@ export const getProductById = async (req, res, next) => {
             where:{productId},
 			include: productInclude,
         });
-        if (!product){
+			if (!product || (req.user?.role !== 'ADMIN' && !publicStatuses.includes(product.status))){
             return res.status(404).json({
                 message: 'product not found'
             })
@@ -133,7 +151,8 @@ export const getProductById = async (req, res, next) => {
 
 export const createProduct = async (req, res, next)=>{
     try {
-		const { supplierId, varietyId, warehouseId, productName, category, status, price, quantity, description } = req.body;
+		const { supplierId, varietyId, warehouseId, productName, category, status, price, quantity, description, packageQuantity, packageUnit, plantingNote } = req.body;
+		if ((packageQuantity || packageUnit) && (!Number.isInteger(Number(packageQuantity)) || Number(packageQuantity) <= 0 || !['butir', 'gram'].includes(packageUnit))) return res.status(400).json({ message: 'Invalid package quantity or unit' });
 		const imageFile = req.file;
         if (!supplierId || !varietyId || !warehouseId || !productName || !category || !price || quantity === undefined) {
 			return res.status(400).json({
@@ -161,7 +180,7 @@ export const createProduct = async (req, res, next)=>{
 		let uploadImageUrl = null;
 		if (imageFile) {
 			try {
-				const fileName = `products/${Date.now()}_${imageFile.originalname}`;
+				const fileName = `products/${sanitizeFileName(imageFile.originalname)}`;
 				const { data, error } = await supabase.storage
 				.from('gambar_product') // Your bucket name
 				.upload(fileName, imageFile.buffer, {
@@ -194,6 +213,8 @@ export const createProduct = async (req, res, next)=>{
 				quantity: parseInt(quantity),
 				imageUrl: uploadImageUrl,
 				description,
+				...(packageQuantity && { packageQuantity: Number(packageQuantity), packageUnit }),
+				...(plantingNote && { plantingNote }),
 			},
 			include: productInclude,
 		});
@@ -209,7 +230,8 @@ export const createProduct = async (req, res, next)=>{
 export const updateProduct = async (req,res,next)=>{
     try {
         const { productId } = req.params;
-		const { productName, category, status, price, quantity, description } = req.body;
+		const { productName, category, status, price, quantity, description, packageQuantity, packageUnit, plantingNote } = req.body;
+		if ((packageQuantity !== undefined || packageUnit !== undefined) && (!Number.isInteger(Number(packageQuantity)) || Number(packageQuantity) <= 0 || !['butir', 'gram'].includes(packageUnit))) return res.status(400).json({ message: 'Invalid package quantity or unit' });
 		const imageFile =req.file;
 		const existingProduct = await prisma.product.findUnique({ where: { productId } });
 
@@ -247,7 +269,7 @@ export const updateProduct = async (req,res,next)=>{
                 }
 
                 // Upload new image
-                const fileName = `products/${Date.now()}_${imageFile.originalname}`;
+                const fileName = `products/${sanitizeFileName(imageFile.originalname)}`;
                 const { data, error } = await supabase.storage
                     .from('gambar_product')
                     .upload(fileName, imageFile.buffer, {
@@ -270,18 +292,29 @@ export const updateProduct = async (req,res,next)=>{
             }
         }
 
-        const product = await prisma.product.update({
-			where: { productId },
-			data: {
-				...(productName !== undefined && { productName }),
-				...(category !== undefined && { category }),
-				...(status !== undefined && { status }),
-				...(price !== undefined && { price: parsedPrice }),
-				...(quantity !== undefined && { quantity:parsedQuantity }),
-				...(imageUrl !== undefined && { imageUrl }),
-				...(description !== undefined && { description }),
-			},
-			include: productInclude,
+        const product = await withProductLock(prisma, productId, async (tx, current) => {
+			const identityChanged = ['productName', 'category'].some((key) => req.body[key] !== undefined && req.body[key] !== current[key]);
+			const needsReview = current.certification && identityChanged;
+			const nextStatus = status ?? current.status;
+			// Changing product identity invalidates the previous document review.
+			const finalStatus = needsReview && ['ready', 'out_of_stock'].includes(nextStatus) ? 'requested' : nextStatus;
+			assertCertificationPublishable(current.certification, finalStatus);
+			return tx.product.update({
+				where: { productId },
+				data: {
+					...(productName !== undefined && { productName }),
+					...(category !== undefined && { category }),
+					status: finalStatus,
+					...(needsReview && { certification: { update: resetCertificationReview } }),
+					...(price !== undefined && { price: parsedPrice }),
+					...(quantity !== undefined && { quantity: parsedQuantity }),
+					...(imageUrl !== undefined && { imageUrl }),
+					...(description !== undefined && { description }),
+					...(packageQuantity !== undefined && { packageQuantity: Number(packageQuantity), packageUnit }),
+					...(plantingNote !== undefined && { plantingNote: plantingNote || null }),
+				},
+				include: productInclude,
+			});
 		});
 
         return res.status(200).json({
@@ -337,22 +370,35 @@ export const getPopularProducts = async (req, res, next) => {
 
 		const popularProducts = await prisma.$queryRaw`
 			SELECT
-				product_id AS "productId",
-				product_name AS "productName",
-				image_url AS "imageUrl",
-				category,
-				price,
-				total_bought AS "totalBought",
-				avg_rating AS "avgRating",
-				review_count AS "reviewCount"
-			FROM popular_products
-			WHERE avg_rating >= ${minRating}
-			ORDER BY total_bought DESC, avg_rating DESC
+				p.product_id AS "productId",
+				p.product_name AS "productName",
+				p.image_url AS "imageUrl",
+				p.category,
+				p.price,
+				sales.total_bought AS "totalBought",
+				COALESCE(reviews.avg_rating, 0) AS "avgRating",
+				COALESCE(reviews.review_count, 0) AS "reviewCount"
+			FROM products p
+			JOIN (
+				SELECT oi.product_id, SUM(oi.quantity) AS total_bought
+				FROM order_items oi JOIN payments pay ON pay.order_id = oi.order_id
+				WHERE pay.payment_status = 'paid'
+				GROUP BY oi.product_id
+			) sales ON sales.product_id = p.product_id
+			LEFT JOIN (
+				SELECT product_id, AVG(rating) AS avg_rating, COUNT(*) AS review_count
+				FROM product_reviews GROUP BY product_id
+			) reviews ON reviews.product_id = p.product_id
+			WHERE COALESCE(reviews.avg_rating, 0) >= ${minRating} AND p.status IN ('ready', 'out_of_stock')
+			ORDER BY sales.total_bought DESC, COALESCE(reviews.avg_rating, 0) DESC, p.product_id
 			LIMIT ${limit} OFFSET ${offset};
 		`;
 
+		const certificates = await prisma.product.findMany({ where: { productId: { in: popularProducts.map((product) => product.productId) } }, select: { productId: true, certification: { select: certificationPublicSelect } } });
+		const certificateMap = new Map(certificates.map((product) => [product.productId, product.certification]));
 		const normalizedProducts = popularProducts.map((product) => ({
 			...product,
+			certification: certificateMap.get(product.productId) ?? null,
 			totalBought: typeof product.totalBought === 'bigint' ? Number(product.totalBought) : product.totalBought,
 			reviewCount: typeof product.reviewCount === 'bigint' ? Number(product.reviewCount) : product.reviewCount,
 		}));

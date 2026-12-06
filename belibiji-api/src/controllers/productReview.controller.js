@@ -1,5 +1,29 @@
 import prisma from '../config/db.js';
+import supabase from '../config/supabase.js';
 import { analyzeSentiment } from '../services/aiService.js';
+import { sanitizeFileName } from '../middleware/upload.middleware.js';
+
+const extractReviewFilePath = (url) => {
+	if (!url) return null;
+	const storagePath = `/storage/v1/object/public/gambar_product/`;
+	const index = url.indexOf(storagePath);
+	if (index !== -1) {
+		return url.substring(index + storagePath.length);
+	}
+	return null;
+};
+
+const deleteReviewImageFromSupabase = async (imageUrl) => {
+	if (!imageUrl) return;
+	try {
+		const filePath = extractReviewFilePath(imageUrl);
+		if (filePath) {
+			await supabase.storage.from('gambar_product').remove([filePath]);
+		}
+	} catch (error) {
+		console.error('Error deleting review image:', error);
+	}
+};
 
 // ─── Product Review Management ───────────────────────────────────
 
@@ -127,6 +151,34 @@ export const createProductReview = async (req, res, next) => {
 			});
 		}
 
+		// Handle image upload from req.file (single file upload dengan nama field yang jelas)
+		const file = req.file;
+		let imageUrl = req.body.imageUrl || null;
+
+		if (file) {
+			try {
+				const fileName = `reviews/${sanitizeFileName(file.originalname)}`;
+				const { error: uploadError } = await supabase.storage
+					.from('gambar_product')
+					.upload(fileName, file.buffer, {
+						contentType: file.mimetype,
+						cacheControl: '3600',
+						upsert: false,
+					});
+
+				if (!uploadError) {
+					const { data: urlData } = supabase.storage
+						.from('gambar_product')
+						.getPublicUrl(fileName);
+					imageUrl = urlData.publicUrl;
+				} else {
+					console.error('Failed to upload review image:', uploadError);
+				}
+			} catch (err) {
+				console.error('Error during review image upload:', err);
+			}
+		}
+
 		const review = await prisma.productReview.create({
 			data: {
 				orderItemId,
@@ -134,6 +186,7 @@ export const createProductReview = async (req, res, next) => {
 				userId,
 				rating: parseInt(rating),
 				comment,
+				imageUrl,
 			},
 			include: {
 				user: {
@@ -205,11 +258,40 @@ export const updateProductReview = async (req, res, next) => {
 			}
 		}
 
+		// Handle optional new image upload
+		const file = req.file;
+
+		if (file) {
+			try {
+				if (existingReview.imageUrl) {
+					await deleteReviewImageFromSupabase(existingReview.imageUrl);
+				}
+				const fileName = `reviews/${sanitizeFileName(file.originalname)}`;
+				const { error: uploadError } = await supabase.storage
+					.from('gambar_product')
+					.upload(fileName, file.buffer, {
+						contentType: file.mimetype,
+						cacheControl: '3600',
+						upsert: false,
+					});
+
+				if (!uploadError) {
+					const { data: urlData } = supabase.storage
+						.from('gambar_product')
+						.getPublicUrl(fileName);
+					imageUrl = urlData.publicUrl;
+				}
+			} catch (err) {
+				console.error('Error updating review image:', err);
+			}
+		}
+
 		const review = await prisma.productReview.update({
 			where: { reviewId },
 			data: {
 				...(rating !== undefined && { rating: parsedRating }),
 				...(comment !== undefined && { comment }),
+				...(imageUrl !== undefined && { imageUrl }),
 			},
 			include: {
 				user: {
@@ -268,6 +350,10 @@ export const deleteProductReview = async (req, res, next) => {
 		const userId = req.user?.userId;
 		if (!userId || existingReview.userId !== userId) {
 			return res.status(403).json({ message: 'forbidden: not your review' });
+		}
+
+		if (existingReview.imageUrl) {
+			await deleteReviewImageFromSupabase(existingReview.imageUrl);
 		}
 
 		await prisma.productReview.delete({ where: { reviewId } });

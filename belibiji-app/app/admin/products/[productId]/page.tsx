@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getToken } from '@/lib/api/auth';
 import StatusBadge from '../../components/StatusBadge';
 import StatCard from '../../components/StatCard';
+import CertificationReview from './CertificationReview';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
@@ -28,6 +29,8 @@ interface Review {
   reviewId: string;
   rating: number;
   comment?: string | null;
+  imageUrl?: string | null;
+  images?: string[] | null;
   createdAt: string;
   sentiment?: string | null;
   sentimentConfidence?: number | null;
@@ -42,23 +45,26 @@ export default function AdminProductDetailPage() {
 
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedProductId, setLoadedProductId] = useState<string | null>(null);
+  const loading = loadedProductId !== productId;
 
   const authH = () => ({ Authorization: `Bearer ${getToken()}` });
 
   useEffect(() => {
     if (!productId) return;
-    setLoading(true);
+    const controller = new AbortController();
     Promise.all([
-      fetch(`${API}/api/v1/product/${productId}`).then((r) => r.json()),
-      fetch(`${API}/api/v1/product/review/admin/all?productId=${productId}`, { headers: authH() }).then((r) => r.json()),
+      fetch(`${API}/api/v1/product/admin/${productId}`, { headers: authH(), signal: controller.signal }).then((r) => r.json()),
+      fetch(`${API}/api/v1/product/review/admin/all?productId=${productId}`, { headers: authH(), signal: controller.signal }).then((r) => r.json()),
     ])
       .then(([productRes, reviewRes]) => {
+        if (controller.signal.aborted) return;
         setProduct(productRes?.data ?? null);
         setReviews(reviewRes?.data ?? []);
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .catch((error) => { if (!controller.signal.aborted) console.error(error); })
+      .finally(() => { if (!controller.signal.aborted) setLoadedProductId(productId); });
+    return () => controller.abort();
   }, [productId]);
 
   const summary = useMemo(() => {
@@ -141,6 +147,8 @@ export default function AdminProductDetailPage() {
             </div>
           </div>
 
+          <CertificationReview productId={productId} />
+
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             <StatCard icon="🧾" label="Total Ulasan" value={summary.total} color="blue" />
             <StatCard icon="⭐" label="Rata-rata Rating" value={summary.total ? summary.avgRating.toFixed(1) : '—'} color="yellow" />
@@ -188,6 +196,22 @@ export default function AdminProductDetailPage() {
                         ) : (
                           <span className="text-gray-300 font-mono text-xs">—</span>
                         )}
+                        {(() => {
+                          const imgs = r.images || (r.imageUrl ? [r.imageUrl] : []);
+                          return imgs.length > 0 ? (
+                            <div className="flex gap-1.5 mt-2 overflow-x-auto py-1">
+                              {imgs.map((url, idx) => (
+                                <a key={idx} href={url} target="_blank" rel="noreferrer" title="Lihat Foto Ulasan">
+                                  <img
+                                    src={url}
+                                    alt={`Foto ulasan ${idx + 1}`}
+                                    className="w-10 h-10 rounded-lg object-cover border border-gray-200 hover:scale-105 transition-transform shrink-0"
+                                  />
+                                </a>
+                              ))}
+                            </div>
+                          ) : null;
+                        })()}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">

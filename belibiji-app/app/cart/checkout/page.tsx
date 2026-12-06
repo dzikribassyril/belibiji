@@ -376,7 +376,7 @@ function CheckoutPageContent() {
                   </div>
                   <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
                     <span>Ongkir</span>
-                    <span>Rp {SHIPPING_COST.toLocaleString('id-ID')}</span>
+                    <span style={{ fontFamily: 'var(--font-jetbrains-mono)' }}>Rp {SHIPPING_COST.toLocaleString('id-ID')}</span>
                   </div>
                   <div className="border-t dark:border-gray-700 pt-3 flex justify-between">
                     <span className="font-black text-gray-900 dark:text-white">Total</span>

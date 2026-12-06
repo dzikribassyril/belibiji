@@ -4,7 +4,12 @@ import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Footer from '@/app/components/Footer';
 import Header from '@/app/components/Header';
+import ProductEducationGuide from '@/app/components/ProductEducationGuide';
+import ReviewImageGallery from '@/app/components/ReviewImageGallery';
 import { getCookie } from '@/lib/cookies';
+import PopularProductCard from '@/app/components/PopularProductCard';
+import CertificationDetails from '@/app/components/CertificationDetails';
+import type { ProductCertification } from '@/lib/certification';
 
 interface Supplier {
   supplierId: string;
@@ -30,6 +35,8 @@ interface ProductReview {
   rating: number;
   comment: string;
   createdAt: string;
+  images?: string[];
+  imageUrl?: string | null;
   user: {
     userId: string;
     name: string;
@@ -41,12 +48,17 @@ interface ProductReview {
 }
 
 interface Product {
+  certification?: ProductCertification | null;
   productId: string;
   productName: string;
   category: string;
   price: number;
   quantity: number;
   imageUrl: string | null;
+  packageQuantity?: number | null;
+  packageUnit?: string | null;
+  plantingNote?: string | null;
+  images?: { imageId: string; imageUrl: string; imageType: string }[];
   description: string | null;
   createdAt: string;
   supplier: Supplier;
@@ -68,16 +80,28 @@ interface CartItem {
   description?: string | null;
 }
 
+interface SimilarProduct {
+  certification?: ProductCertification | null;
+  productId: string;
+  productName: string;
+  category: string;
+  price: number;
+  imageUrl: string | null;
+  score: number;
+}
+
 export default function ProductDetail() {
   const params = useParams();
   const productId = params.productId as string;
   const router = useRouter();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [similarProducts, setSimilarProducts] = useState<SimilarProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [addingToCart, setAddingToCart] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000';
 
@@ -101,6 +125,14 @@ export default function ProductDetail() {
       fetchProduct();
     }
   }, [productId, apiBaseUrl, router]);
+
+  useEffect(() => {
+    if (!productId) return;
+    fetch(`${apiBaseUrl}/api/v1/recommendations?productId=${encodeURIComponent(productId)}&limit=4`)
+      .then((response) => response.ok ? response.json() : null)
+      .then((json) => setSimilarProducts(json?.data || []))
+      .catch((error) => console.error('Gagal mengambil produk serupa:', error));
+  }, [productId, apiBaseUrl]);
 
   const handleAddToCart = async () => {
     if (!product || quantity <= 0) return;
@@ -135,6 +167,9 @@ export default function ProductDetail() {
 
       // Save to cookie
       document.cookie = `belibiji_cart=${encodeURIComponent(JSON.stringify(cart))}; path=/`;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('belibiji_cart_updated'));
+      }
 
       setShowSuccessModal(true);
       setQuantity(1);
@@ -219,11 +254,11 @@ export default function ProductDetail() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           {/* Product Image Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm flex items-center justify-center transition-colors">
-            {product.imageUrl ? (
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center transition-colors">
+            {selectedImage || product.imageUrl ? (
               <div className="relative w-full h-96">
                 <Image
-                  src={product.imageUrl}
+                  src={selectedImage || product.imageUrl || ''}
                   alt={product.productName}
                   fill
                   priority
@@ -238,6 +273,10 @@ export default function ProductDetail() {
                 </div>
               </div>
             )}
+            {(product.images?.length ?? 0) > 0 && <div className="flex flex-wrap gap-3 mt-4" aria-label="Galeri produk">
+              {product.imageUrl && <button type="button" onClick={() => setSelectedImage(null)} className="min-h-11 px-3 border rounded-lg">Gambar utama</button>}
+              {product.images?.map((image, index) => <button type="button" key={image.imageId} onClick={() => setSelectedImage(image.imageUrl)} className="min-h-11 px-3 border rounded-lg">{image.imageType} {index + 1}</button>)}
+            </div>}
           </div>
 
           {/* Product Info Section */}
@@ -283,6 +322,8 @@ export default function ProductDetail() {
               <p className="text-gray-700 dark:text-gray-300">
                 Stok Tersedia: <span className="font-bold text-gray-900 dark:text-white">{product.quantity} unit</span>
               </p>
+              {product.packageQuantity && product.packageUnit && <p className="text-gray-700 dark:text-gray-300 mt-2">Isi kemasan: {product.packageQuantity} {product.packageUnit}</p>}
+              {product.plantingNote && <p className="text-gray-700 dark:text-gray-300 mt-2">Petunjuk tanam: {product.plantingNote}</p>}
             </div>
 
             {/* Description */}
@@ -342,6 +383,13 @@ export default function ProductDetail() {
           </div>
         </div>
 
+        {similarProducts.length > 0 && <section className="mb-8">
+          <h2 className="mb-5 text-2xl font-black text-gray-900 dark:text-white">Produk Serupa</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {similarProducts.map((item) => <PopularProductCard certification={item.certification} key={item.productId} title={item.productName} subtitle={item.category} image={item.imageUrl ?? '/asset/placeholder.jpg'} price={`Rp ${item.price.toLocaleString('id-ID')}`} onClick={() => router.push(`/marketplace/${item.productId}`)} />)}
+          </div>
+        </section>}
+
         {/* Product Details Tabs */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm mb-8 transition-colors">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Informasi Produk</h2>
@@ -391,6 +439,14 @@ export default function ProductDetail() {
           </div>
         </div>
 
+        {/* Education & Agronomy Guide */}
+        <CertificationDetails certification={product.certification} />
+        <ProductEducationGuide
+          productName={product.productName}
+          varietyName={product.variety?.name}
+          plantType={product.variety?.plantType}
+        />
+
         {/* Reviews Section */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm transition-colors">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
@@ -430,6 +486,14 @@ export default function ProductDetail() {
                   {review.comment && (
                     <p className="text-gray-700 dark:text-gray-300 mt-3">{review.comment}</p>
                   )}
+
+                  {/* Review Photos */}
+                  {(() => {
+                    const reviewImages = review.images || (review.imageUrl ? [review.imageUrl] : []);
+                    return reviewImages.length > 0 ? (
+                      <ReviewImageGallery images={reviewImages} />
+                    ) : null;
+                  })()}
                 </div>
               ))}
             </div>

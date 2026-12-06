@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { clearSession, getUser } from '@/lib/api';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import ConfirmDialog from './ConfirmDialog';
 import { getCart } from '@/lib/cartCookie';
 
@@ -14,6 +14,14 @@ interface AuthUser {
   imageUrl?: string;
 }
 
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/marketplace', label: 'Marketplace' },
+  { href: '/edukasi', label: 'Edukasi' },
+  { href: '/campaign', label: 'Donasi' },
+  { href: '/about', label: 'Tentang Kami' },
+];
+
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -21,23 +29,12 @@ export default function Header() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     setUser(getUser());
-    
-    // Get actual cart count from cookies
-    try {
-      const cart = getCart();
-      const totalItems = Array.isArray(cart) 
-        ? cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0)
-        : 0;
-      setCartCount(totalItems || 0);
-    } catch (error) {
-      console.error('Error loading cart count:', error);
-      setCartCount(0);
-    }
 
-    // Listen for storage changes (updates from other tabs)
+    // Listen for cart updates (same tab + other tabs)
     const handleStorageChange = () => {
       try {
         const updatedCart = getCart();
@@ -51,7 +48,9 @@ export default function Header() {
       }
     };
 
+    handleStorageChange();
     window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('belibiji_cart_updated', handleStorageChange);
 
     // Initial Dark Mode check
     if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -62,7 +61,10 @@ export default function Header() {
       document.documentElement.classList.remove('dark');
     }
 
-    return () => window.removeEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('belibiji_cart_updated', handleStorageChange);
+    };
   }, []);
 
   const toggleDarkMode = () => {
@@ -79,15 +81,20 @@ export default function Header() {
 
   function handleLogout() {
     clearSession();
-    
+
     setUser(null);
     setIsMenuOpen(false);
   }
 
   const router = useRouter();
-  
+
+  const isLinkActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    return pathname === href || pathname?.startsWith(`${href}/`);
+  };
+
   return (
-    <nav className="relative flex justify-between items-center px-5 py-4 bg-[#f4fbf6] dark:bg-gray-900 border-b-2 border-green-50 dark:border-gray-800 transition-colors">
+    <nav className="sticky top-0 z-40 flex justify-between items-center px-5 py-3.5 bg-[#f4fbf6] dark:bg-gray-900 border-b border-green-100 dark:border-gray-800 shadow-xs transition-colors">
       {/* Backdrop untuk menutup menu saat klik di luar */}
       {isMenuOpen && (
         <div
@@ -98,28 +105,32 @@ export default function Header() {
 
       {/* Logo - SEKARANG BISA DIKLIK UNTUK KE HOME */}
       <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition cursor-pointer">
-        <img src="/asset/belibiji-logo.png" alt="BeliBiji Logo" className="w-12 h-12 object-contain rounded-lg" />
-        <span className="text-2xl font-extrabold text-yellow-400">
-          Beli<span className="text-green-400">Biji</span>
+        <img src="/asset/belibiji-logo.png" alt="BeliBiji Logo" className="w-11 h-11 object-contain rounded-lg" />
+        <span className="text-2xl font-extrabold text-yellow-500">
+          Beli<span className="text-green-600 dark:text-green-400">Biji</span>
         </span>
       </Link>
 
       {/* Navigasi Kanan (Links, Cart, Dark Mode, Profile) */}
       <div className="flex gap-2 md:gap-4 items-center shrink-0">
         {/* Navigasi Links - Hanya Tampil di Desktop */}
-        <div className="hidden lg:flex gap-2 md:gap-4 items-center mr-2">
-          <Link href="/" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
-            Home
-          </Link>
-          <Link href="/marketplace" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
-            Marketplace
-          </Link>
-          <Link href="/campaign" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
-            Donasi
-          </Link>
-          <Link href="/about" className="rounded-full px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200 transition duration-200 hover:bg-yellow-100 hover:text-yellow-800 dark:hover:bg-gray-800 dark:hover:text-yellow-400">
-            Tentang Kami
-          </Link>
+        <div className="hidden lg:flex gap-1.5 items-center mr-2">
+          {NAV_LINKS.map((link) => {
+            const active = isLinkActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition duration-200 ${
+                  active
+                    ? 'bg-green-600 text-white shadow-xs'
+                    : 'text-gray-800 dark:text-gray-200 hover:bg-green-100 hover:text-green-800 dark:hover:bg-gray-800 dark:hover:text-green-400'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
 
 
@@ -128,8 +139,8 @@ export default function Header() {
         {isMobileMenuOpen && (
           <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col p-6 animate-in slide-in-from-top-2">
             <div className="flex justify-between items-center border-b pb-4 border-gray-100 dark:border-gray-800">
-              <span className="text-2xl font-extrabold text-yellow-400">
-                Beli<span className="text-green-400">Biji</span>
+              <span className="text-2xl font-extrabold text-yellow-500">
+                Beli<span className="text-green-600 dark:text-green-400">Biji</span>
               </span>
               <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 bg-gray-100 dark:bg-gray-800 rounded-full text-gray-500 hover:text-gray-800 dark:hover:text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -137,13 +148,26 @@ export default function Header() {
                 </svg>
               </button>
             </div>
-            
-            <div className="flex flex-col gap-6 mt-8 text-xl font-bold text-gray-800 dark:text-gray-200">
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Home</Link>
-              <Link href="/marketplace" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Marketplace</Link>
-              <Link href="/campaign" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Donasi</Link>
-              <Link href="/about" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-green-500">Tentang Kami</Link>
-              
+
+            <div className="flex flex-col gap-3 mt-6 text-lg font-bold text-gray-800 dark:text-gray-200">
+              {NAV_LINKS.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`px-4 py-3 rounded-xl transition ${
+                      active
+                        ? 'bg-green-600 text-white'
+                        : 'hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-green-600'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+
               {!user && (
                 <div className="flex flex-col gap-4 mt-4 border-t border-gray-100 dark:border-gray-800 pt-6">
                   <Link href="/auth/login" onClick={() => setIsMobileMenuOpen(false)} className="px-4 py-3 bg-gray-100 dark:bg-gray-800 text-center rounded-xl">Masuk</Link>
@@ -151,7 +175,7 @@ export default function Header() {
                 </div>
               )}
             </div>
-            
+
             <div className="mt-auto pt-6 border-t border-gray-100 dark:border-gray-800 flex justify-center">
               <p className="text-sm text-gray-400">© 2026 BeliBiji.</p>
             </div>
@@ -225,7 +249,7 @@ export default function Header() {
                   </Link>
                   <Link href="/cart" onClick={() => setIsMenuOpen(false)}>
                     <li className="py-3 px-2 font-semibold border-b border-gray-50 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition flex justify-between items-center">
-                      Keranjang 
+                      Keranjang
                       <span className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full text-xs font-bold">
                         {cartCount > 0 ? cartCount : '0'}
                       </span>
@@ -245,19 +269,19 @@ export default function Header() {
                   className="mt-6 w-full rounded-full bg-red-500 px-4 py-3 text-white font-bold hover:bg-red-600"
                   onClick={() => setShowLogoutConfirm(true)}
                 >
-                   Keluar
+                  Keluar
                 </button>
-                
+
                 {showLogoutConfirm && (
-              <ConfirmDialog
-               message="Apakah kamu yakin ingin keluar?"
-               onConfirm={() => {
-                setShowLogoutConfirm(false);
-                handleLogout();
-                }}
-                onCancel={() => setShowLogoutConfirm(false)}
-                />
-)}
+                  <ConfirmDialog
+                    message="Apakah kamu yakin ingin keluar?"
+                    onConfirm={() => {
+                      setShowLogoutConfirm(false);
+                      handleLogout();
+                    }}
+                    onCancel={() => setShowLogoutConfirm(false)}
+                  />
+                )}
               </div>
             )}
           </div>
@@ -279,7 +303,7 @@ export default function Header() {
         )}
 
         {/* Mobile Hamburger Button */}
-        <button 
+        <button
           className="lg:hidden p-2 ml-1 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition"
           onClick={() => setIsMobileMenuOpen(true)}
         >

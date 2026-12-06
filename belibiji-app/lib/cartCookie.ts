@@ -70,6 +70,9 @@ export const updateCartQty = (productId: string, qty: number): CartItem[] => {
 // Clear entire cart
 export const clearCart = (): void => {
   document.cookie = `${CART_COOKIE_NAME}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('belibiji_cart_updated'));
+  }
 };
 
 // Save cart to cookies
@@ -82,4 +85,7 @@ const saveCart = (cart: CartItem[]): void => {
   expiryDate.setDate(expiryDate.getDate() + 30);
   
   document.cookie = `${CART_COOKIE_NAME}=${encodedCart}; expires=${expiryDate.toUTCString()}; path=/`;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('belibiji_cart_updated'));
+  }
 };

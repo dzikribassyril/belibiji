@@ -1,5 +1,6 @@
 import prisma from '../config/db.js';
 import supabase from '../config/supabase.js';
+import { sanitizeFileName } from '../middleware/upload.middleware.js';
 
 const userSelect = {
   userId: true,
@@ -94,16 +95,11 @@ export const updateUser = async (req, res, next) => {
 
     let imageUrl = existingUser.imageUrl; // Keep existing image by default
 
-    // Handle image upload
+    // Handle image upload (upload dulu, baru hapus gambar lama agar tidak data-loss)
     if (imageFile) {
       try {
-        // Delete old image if it exists
-        if (existingUser.imageUrl) {
-          await deleteImageFromSupabase(existingUser.imageUrl);
-        }
-
         // Upload new image
-        const fileName = `users/${Date.now()}_${imageFile.originalname}`;
+        const fileName = `users/${sanitizeFileName(imageFile.originalname)}`;
         const { error } = await supabase.storage
           .from('user_picture')
           .upload(fileName, imageFile.buffer, {
@@ -113,6 +109,11 @@ export const updateUser = async (req, res, next) => {
 
         if (error) {
           return res.status(400).json({ message: `Image upload failed: ${error.message}` });
+        }
+
+        // Upload sukses → hapus gambar lama
+        if (existingUser.imageUrl) {
+          await deleteImageFromSupabase(existingUser.imageUrl);
         }
 
         // Get public URL
@@ -209,48 +210,22 @@ export const deleteUserById = async (req, res, next) => {
       await deleteImageFromSupabase(existingUser.imageUrl);
     }
 
-    // Delete related data first to avoid foreign key constraints
-    // Delete product reviews
-    await prisma.productReview.deleteMany({
-      where: { userId },
-    });
-
-    // Delete donations
-    await prisma.donation.deleteMany({
-      where: { userId },
-    });
-
-    // Delete orders (which will cascade to orderItems and payments)
-    const orders = await prisma.order.findMany({
-      where: { customerId: userId },
-      select: { orderId: true },
-    });
-
-    for (const order of orders) {
-      // Delete payments first
-      await prisma.payment.deleteMany({
-        where: { orderId: order.orderId },
+    // Semua penghapusan dilakukan dalam satu transaksi agar atomik
+    await prisma.$transaction(async (tx) => {
+      // Delete product reviews
+      await tx.productReview.deleteMany({
+        where: { userId },
       });
 
-      // Delete order items
-      await prisma.orderItem.deleteMany({
-        where: { orderId: order.orderId },
+      // Delete supplier if exists
+      await tx.supplier.deleteMany({
+        where: { userId },
       });
 
-      // Delete order
-      await prisma.order.delete({
-        where: { orderId: order.orderId },
+      // Finally delete the user
+      await tx.user.delete({
+        where: { userId },
       });
-    }
-
-    // Delete supplier if exists
-    await prisma.supplier.deleteMany({
-      where: { userId },
-    });
-
-    // Finally delete the user
-    await prisma.user.delete({
-      where: { userId },
     });
 
     return res.status(200).json({ message: 'User deleted successfully' });
