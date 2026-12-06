@@ -1,6 +1,7 @@
 # Local documentation (including Markdown files outside docs)
 docs/
 *.[mM][dD]
+!/README.md
 
 # Node.js dependencies and generated output
 node_modules/
@@ -59,6 +60,29 @@ vitest.config.*
 jest.config.*
 cypress.config.*
 pytest.ini
+
+# UAS: include only the isolated QA suites and their source helpers.
+!/belibiji-api/tests/
+/belibiji-api/tests/*
+!/belibiji-api/tests/new-features/
+/belibiji-api/tests/new-features/*
+!/belibiji-api/tests/new-features/*.test.js
+!/belibiji-api/tests/new-features/support/
+/belibiji-api/tests/new-features/support/*
+!/belibiji-api/tests/new-features/support/*.js
+!/belibiji-api/tests/known-regressions/
+/belibiji-api/tests/known-regressions/*
+!/belibiji-api/tests/known-regressions/*.test.js
+!/belibiji-app/tests/
+/belibiji-app/tests/*
+!/belibiji-app/tests/new-features/
+/belibiji-app/tests/new-features/*
+!/belibiji-app/tests/new-features/*.spec.js
+!/belibiji-app/tests/new-features/support/
+/belibiji-app/tests/new-features/support/*
+!/belibiji-app/tests/new-features/support/*.js
+!/belibiji-app/playwright.new-features.config.ts
+
 coverage/
 .nyc_output/
 test-results/
