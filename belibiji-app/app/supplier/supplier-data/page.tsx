@@ -8,6 +8,8 @@ export default function SupplierDataPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notif, setNotif] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
 
   useEffect(() => {
     const checkAuthAndStatus = async () => {
@@ -38,13 +40,26 @@ export default function SupplierDataPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true);
+
+    if (loading) return;
+
+    setNotif(null);
+
     const formData = new FormData(e.currentTarget);
-    
-    const dataKebun = {
-      farmName: formData.get("farmName"),
-      farmLocation: formData.get("farmLocation"),
-    };
+    const farmName = String(formData.get("farmName")) ?? "".trim();
+    const farmLocation = String(formData.get("farmLocation")) ?? "".trim();
+    const contactPhone = String(formData.get("contactPhone")) ?? "".trim();
+
+    const newErrors: Record<string, string> = {};
+    if (!farmName) newErrors.farmName = "Nama kebun wajib diisi.";
+    if (!farmLocation) newErrors.farmLocation = "Lokasi kebun wajib diisi.";
+    if (!contactPhone) newErrors.contactPhone = "Nomor telepon wajib diisi."
+    else if (!/^\0-9]{10,15}$/.test(contactPhone)) newErrors.contactPhone = "Nomor telepon harus berisi 10-15 digit angka.";
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return; 
+
+    setLoading(true);
 
     try {
       const token = getToken();
@@ -55,22 +70,20 @@ export default function SupplierDataPage() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}` 
         },
-        body: JSON.stringify(dataKebun),
+        body: JSON.stringify({ farmName, farmLocation, contactPhone }),
       });
 
       if (!res.ok) {
-        const errorData = await res.json();
+        const errorData = await res.json().catch(() => ({}));
         throw new Error(errorData.message || "Gagal mendaftarkan data kebun.");
       }
 
-      alert("Pendaftaran berhasil! Harap tunggu verifikasi dari admin.");
-      window.location.href = "/marketplace";
-    } catch (err: any) {
+      setNotif({ type: 'success', msg: "Pendaftaran berhasil! Harap tunggu verifikasi dari admin." });
+    }catch (err: any) {
       console.error(err);
-      alert("Gagal: " + err.message);
-    } finally {
-      setLoading(false);
+      setNotif({ type: 'error', msg: err instanceof Error ? err.message : "Pendaftaran gagal dikirim." });
     }
+    finally{setLoading(false);}
   };
 
   if (isChecking) {
@@ -110,7 +123,7 @@ export default function SupplierDataPage() {
             <div className="h-full bg-gradient-to-r from-yellow-400 to-green-500 transition-all duration-500"></div>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-10 md:p-14">
+          <form onSubmit={handleSubmit} noValidate className="p-10 md:p-14">
             <h2 className="text-3xl font-black mb-8 text-gray-800 dark:text-white tracking-tight">
               Data Kebun
             </h2>
@@ -140,8 +153,22 @@ export default function SupplierDataPage() {
                   placeholder="Contoh: Sumedang, Jawa Barat"
                   required
                 />
+
+              </div>
+              <div className="md:col-span-2 space-y-2">
+                <label className="block text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
+                  Nomor Kontak Kebun
+                </label>
+                <input
+                  type="text"
+                  name="contactPhone"
+                  className="w-full border-b-2 border-gray-200 dark:border-gray-600 focus:border-green-500 outline-none py-2 text-lg text-gray-800 dark:text-gray-200 transition-colors bg-transparent"
+                  placeholder="Contoh: 081234567890"
+                  required
+                />
               </div>
             </div>
+
 
             <div className="mt-14 flex flex-col md:flex-row items-center justify-between gap-4">
               <button
