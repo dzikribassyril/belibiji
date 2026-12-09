@@ -6,6 +6,7 @@ import Header from '@/app/components/Header';
 import Footer from '@/app/components/Footer';
 import SeedCard from '@/app/components/SeedCard';
 import type { ProductCertification } from '@/lib/certification';
+import { motion } from 'framer-motion';
 
 interface Product {
   certification?: ProductCertification | null;
@@ -120,18 +121,76 @@ function SearchResultContent() {
           </div>
         </div>
       </div>
-
+      
       <main className="px-5 py-10 max-w-7xl mx-auto w-full flex-grow">
+        <motion.div 
+        key={query + category}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}  
+
+        exit={{ opacity: 0, y: -20 }}
+        transition={{ duration: 0.3 }}
+        className="mb-8 flex flex-wrap gap-2 items-center"
+
+        >
+          <span className="text-sm text-gray-500 dark:text-gray-400">Kategori:</span>
+          <button
+            onClick={() => router.push(`/marketplace/search?q=${encodeURIComponent(query)}&category=all`)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition ${
+              category === 'all'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500'
+            }`}
+          >
+            Semua
+          </button>
+          <button
+            onClick={() => router.push(`/marketplace/search?q=${encodeURIComponent(query)}&category=grain`)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition ${
+              category === 'grain'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500'
+            }`}
+          >
+            Padi & Jagung
+          </button>
+          <button
+            onClick={() => router.push(`/marketplace/search?q=${encodeURIComponent(query)}&category=vegetable`)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition ${
+              category === 'vegetable'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500'
+            }`}
+          >
+            Sayuran
+          </button>
+          <button
+            onClick={() => router.push(`/marketplace/search?q=${encodeURIComponent(query)}&category=fruit`)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition ${
+              category === 'fruit'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500'
+            }`}
+          >
+            Buah-buahan
+          </button>
+          <button
+            onClick={() => router.push(`/marketplace/search?q=${encodeURIComponent(query)}&category=herb`)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition ${
+              category === 'herb'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500'
+            }`}
+          >
+            Rempah & Herbal
+          </button>
+        </motion.div>
+
         {query ? (
           <>
-            <div className="mb-8">
-              <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                Hasil pencarian: <span className="text-green-600 dark:text-green-400">&ldquo;{query}&rdquo;</span>
-              </h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {loading ? 'Mencari...' : `Ditemukan ${total} produk`}
-              </p>
-            </div>
+            <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
+              Hasil pencarian untuk: <span className="font-bold">{query}</span> ({total} produk)
+            </h2>
             
             {loading ? (
               <div className="text-center py-20">
