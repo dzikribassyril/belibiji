@@ -46,6 +46,20 @@ describe('Kampanye dan donasi — best scenario', () => {
     expect(db.conservationCampaign.update).not.toHaveBeenCalled();
     expect(snap.createTransaction.mock.calls[0][0].transaction_details).toEqual({ order_id: 'DONATION-donation-test', gross_amount: amount });
   });
+  it.each([
+    { scenario: 'judul pendek', title: campaign.title, expectedName: `D - ${campaign.title}` },
+    { scenario: 'judul panjang', title: 'A'.repeat(60), expectedName: `D - ${'A'.repeat(46)}` },
+    { scenario: 'emoji di batas', title: `${'A'.repeat(45)}🌱`, expectedName: `D - ${'A'.repeat(45)}` },
+  ])('membatasi panjang nama item Midtrans ($scenario)', async ({ title, expectedName }) => {
+    db.conservationCampaign.findUnique.mockResolvedValueOnce({ ...campaign, title });
+
+    const res = await donate();
+
+    expect(res.status).toBe(201);
+    expect(snap.createTransaction).toHaveBeenCalledOnce();
+    const [payload] = snap.createTransaction.mock.lastCall;
+    expect(payload.item_details[0].name).toBe(expectedName);
+  });
 });
 describe('Kampanye dan donasi — edge/worst scenario', () => {
   it.each([0, -1, 'abc', null, 1000000001])('menolak nominal donasi %j', async (amount) => {
