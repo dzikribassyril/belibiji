@@ -8,6 +8,17 @@ const publicStatuses = ['ready', 'out_of_stock'];
 
 const isValidProductStatus = (status) => productStatuses.includes(status);
 
+export const getProductSummary = async (req, res, next) => {
+	try {
+		const groups = await prisma.product.groupBy({ by: ['status'], _count: { _all: true } });
+		const byStatus = Object.fromEntries(productStatuses.map((status) => [status, 0]));
+		for (const group of groups) byStatus[group.status] = group._count._all;
+		return res.status(200).json({ total: groups.reduce((sum, group) => sum + group._count._all, 0), byStatus });
+	} catch (error) {
+		next(error);
+	}
+};
+
 export const addProductImage = async (req, res, next) => {
   try {
     const { imageUrl, imageType, displayOrder = 0 } = req.body;
@@ -229,8 +240,11 @@ export const createProduct = async (req, res, next)=>{
 }
 export const updateProduct = async (req,res,next)=>{
     try {
-        const { productId } = req.params;
+		const { productId } = req.params;
 		const { productName, category, status, price, quantity, description, packageQuantity, packageUnit, plantingNote } = req.body;
+		if (req.user.role !== 'ADMIN' && status !== undefined) {
+			return res.status(403).json({ message: 'Only admins can change product status' });
+		}
 		if ((packageQuantity !== undefined || packageUnit !== undefined) && (!Number.isInteger(Number(packageQuantity)) || Number(packageQuantity) <= 0 || !['butir', 'gram'].includes(packageUnit))) return res.status(400).json({ message: 'Invalid package quantity or unit' });
 		const imageFile =req.file;
 		const existingProduct = await prisma.product.findUnique({ where: { productId } });

@@ -23,7 +23,7 @@ export const authenticate = async (req, res, next) => {
             throw error;
         }
         
-        req.user = user; // Attach user to request
+        req.user = user;
         next();
     } catch (error) {
         if (error instanceof jwt.JsonWebTokenError) {

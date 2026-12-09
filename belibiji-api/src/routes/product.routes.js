@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { addProductImage, createProduct, deleteProduct, getPopularProducts, getProductById, getProducts, updateProduct } from "../controllers/product.controller.js";
+import { addProductImage, createProduct, deleteProduct, getPopularProducts, getProductById, getProductSummary, getProducts, updateProduct } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middleware/auth.middleware.js";
+import { authorizeProductOwner } from "../middleware/productOwner.middleware.js";
 import upload from "../middleware/upload.middleware.js";
 import { getProductCertification, reviewProductCertification, downloadCertificate } from '../controllers/certification.controller.js';
 import { analyzeProductReviewSentiment, createProductReview, deleteProductReview, getAllProductReviewsAdmin, getProductReviews, getProductReviewsForAi, getReview, updateProductReview } from "../controllers/productReview.controller.js";
@@ -292,6 +293,8 @@ productRoute.get('/:productId/certification/document', authenticate, authorizeAd
 */
 productRoute.get('/',getProducts);
 productRoute.get('/admin/all', authenticate, authorizeAdmin, getProducts);
+
+productRoute.get('/admin/summary', authenticate, authorizeAdmin, getProductSummary);
 productRoute.get('/admin/:productId', authenticate, authorizeAdmin, getProductById);
 productRoute.post('/admin/:productId/images', authenticate, authorizeAdmin, addProductImage);
 /**
@@ -377,7 +380,8 @@ productRoute.get('/:productId',getProductById);
  *       401:
  *         $ref: '#/components/responses/Unauthorized'
  */
-productRoute.patch('/:productId',authenticate,authorizeAdmin,upload.single('imageFile'),updateProduct);
+productRoute.patch('/:productId',authenticate ,authorizeProductOwner,upload.single('imageFile'),updateProduct);
+
 /**
  * @swagger
  * /api/v1/product/{productId}:
@@ -401,7 +405,7 @@ productRoute.patch('/:productId',authenticate,authorizeAdmin,upload.single('imag
  *         $ref: '#/components/responses/Unauthorized'
  *     
  */
-productRoute.delete('/:productId',authenticate,authorizeAdmin,deleteProduct);
+productRoute.delete('/:productId',authenticate,authorizeProductOwner,deleteProduct);
 
 // Product Reviews
 
@@ -414,4 +418,5 @@ productRoute.get('/review/:orderItemId',authenticate,getReview);
 productRoute.post('/review', authenticate, upload.single('imageFile'), createProductReview);
 productRoute.patch('/:reviewId/review', authenticate, upload.single('imageFile'), updateProductReview);
 productRoute.delete('/:reviewId/review', authenticate, deleteProductReview);
+
 export default productRoute;
