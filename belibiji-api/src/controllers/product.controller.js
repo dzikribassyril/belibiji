@@ -95,40 +95,92 @@ const parseInteger = (value, fallback) => {
 };
 
 
-export const getProducts = async (req, res , next) => {
-    try {
-        const { supplierId, varietyId, category, search, status } = req.query;
+export const getProducts = async (req, res, next) => {
+	try {
+		const SORT_DIRECTIONS = ['asc', 'desc'];
+		const SORT_FIELDS = ['terbaru', 'nama'];
+		const PRODUCTS_PER_PAGE = 50;
+
+		const parseStrictPositiveInt = (value) => {
+			if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+			const parsed = Number(value);
+			return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+		};
+
+		const {
+			supplierId, varietyId, category, search, status,
+			sort, urut,
+			page: pageRaw, limit: limitRaw,
+		} = req.query;
 
 		if (status && !isValidProductStatus(status)) {
 			return res.status(400).json({ message: 'invalid product status' });
 		}
+
+		if (sort !== undefined && (typeof sort !== 'string' || !SORT_DIRECTIONS.includes(sort.toLowerCase()))) {
+			return res.status(400).json({ message: "sort must be 'asc' or 'desc'" });
+		}
+		const direction = sort ? sort.toLowerCase() : 'desc';
+
+		if (urut !== undefined && (typeof urut !== 'string' || !SORT_FIELDS.includes(urut.toLowerCase()))) {
+			return res.status(400).json({ message: "urut must be 'terbaru' or 'nama'" });
+		}
+		const sortBy = urut ? urut.toLowerCase() : 'terbaru';
+
+		const page = pageRaw === undefined ? 1 : parseStrictPositiveInt(pageRaw);
+		if (page === null) {
+			return res.status(400).json({ message: 'page must be a positive integer' });
+		}
+
+		const limit = limitRaw === undefined ? PRODUCTS_PER_PAGE : parseStrictPositiveInt(limitRaw);
+		if (limit === null || limit > PRODUCTS_PER_PAGE) {
+			return res.status(400).json({
+				message: `limit must be an integer between 1 and ${PRODUCTS_PER_PAGE}`,
+			});
+		}
+		const skip = (page - 1) * limit;
 
 		const isAdmin = req.user?.role === 'ADMIN';
 		const where = {
 			...(supplierId && { supplierId }),
 			...(varietyId && { varietyId }),
 			...(category && { category }),
-			status: isAdmin ? (status || undefined) : (status && publicStatuses.includes(status) ? status : { in: status ? [] : publicStatuses }),
+			status: isAdmin
+				? (status || undefined)
+				: (status && publicStatuses.includes(status)
+					? status
+					: { in: status ? [] : publicStatuses }),
 			...(search && {
 				productName: { contains: search, mode: 'insensitive' },
 			}),
 		};
 
-        const [products, total] = await Promise.all([
+		const orderBy = sortBy === 'nama'
+			? [{ productName: direction }, { productId: 'asc' }]
+			: [{ createdAt: direction }, { productId: 'asc' }];
+
+		const [products, total] = await Promise.all([
 			prisma.product.findMany({
 				where,
 				include: productInclude,
-				orderBy: { createdAt: 'desc' },
+				orderBy,
+				skip,
+				take: limit,
 			}),
 			prisma.product.count({ where }),
 		]);
 
-		return res.status(200).json({ total, data: products });
-
-    } catch (error) {
-        next(error)
-    }
-}
+		return res.status(200).json({
+			total,
+			page,
+			limit,
+			totalPages: Math.ceil(total / limit),
+			data: products,
+		});
+	} catch (error) {
+		next(error);
+	}
+};
 
 export const getProductById = async (req, res, next) => {
     try {
