@@ -302,7 +302,8 @@ export const createArticle = async (req, res, next) => {
       references,
     } = req.body;
 
-    if (!title || !slug || !categoryId || !summary || !content) {
+    const hasTitle = typeof title === 'string' && title.trim() !== '';
+    if (!hasTitle || !slug || !categoryId || !summary || !content) {
       return res.status(400).json({
         message: 'Field title, slug, categoryId, summary, dan content wajib diisi.',
       });
@@ -432,6 +433,11 @@ export const updateArticle = async (req, res, next) => {
       return res.status(404).json({ message: 'Artikel tidak ditemukan' });
     }
 
+    const { title } = updateData;
+    if (title !== undefined && (typeof title !== 'string' || title.trim() === '')) {
+      return res.status(400).json({ message: 'Judul artikel harus berupa teks dan tidak boleh kosong.' });
+    }
+
     // Handle image file upload to Supabase Storage if present (single file)
     const file = req.file;
     let finalImageUrl = updateData.imageUrl !== undefined ? updateData.imageUrl : existing.imageUrl;
@@ -492,7 +498,7 @@ export const updateArticle = async (req, res, next) => {
     const updated = await prisma.educationArticle.update({
       where: { articleId: existing.articleId },
       data: {
-        title: updateData.title !== undefined ? updateData.title : existing.title,
+        title: title !== undefined ? title : existing.title,
         slug: updateData.slug !== undefined ? updateData.slug : existing.slug,
         categoryId: updateData.categoryId !== undefined ? updateData.categoryId : existing.categoryId,
         summary: updateData.summary !== undefined ? updateData.summary : existing.summary,
