@@ -295,6 +295,8 @@ export const createDonation = async (req, res, next) => {
 
         const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
         const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+        // Batasi nama item Snap.
+        const itemName = `D - ${campaign.title}`.slice(0, 50).replace(/[\uD800-\uDBFF]$/, '');
         const midtransParameter = {
             transaction_details: {
                 order_id : orderId,
@@ -314,7 +316,7 @@ export const createDonation = async (req, res, next) => {
                     id: campaignId,
                     price: Math.round(parsedAmount),
                     quantity: 1,
-                    name: `Donasi - ${campaign.title}`,
+                    name: itemName,
                 }
             ],
         }
