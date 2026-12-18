@@ -221,7 +221,7 @@ export const midtransRedirectAfterPayment = async (req,res,next)=>{
 
   console.log(`[Redirect UI] User selesai bayar order: ${order_id}`);
 
-  const baseUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+  const baseUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, '');
   const frontendUrl = `${baseUrl}/order/finish?order_id=${order_id}&transaction_status=${transaction_status}&status_code=${status_code}`;
   return res.redirect(frontendUrl);
 }

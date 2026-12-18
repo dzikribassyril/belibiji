@@ -293,8 +293,8 @@ export const createDonation = async (req, res, next) => {
 
         const orderId = `DONATION-${donation.donationId}`;
 
-        const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
-        const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+        const baseUrl = (process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000').replace(/\/+$/, '');
+        const appUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
         // Batasi nama item Snap.
         const itemName = `D - ${campaign.title}`.slice(0, 50).replace(/[\uD800-\uDBFF]$/, '');
         const midtransParameter = {
@@ -319,6 +319,11 @@ export const createDonation = async (req, res, next) => {
                     name: itemName,
                 }
             ],
+            callbacks: {
+                finish: `${appUrl}/order/finish`,
+                error: `${appUrl}/order/finish`,
+                pending: `${appUrl}/order/finish`,
+            },
         }
 
         console.log('🔗 Midtrans Redirect URLs (Donation):', {
