@@ -195,8 +195,8 @@ export const createOrder = async (req, res, next) => {
 		});
 
 		// Generate Midtrans transaction (outside transaction)
-		const baseUrl = process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000';
-		const appUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+		const baseUrl = (process.env.BASE_URL || process.env.BASE_URL_NGROK || 'http://localhost:5000').replace(/\/+$/, '');
+		const appUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
 		// Susun item_details dengan konsistensi rounding:
 		// jumlah semua item_details harus === gross_amount, kalau tidak Midtrans menolak.
 		const grossAmount = Math.round(result.order.totalPrice);
@@ -233,9 +233,9 @@ export const createOrder = async (req, res, next) => {
 			error_redirect_url: `${appUrl}/order/${result.order.orderId}?status=error`,
 			item_details: itemDetails,
 			callbacks: {
-				finish: `${baseUrl}/order/finish`,
-				error: `${baseUrl}/order/finish`,
-				pending: `${baseUrl}/order/finish`,
+				finish: `${appUrl}/order/finish`,
+				error: `${appUrl}/order/finish`,
+				pending: `${appUrl}/order/finish`,
 			}
 		};
 
